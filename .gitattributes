@@ -1,0 +1,14 @@
+# Normaliza saltos de línea a LF en el repo (evita problemas Windows ↔ Linux/CI)
+* text=auto eol=lf
+
+# Scripts de Windows necesitan CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.jar binary

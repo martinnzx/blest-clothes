@@ -1,0 +1,46 @@
+# Blest Clothes: contexto para Claude Code
+
+App web de gestión de stock + catálogo público para **Blest Clothes**, un emprendimiento de ropa femenina que vende por Instagram, Facebook y WhatsApp. No hay pagos online: las clientas consultan y compran por WhatsApp.
+
+## Antes de hacer cualquier cosa
+1. Leer `specs/constitution.md`: principios, stack y convenciones. Son obligatorios.
+2. Leer `MEMORY.md`: las decisiones ya tomadas. No se rediscuten sin motivo nuevo.
+3. Leer `specs/roadmap.md` y la carpeta de la feature en curso (`specs/<nnn-nombre>/`).
+
+## Flujo de trabajo (Spec-Driven Development)
+`spec.md` (qué y por qué) → `plan.md` (cómo) → `tasks.md` (pasos chicos) → implementación tarea por tarea.
+- No se escribe código de una feature sin `spec.md` y `plan.md` aprobados por el usuario.
+- Se implementa **una tarea por vez** y se tilda en `tasks.md` al terminar.
+- Toda decisión técnica relevante se registra en `MEMORY.md`.
+
+## Forma de trabajar con el usuario
+- Es estudiante avanzado (Analista Programador), con perfil backend Java/Spring y Angular de la facultad. El proyecto es para aprender y para su portfolio.
+- **Antes de implementar un concepto nuevo, explicarlo**: qué es, por qué se usa acá, alternativas y errores comunes. Al iniciar cada feature, listar los conceptos nuevos y preguntarle cuáles ya domina.
+- Las explicaciones importantes se resumen en `docs/learning/<tema>.md`.
+- Aprueba cada cambio manualmente: proponer cambios chicos y fáciles de revisar.
+
+## Estructura
+```
+backend/    Spring Boot (Java 21), tiene su propio CLAUDE.md
+frontend/   Angular, tiene su propio CLAUDE.md
+specs/      constitution, roadmap y una carpeta por feature
+docs/learning/  apuntes de conceptos aprendidos
+MEMORY.md   registro de decisiones
+```
+
+## Comandos
+Se completan en la Fase 0, cuando existan los proyectos:
+- Base de datos local: `docker compose up -d`
+- Backend: `cd backend && ./mvnw spring-boot:run` · tests: `./mvnw verify`
+- Frontend: `cd frontend && npm start` · tests: `npm test` · build: `npm run build`
+
+## Ramas
+`main` = producción · `develop` = desarrollo · `feature/<nnn-nombre>` sale de `develop` y vuelve por PR. Nunca se commitea directo en `main`.
+
+## No hacer
+- No commitear secretos (`.env`, claves JWT, credenciales). Usar variables de entorno.
+- No modificar migraciones Flyway ya aplicadas: crear una nueva.
+- No agregar dependencias ni librerías sin justificarlo y anotarlo en `MEMORY.md`.
+- No hacer commits ni push sin que el usuario lo pida.
+- No agregar atribución de IA en commits ni PRs (nada de `Co-Authored-By: Claude` ni "Generated with Claude Code").
+- No salir del alcance de la tarea actual: si aparece algo nuevo, se anota en el roadmap o el backlog.

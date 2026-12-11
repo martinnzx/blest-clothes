@@ -1,0 +1,32 @@
+# --- Secretos y entorno ---
+.env
+.env.*
+!.env.example
+
+# --- Java / Maven (backend) ---
+backend/target/
+*.class
+*.log
+hs_err_pid*
+
+# --- Node / Angular (frontend) ---
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+npm-debug.log*
+
+# --- Imágenes subidas en desarrollo ---
+uploads/
+backend/uploads/
+
+# --- IDEs y SO ---
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# --- Claude Code (configuración local, no compartir) ---
+.claude/settings.local.json
