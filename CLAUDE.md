@@ -5,7 +5,7 @@ App web de gestión de stock + catálogo público para **Blest Clothes**, un emp
 ## Antes de hacer cualquier cosa
 1. Leer `specs/constitution.md`: principios, stack y convenciones. Son obligatorios.
 2. Leer `MEMORY.md`: las decisiones ya tomadas. No se rediscuten sin motivo nuevo.
-3. Leer `specs/roadmap.md` y la carpeta de la feature en curso (`specs/<nnn-nombre>/`).
+3. Leer `specs/roadmap.md`, **empezando por la sección "▶️ Próxima sesión"**, que dice dónde quedamos y qué sigue, y después la carpeta de la feature en curso (`specs/<nnn-nombre>/`). Al cerrar cada sesión, actualizar esa sección.
 
 ## ⚠️ Mobile-first es la prioridad n.º 1
 Las clientas **y la dueña** usan la app casi siempre desde el celular. Toda pantalla, incluido el panel admin, se diseña y prueba primero a 360 px. Las reglas concretas están en `specs/constitution.md` §7.
