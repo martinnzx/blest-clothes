@@ -4,9 +4,9 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
-## 2026-12-11: Protección de la rama `develop`
+## 2026-12-11: Protección de las ramas `develop` y `main`
 
-- **Se exigen los checks del CI** (`Backend (Spring Boot)` y `Frontend (Angular)`) para mergear en `develop`, y **no se exige aprobación de review**.
+- **Se exigen los checks del CI** (`Backend (Spring Boot)` y `Frontend (Angular)`) para mergear en `develop` y en `main`, y **no se exige aprobación de review**.
   *Motivo:* el proyecto tiene un solo desarrollador y GitHub no deja aprobar tu propio PR, así que la aprobación obligatoria bloqueaba todo y no protegía nada. Lo que realmente importa es "no se mergea con el CI en rojo".
 - **Cada tema nuevo va en una rama nueva desde `develop`**, nunca en una rama ya mergeada.
   *Motivo:* reusar `docs/cierre-fase-0` después del PR #2 generó un PR #3 con un título engañoso.

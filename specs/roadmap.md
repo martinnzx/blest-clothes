@@ -6,8 +6,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 **Dónde quedamos:** la Fase 0 está terminada y mergeada en `develop` (PR #1, con el CI en verde).
 
 **Pendientes del usuario en GitHub:**
-- [x] Protección de `develop`: checks del CI obligatorios y sin review obligatoria (ver `MEMORY.md`).
-- [ ] Protección de `main`: hoy exige 1 review (imposible siendo uno solo) y no exige los checks. Aplicar la misma regla que en `develop`.
+- [x] Protección de `develop` y `main`: checks del CI obligatorios y sin review obligatoria (ver `MEMORY.md`).
 - [ ] Borrar la rama remota `feature/000-setup`, que ya está mergeada. Recomendado: activar *Settings → General → "Automatically delete head branches"*.
 
 **Ajustes chicos de documentación (detectados por el profesor):**
