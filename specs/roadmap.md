@@ -9,7 +9,11 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 - [ ] Protección de ramas: activar "Require status checks to pass" en `main` (y opcionalmente en `develop`) con los checks `Backend (Spring Boot)` y `Frontend (Angular)`.
 - [ ] Borrar la rama remota `feature/000-setup`, que ya está mergeada. Recomendado: activar *Settings → General → "Automatically delete head branches"*.
 
-**Primero:** repasar dudas. El usuario quedó con conceptos para revisar de la Fase 0; los apuntes están en `docs/learning/` (sdd, maven-wrapper, spring-profiles, angular-cli, tailwind-css, github-actions). Responder sus preguntas antes de avanzar.
+**Ajustes chicos de documentación (detectados por el profesor):**
+- [ ] `backend/CLAUDE.md`: avisar que si se cambia `DB_PASSWORD` en el `.env`, Spring sigue usando el default `blest` de `application-dev.yml` y no conecta (hay que pasar la variable o cambiar ambos).
+- [ ] `frontend/CLAUDE.md`: aclarar que la regla "no usar `@apply`" es para componentes; en los estilos base de `styles.css` (`body`) está permitido.
+
+**Primero:** repasar dudas. El profesor se mejoró (explica desde cero, en lenguaje simple) y los 6 apuntes de la Fase 0 en `docs/learning/` se reescribieron con ese estilo (sdd, maven-wrapper, spring-profiles, angular-cli, tailwind-css, github-actions). Responder las preguntas del usuario antes de avanzar. Pendientes de apunte propio cuando se usen: signals en detalle, `@if`/`@for`, rutas lazy con guards.
 
 **Después: feature 001 (auth admin).** Su `spec.md` ya está aprobado.
 1. Crear la rama `feature/001-auth-admin` desde `develop`.
