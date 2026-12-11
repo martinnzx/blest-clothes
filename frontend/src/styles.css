@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+/*
+ * Tema de Blest Clothes (Tailwind v4, configuración CSS-first).
+ * Cada variable --color-marca-* genera clases como bg-marca-600, text-marca-700, border-marca-200...
+ * Colores PROVISORIOS: confirmar la paleta de la marca con la dueña.
+ */
+@theme {
+  --color-marca-50: #fdf2f8;
+  --color-marca-100: #fce7f3;
+  --color-marca-200: #fbcfe8;
+  --color-marca-500: #ec4899;
+  --color-marca-600: #db2777;
+  --color-marca-700: #be185d;
+  --color-marca-900: #831843;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    /* Evita que iOS agrande el texto al girar el celular */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white text-neutral-900 antialiased;
+  }
+
+  /* Inputs con 16px como mínimo: así iOS no hace zoom al enfocarlos (constitution §7) */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+}

@@ -6,7 +6,7 @@ Principios y convenciones que valen para **todas** las features. Si algo de acá
 1. **Simple primero.** Se resuelve el problema real del negocio con la menor complejidad posible. Nada se construye "por si acaso".
 2. **Spec antes que código.** Toda feature pasa por `spec.md` → `plan.md` → `tasks.md` antes de implementarse.
 3. **Entender antes que aceptar.** No entra código que el autor no pueda explicar.
-4. **Mobile-first.** Las clientas llegan desde Instagram o WhatsApp en el celular.
+4. **Mobile-first, en TODA la app.** Las clientas (que llegan desde Instagram o WhatsApp) y también la dueña, que gestiona el stock, usan principalmente el **celular**. Cada pantalla, incluido el panel admin, se diseña y prueba primero para el celular; la versión de escritorio es una mejora progresiva. Ver la sección 7.
 5. **El stock nunca miente.** El stock no puede quedar negativo, y toda operación que lo modifica es transaccional.
 6. **Probado o no terminado.** Cada criterio de aceptación tiene al menos un test o una verificación manual documentada.
 
@@ -71,7 +71,32 @@ feature/001-auth-admin  feature/002-gestion-catalogo
 ## 6. Definición de terminado (DoD)
 Una feature está terminada cuando:
 - [ ] Todos los criterios de aceptación de su `spec.md` se cumplen.
+- [ ] Cada pantalla se probó en un viewport de celular (360 px) y en un celular real, y cumple las reglas de la sección 7.
 - [ ] Todas las tareas de `tasks.md` están tildadas.
 - [ ] Los tests pasan localmente y en el CI.
 - [ ] Se revisó con `/code-review` y se resolvieron los hallazgos.
 - [ ] Las decisiones nuevas están en `MEMORY.md` y el roadmap está actualizado.
+
+## 7. Reglas mobile-first
+Aplican a **todas** las pantallas, públicas y del admin.
+
+**Diseño**
+- Se diseña primero para **360 px de ancho**. En Tailwind, las clases sin prefijo son para el celular, y `sm:`, `md:` y `lg:` solo agregan mejoras para pantallas más grandes.
+- No hay scroll horizontal en ningún ancho a partir de 320 px.
+- Una columna por defecto. Las grillas de varias columnas empiezan recién en `sm:` o `md:`.
+
+**Interacción táctil**
+- Botones y elementos tocables de **44×44 px como mínimo**, con separación suficiente entre ellos.
+- Las acciones principales quedan **al alcance del pulgar**: abajo, o con botones de ancho completo.
+- No se depende del `hover`: todo lo que aparece al pasar el mouse también tiene que funcionar con un toque.
+- Los formularios usan el teclado correcto (`type="email"`, `inputmode="numeric"` o `"decimal"` para precios y stock), `autocomplete`, y textos de 16 px como mínimo en los inputs (así iOS no hace zoom).
+
+**Panel admin en el celular**
+- No se usan tablas anchas: los listados se muestran como **tarjetas** en el celular y como tabla solo desde `md:`.
+- Las tareas frecuentes (cargar una prenda, ajustar el stock, registrar una venta) tienen que poder hacerse cómodamente con una mano.
+- La carga de fotos permite **sacar una foto con la cámara** del celular (`accept="image/*"`).
+
+**Rendimiento (datos móviles)**
+- Las imágenes se redimensionan y comprimen en el backend (por ejemplo a WebP), se cargan con `loading="lazy"` y llevan `width` y `height` para que la página no salte.
+- Las rutas son lazy, para que el bundle inicial sea chico.
+- Objetivo: Lighthouse **mobile** ≥ 90 en Performance y Accessibility para el catálogo.

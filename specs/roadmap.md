@@ -5,13 +5,13 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 ## Fase 0: Fundaciones
 | Tarea | Estado |
 |-------|--------|
-| Documentos base (`CLAUDE.md`, `MEMORY.md`, constitution, roadmap) | 📝 |
-| Instalar Docker Desktop (WSL2) | ⬜ |
-| `git init` + `.gitignore` + ramas `main`/`develop` + repo en GitHub | 🔨 |
-| Proyecto Spring Boot vacío que compila (`backend/`) | ⬜ |
-| Proyecto Angular vacío que compila (`frontend/`) | ⬜ |
-| `docker-compose.yml` con PostgreSQL | ⬜ |
-| CI básico en GitHub Actions | ⬜ |
+| Documentos base (`CLAUDE.md`, `MEMORY.md`, constitution, roadmap) | ✅ |
+| Instalar Docker Desktop (WSL2) | ✅ |
+| `git init` + `.gitignore` + ramas `main`/`develop` + repo en GitHub | ✅ |
+| Proyecto Spring Boot vacío que compila (`backend/`) | ✅ |
+| Proyecto Angular vacío que compila (`frontend/`) | ✅ |
+| `docker-compose.yml` con PostgreSQL | ✅ |
+| CI básico en GitHub Actions | 🔨 |
 
 ## MVP
 | # | Feature | Carpeta | Estado |

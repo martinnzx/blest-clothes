@@ -4,6 +4,13 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-11: Mobile-first en toda la app
+
+- **Toda la aplicación es mobile-first, incluido el panel admin**: se diseña para 360 px y el escritorio es una mejora progresiva. Las reglas concretas (táctil, listados como tarjetas, imágenes optimizadas, Lighthouse mobile ≥ 90) están en `specs/constitution.md` §7 y se suman a la definición de terminado.
+  *Motivo:* tanto la dueña como las clientas usan casi siempre el celular. Es el requisito más importante de la app.
+- **Tailwind v4** (configuración CSS-first con `@theme`, sin `tailwind.config.js`).
+  *Motivo:* es la versión actual. Ojo: muchos tutoriales todavía explican la v3.
+
 ## 2026-12-11: Setup del backend (Fase 0)
 
 - **Spring Boot 4.2.0** (la última estable), generado con Initializr. En el `pom.xml` la versión va sin `.RELEASE`, que es solo el id que usa Initializr.

@@ -7,6 +7,9 @@ App web de gestión de stock + catálogo público para **Blest Clothes**, un emp
 2. Leer `MEMORY.md`: las decisiones ya tomadas. No se rediscuten sin motivo nuevo.
 3. Leer `specs/roadmap.md` y la carpeta de la feature en curso (`specs/<nnn-nombre>/`).
 
+## ⚠️ Mobile-first es la prioridad n.º 1
+Las clientas **y la dueña** usan la app casi siempre desde el celular. Toda pantalla, incluido el panel admin, se diseña y prueba primero a 360 px. Las reglas concretas están en `specs/constitution.md` §7.
+
 ## Flujo de trabajo (Spec-Driven Development)
 `spec.md` (qué y por qué) → `plan.md` (cómo) → `tasks.md` (pasos chicos) → implementación tarea por tarea.
 - No se escribe código de una feature sin `spec.md` y `plan.md` aprobados por el usuario.
@@ -16,7 +19,8 @@ App web de gestión de stock + catálogo público para **Blest Clothes**, un emp
 ## Forma de trabajar con el usuario
 - Es estudiante avanzado (Analista Programador), con perfil backend Java/Spring y Angular de la facultad. El proyecto es para aprender y para su portfolio.
 - **Antes de implementar un concepto nuevo, explicarlo**: qué es, por qué se usa acá, alternativas y errores comunes. Al iniciar cada feature, listar los conceptos nuevos y preguntarle cuáles ya domina.
-- Las explicaciones importantes se resumen en `docs/learning/<tema>.md`. Esa carpeta es **local**: está en `.gitignore` y no se sube al repo.
+- Las explicaciones de conceptos nuevos las hace el **subagente `profesor`** (`.claude/agents/profesor.md`). Las escribe en `docs/learning/<tema>.md` y devuelve solo un resumen corto, para ahorrar contexto. Las dudas puntuales y cortas se responden directo en el chat.
+- `docs/learning/` es **local**: está en `.gitignore` y no se sube al repo.
 - Aprueba cada cambio manualmente: proponer cambios chicos y fáciles de revisar.
 
 ## Estructura
