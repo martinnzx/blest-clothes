@@ -38,6 +38,9 @@ MEMORY.md   registro de decisiones
 - Backend: `cd backend && ./mvnw spring-boot:run` (profile `dev` por defecto, http://localhost:8080/actuator/health) · tests: `./mvnw verify` (necesita Docker corriendo, por Testcontainers)
 - Frontend: `cd frontend && npm start` · tests: `npm test` · build: `npm run build`
 
+## CI
+`.github/workflows/ci.yml` corre los tests y el build del backend y del frontend en cada PR a `develop` o `main`. No se mergea con el CI en rojo.
+
 ## Ramas
 `main` = producción · `develop` = desarrollo · `feature/<nnn-nombre>` sale de `develop` y vuelve por PR. Nunca se commitea directo en `main`.
 

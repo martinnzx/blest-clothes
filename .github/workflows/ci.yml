@@ -1,0 +1,98 @@
+# Nombre del workflow. Aparece en la pestaña "Actions" de GitHub.
+name: CI
+
+# --- EVENTOS: cuándo se dispara ---
+on:
+  # Al abrir un PR (o pushear commits nuevos a un PR abierto) cuyo destino
+  # sea develop o main. Ojo: "branches" filtra la rama DESTINO del PR.
+  pull_request:
+    branches: [develop, main]
+  # Al pushear directo a develop o main. En la práctica, esto pasa al
+  # mergear un PR: así verificamos que el resultado del merge también esté verde.
+  push:
+    branches: [develop, main]
+
+# Principio de mínimo privilegio: el token automático (GITHUB_TOKEN) solo
+# puede leer el código. Este CI no necesita escribir nada en el repo.
+permissions:
+  contents: read
+
+# Si pusheás 3 commits seguidos al mismo PR, cancela las corridas viejas
+# y deja solo la última. Ahorra tiempo y minutos.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ===================== JOB 1: BACKEND =====================
+  backend:
+    # El nombre que vas a ver en el PR y en la protección de rama.
+    name: Backend (Spring Boot)
+    # Runner: VM Linux hosteada por GitHub, con Docker ya disponible.
+    runs-on: ubuntu-latest
+    # Si algo se cuelga (un contenedor que no arranca), lo cortamos a los 20 min
+    # en vez de esperar las 6 horas del máximo por defecto.
+    timeout-minutes: 20
+    # Todos los "run:" de este job se ejecutan dentro de backend/.
+    # (No afecta a los "uses:", que tienen sus propias rutas.)
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      # 1. Clonar el repo en la VM.
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # 2. Instalar Java 21 (Temurin) y activar el cache de ~/.m2.
+      - name: Instalar Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'      # entre comillas: es un string, no un número
+          cache: maven
+
+      # 3. Compilar, correr tests unitarios y de integración (Testcontainers).
+      #    -B = batch mode: sin colores ni barras de progreso, logs más limpios.
+      #    "verify" corre todo el ciclo hasta los tests de integración.
+      - name: Tests y build (mvnw verify)
+        run: ./mvnw -B verify
+
+  # ===================== JOB 2: FRONTEND =====================
+  # No tiene "needs:", así que corre EN PARALELO con el backend.
+  frontend:
+    name: Frontend (Angular)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Instalar Node 24 (LTS, soportada por Angular 22) con cache de npm.
+      - name: Instalar Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          # El lockfile no está en la raíz del monorepo: hay que decirle dónde.
+          cache-dependency-path: frontend/package-lock.json
+
+      # "npm ci" (no "npm install"): instala EXACTAMENTE lo que dice el
+      # package-lock.json, borra node_modules antes y falla si el lock
+      # no coincide con package.json. Es reproducible.
+      - name: Instalar dependencias
+        run: npm ci
+
+      # Tests con Vitest una sola vez (sin quedarse escuchando cambios).
+      # El "--" pasa el flag a "ng test" a través de npm.
+      - name: Tests (Vitest)
+        run: npm test -- --watch=false
+
+      # Build de producción: detecta errores de templates, imports rotos
+      # y presupuestos de tamaño (budgets) de angular.json.
+      - name: Build
+        run: npm run build

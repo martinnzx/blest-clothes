@@ -4,6 +4,14 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-11: CI con GitHub Actions
+
+- **El workflow `.github/workflows/ci.yml`** corre en PRs y pushes a `develop` y `main`, con dos jobs en paralelo: `backend` (`./mvnw -B verify`, Java 21) y `frontend` (`npm ci`, tests, build, Node 24).
+- **Sin filtros `paths` por ahora:** los dos jobs corren siempre.
+  *Motivo:* si un workflow requerido se saltea, el PR queda trabado en "Pending". En un repo público los minutos son gratis.
+- **`backend/mvnw` se versiona como ejecutable (100755).**
+  *Motivo:* el CI corre en Linux y sin ese permiso falla con `Permission denied`.
+
 ## 2026-12-11: Mobile-first en toda la app
 
 - **Toda la aplicación es mobile-first, incluido el panel admin**: se diseña para 360 px y el escritorio es una mejora progresiva. Las reglas concretas (táctil, listados como tarjetas, imágenes optimizadas, Lighthouse mobile ≥ 90) están en `specs/constitution.md` §7 y se suman a la definición de terminado.
