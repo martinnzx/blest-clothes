@@ -1,0 +1,16 @@
+# Profile "dev": desarrollo local con el Postgres de docker-compose.
+# Los valores por defecto coinciden con .env.example; se pueden pisar con variables de entorno.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/blest}
+    username: ${DB_USER:blest}
+    password: ${DB_PASSWORD:blest}
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    com.blest: DEBUG

@@ -16,6 +16,9 @@ frontend/.angular/
 frontend/coverage/
 npm-debug.log*
 
+# --- Apuntes personales de aprendizaje (locales, no se versionan) ---
+docs/learning/
+
 # --- Imágenes subidas en desarrollo ---
 uploads/
 backend/uploads/
