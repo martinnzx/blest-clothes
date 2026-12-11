@@ -4,6 +4,17 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-11: Setup del backend (Fase 0)
+
+- **Spring Boot 4.2.0** (la última estable), generado con Initializr. En el `pom.xml` la versión va sin `.RELEASE`, que es solo el id que usa Initializr.
+- **Postgres 18 (`postgres:18-alpine`)** en Docker y en Testcontainers, con la versión fijada y nunca `latest`.
+  *Motivo:* builds reproducibles; que el CI no cambie solo cuando sale una versión nueva.
+- **El Postgres de Docker se expone en el puerto 5433 del host.**
+  *Motivo:* el 5432 lo ocupa un PostgreSQL 18 instalado como servicio de Windows. Con 5433 no hay conflicto y no hace falta tocar esa instalación.
+- **Configuración en YAML con profiles:** `application.yml` para lo común y `application-dev.yml` para local. `dev` es el profile por defecto. Los secretos van por variables de entorno.
+- **Spring Security no entra en la Fase 0**, se agrega en la feature 001.
+  *Motivo:* al agregarlo bloquea todos los endpoints por defecto.
+
 ## 2026-12-10: Flujo de ramas y auth
 
 - **Ramas:** `main` = producción, `develop` = desarrollo, una rama `feature/<nnn-nombre>` por feature que sale de `develop` y vuelve por PR. Detalle en `specs/constitution.md`.

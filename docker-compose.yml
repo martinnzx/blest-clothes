@@ -1,0 +1,25 @@
+# Servicios para desarrollo local.
+# Uso: docker compose up -d   (lee las variables de .env; ver .env.example)
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: blest-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-blest}
+      POSTGRES_USER: ${DB_USER:-blest}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-blest}
+    ports:
+      # host:contenedor. Se usa 5433 en el host para no chocar con un Postgres local
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      # Postgres 18+ guarda los datos bajo /var/lib/postgresql
+      - blest-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  blest-pgdata:

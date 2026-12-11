@@ -1,0 +1,25 @@
+# Configuración COMÚN a todos los entornos.
+# Los profiles (application-dev.yml, application-prod.yml) pisan estos valores.
+spring:
+  application:
+    name: blest-backend
+  profiles:
+    # Si no se indica SPRING_PROFILES_ACTIVE, se usa "dev"
+    default: dev
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    # El esquema lo maneja SOLO Flyway; Hibernate solo valida que las entidades coincidan
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

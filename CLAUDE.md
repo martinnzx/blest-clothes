@@ -16,7 +16,7 @@ App web de gestión de stock + catálogo público para **Blest Clothes**, un emp
 ## Forma de trabajar con el usuario
 - Es estudiante avanzado (Analista Programador), con perfil backend Java/Spring y Angular de la facultad. El proyecto es para aprender y para su portfolio.
 - **Antes de implementar un concepto nuevo, explicarlo**: qué es, por qué se usa acá, alternativas y errores comunes. Al iniciar cada feature, listar los conceptos nuevos y preguntarle cuáles ya domina.
-- Las explicaciones importantes se resumen en `docs/learning/<tema>.md`.
+- Las explicaciones importantes se resumen en `docs/learning/<tema>.md`. Esa carpeta es **local**: está en `.gitignore` y no se sube al repo.
 - Aprueba cada cambio manualmente: proponer cambios chicos y fáciles de revisar.
 
 ## Estructura
@@ -24,14 +24,14 @@ App web de gestión de stock + catálogo público para **Blest Clothes**, un emp
 backend/    Spring Boot (Java 21), tiene su propio CLAUDE.md
 frontend/   Angular, tiene su propio CLAUDE.md
 specs/      constitution, roadmap y una carpeta por feature
-docs/learning/  apuntes de conceptos aprendidos
+docs/learning/  apuntes de conceptos aprendidos (local, no versionado)
 MEMORY.md   registro de decisiones
 ```
 
 ## Comandos
-Se completan en la Fase 0, cuando existan los proyectos:
-- Base de datos local: `docker compose up -d`
-- Backend: `cd backend && ./mvnw spring-boot:run` · tests: `./mvnw verify`
+- Primera vez: `cp .env.example .env`
+- Base de datos local: `docker compose up -d` (Postgres en **localhost:5433**)
+- Backend: `cd backend && ./mvnw spring-boot:run` (profile `dev` por defecto, http://localhost:8080/actuator/health) · tests: `./mvnw verify` (necesita Docker corriendo, por Testcontainers)
 - Frontend: `cd frontend && npm start` · tests: `npm test` · build: `npm run build`
 
 ## Ramas
