@@ -18,7 +18,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px
 
 ## Frontend
 
-- [ ] **T10: Proxy y HttpClient.** `proxy.conf.json` + `angular.json` + `provideHttpClient(withInterceptors([...]))`. Comprobar que `npm start` llega al backend.
+- [x] **T10: Proxy y HttpClient.** `proxy.conf.json` + `angular.json` + `provideHttpClient(withInterceptors([...]))`. Comprobar que `npm start` llega al backend.
 - [ ] **T11: `AuthService` (frontend).** Token en un signal + `localStorage`, `login()`, `logout()` y `estaLogueada` (revisa `exp`). 🧪
 - [ ] **T12: `authInterceptor`.** Agrega el header Bearer en `/api/admin`. Ante un 401 hace logout y redirige con `?expirada=1`. 🧪
 - [ ] **T13: `authGuard` + rutas.** `CanActivateFn` y rutas lazy `admin/login` y `admin`. 🧪
