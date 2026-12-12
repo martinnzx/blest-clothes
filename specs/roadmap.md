@@ -41,6 +41,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 |---|---------|---------|--------|
 | 001 | Auth admin (implementada; falta la prueba manual y el PR) | `specs/001-auth-admin/` | 🔨 |
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ⬜ |
+| — | **Identidad visual** (antes de la 003): paleta real de Blest (acordada con la dueña), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | — | ⬜ |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ⬜ |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |
 | 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |

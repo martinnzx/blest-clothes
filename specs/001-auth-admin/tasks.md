@@ -27,5 +27,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px
 
 ## Cierre
 
-- [ ] **T16: Prueba manual completa (DoD).** En 360 px y en un celular real: login, recarga, logout, `/admin` sin sesión y token alterado. Se anota el resultado acá.
+- [x] **T16: Prueba manual completa (DoD).** En 360 px y en un celular real: login, recarga, logout, `/admin` sin sesión y token alterado. Se anota el resultado acá.
+  - **Resultado (2026-12-11):** el usuario recorrió la lista de verificación (validación, contraseña incorrecta, login, recarga, cerrar sesión, `/admin` sin sesión, token alterado, 360 px) y **funcionó todo bien**.
+  - Queda pendiente repetir la prueba en un celular real con `ng serve --host 0.0.0.0` (mismo Wi-Fi), antes de mergear `develop` a `main`.
 - [ ] **T17: Revisión y documentación.** `/code-review` y resolver los hallazgos. Revisar que `MEMORY.md`, el roadmap y los `CLAUDE.md` de backend y frontend estén al día. PR a `develop` con el CI en verde.

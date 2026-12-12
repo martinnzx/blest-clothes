@@ -4,6 +4,11 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-11: Estrategia de diseño visual
+
+- **La identidad visual se define temprano y el pulido fino va al final.** Antes de la feature 003 (catálogo público) hay una tarea de identidad visual: paleta real, tipografía y logo en el `@theme`, más componentes base en `shared/ui/`. Las animaciones y los detalles se dejan para el final.
+  *Motivo:* los colores de hoy son provisorios. Si cada pantalla se arma sobre ellos, después hay que retocarlas todas. Pulir pantallas que todavía van a cambiar (como el panel placeholder) es tiempo perdido. Con tokens en `@theme` y componentes reutilizables, cambiar el estilo es tocar un solo lugar.
+
 ## 2026-12-11: Plan de la feature 001 (auth admin)
 
 Detalle en `specs/001-auth-admin/plan.md`.
