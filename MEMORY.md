@@ -23,6 +23,11 @@ Detalle en `specs/001-auth-admin/plan.md`.
 - **Los tests de integración terminan en `IntegrationTest`**, no en `IT`.
   *Motivo:* surefire (el que corre los tests en `verify`) solo toma `*Test`/`*Tests`. Los `*IT` necesitan el plugin failsafe, que no tenemos. Sumarlo agrega configuración sin beneficio real en este proyecto.
 - **`TestcontainersConfiguration` pasa a ser `public`**, para que la puedan importar los tests de todos los paquetes.
+- **Bean `Clock` (`shared/config/ClockConfig`)**: el código pide la hora a un `Clock` inyectado en vez de llamar a `Instant.now()`.
+  *Motivo:* en los tests se usa un reloj fijo y se puede comprobar el vencimiento exacto del token (8 h). No estaba en el plan; se sumó en la T07.
+- **El login hace una comparación BCrypt "de mentira" cuando el email no existe.**
+  *Motivo:* que ese caso tarde lo mismo que una contraseña incorrecta, para no revelar qué emails tienen cuenta (ataque de tiempo).
+- **Los errores de validación devuelven un `ProblemDetail` con la propiedad `errores`** (`{campo: mensaje}`), para que el frontend marque cada campo (CA-3).
 
 ## 2026-12-11: Protección de las ramas `develop` y `main`
 

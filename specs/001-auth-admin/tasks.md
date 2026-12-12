@@ -14,7 +14,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px
 - [x] **T06: Admin inicial.** `AdminInicialRunner`. 🧪 Crea la admin si no hay ninguna, no la duplica y guarda la contraseña hasheada (nunca en texto plano).
 - [x] **T07: `AuthService` (login).** DTOs `LoginRequest`/`LoginResponse`, `CredencialesInvalidasException` y la firma del JWT de 8 h. 🧪 `AuthServiceTest` con Mockito.
 - [x] **T08: `AuthController` + `GlobalExceptionHandler`.** `POST /api/auth/login`, 401 con el mensaje genérico y 400 de validación. 🧪 `AuthControllerIntegrationTest`.
-- [ ] **T09: `GET /api/admin/me`.** `AdminController` + `AdminResponse`. 🧪 Con token válido da 200. Con token inválido o vencido da 401 (completa `SeguridadIntegrationTest`).
+- [x] **T09: `GET /api/admin/me`.** `AdminController` + `AdminResponse`. 🧪 Con token válido da 200. Con token inválido o vencido da 401 (completa `SeguridadIntegrationTest`).
 
 ## Frontend
 

@@ -6,6 +6,8 @@ Reglas generales en `../specs/constitution.md`. Este archivo suma solo lo espec�
 - Correr: `./mvnw spring-boot:run`. Necesita `docker compose up -d` en la raíz; el profile por defecto es `dev`.
 - Tests: `./mvnw verify`. Testcontainers levanta su propio Postgres, así que Docker tiene que estar corriendo.
 - Usar siempre `./mvnw`, nunca `mvn`.
+- En Windows, cortar `./mvnw spring-boot:run` desde una herramienta puede cerrar solo el lanzador y dejar el proceso `java` vivo en el puerto 8080 (con el código viejo). Si el backend "no cambia" o el puerto está ocupado: `Get-NetTCPConnection -LocalPort 8080` y cerrar ese proceso.
+- Admin de desarrollo (la crea `AdminInicialRunner` al arrancar): `admin@blest.local` / `admin-dev-123`.
 
 ## Configuración
 - `application.yml`: lo común. `application-<profile>.yml`: lo de cada entorno.

@@ -3,7 +3,7 @@
 Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
 ## ▶️ Próxima sesión (actualizado 2026-12-11)
-**Dónde quedamos:** la Fase 0 está terminada. Estamos en la feature 001 (auth admin), en la rama `feature/001-auth-admin`: el plan está aprobado y la próxima tarea es la T01 de `tasks.md`.
+**Dónde quedamos:** la Fase 0 está terminada. Estamos en la feature 001 (auth admin), en la rama `feature/001-auth-admin`: el backend está terminado (T01 a T09, 30 tests en verde) y la próxima tarea es la T10 (frontend).
 
 **Pendientes del usuario en GitHub:**
 - [x] Protección de `develop` y `main`: checks del CI obligatorios y sin review obligatoria (ver `MEMORY.md`).
@@ -20,7 +20,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 2. ✅ Apuntes del profesor en `docs/learning/`: autenticacion-y-autorizacion, spring-security, jwt-y-bcrypt, flyway-migraciones y angular-interceptor-y-guard. Al usuario le falta leer el último, el de interceptor y guard.
    - ✅ Resuelto en el plan: se corrigió la constitution §3 (el login es público) y la admin se crea al arrancar, desde variables de entorno.
 3. ✅ `plan.md` aprobado (decisiones en `MEMORY.md`).
-4. 🔨 `tasks.md` escrito (T01 a T17). Se implementa una tarea por vez, empezando por T01. El login es la primera pantalla real, así que va mobile-first (constitution §7).
+4. 🔨 `tasks.md` (T01 a T17): backend listo (T01 a T09). Sigue el frontend desde la T10. El login es la primera pantalla real, así que va mobile-first (constitution §7).
 
 **Para arrancar el entorno:** abrir Docker Desktop y correr `docker compose up -d` (Postgres en el puerto 5433).
 
@@ -39,7 +39,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 ## MVP
 | # | Feature | Carpeta | Estado |
 |---|---------|---------|--------|
-| 001 | Auth admin (spec ✅, plan ✅) | `specs/001-auth-admin/` | 📝 |
+| 001 | Auth admin (backend ✅, falta el frontend) | `specs/001-auth-admin/` | 🔨 |
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ⬜ |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ⬜ |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |
