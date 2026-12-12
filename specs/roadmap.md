@@ -3,7 +3,7 @@
 Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
 ## ▶️ Próxima sesión (actualizado 2026-12-11)
-**Dónde quedamos:** la Fase 0 está terminada. Estamos en la feature 001 (auth admin), en la rama `feature/001-auth-admin`: backend y frontend implementados (T01 a T15: 30 tests de backend y 31 de frontend en verde). Sigue la T16: la prueba manual en 360 px y en un celular real, que hace el usuario.
+**Dónde quedamos:** la Fase 0 está terminada. Estamos en la feature 001 (auth admin), en la rama `feature/001-auth-admin`: implementada, probada a mano y revisada con `/code-review` (T01 a T17: 30 tests de backend y 34 de frontend). Está en un PR a `develop`; cuando el CI esté en verde y el usuario lo mergee, sigue la tarea de identidad visual y después la feature 002.
 
 **Pendientes del usuario en GitHub:**
 - [x] Protección de `develop` y `main`: checks del CI obligatorios y sin review obligatoria (ver `MEMORY.md`).
@@ -20,7 +20,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 2. ✅ Apuntes del profesor en `docs/learning/`: autenticacion-y-autorizacion, spring-security, jwt-y-bcrypt, flyway-migraciones y angular-interceptor-y-guard. Al usuario le falta leer el último, el de interceptor y guard.
    - ✅ Resuelto en el plan: se corrigió la constitution §3 (el login es público) y la admin se crea al arrancar, desde variables de entorno.
 3. ✅ `plan.md` aprobado (decisiones en `MEMORY.md`).
-4. 🔨 `tasks.md` (T01 a T17): T01 a T15 listas. Faltan la T16 (prueba manual) y la T17 (code review, documentación y PR). El login es la primera pantalla real, así que va mobile-first (constitution §7).
+4. ✅ T01 a T16 listas. T17: code review resuelto, falta mergear el PR con el CI en verde. Pendiente: probar en un celular real antes de pasar `develop` a `main`. El login es la primera pantalla real, así que va mobile-first (constitution §7).
 
 **Para arrancar el entorno:** abrir Docker Desktop y correr `docker compose up -d` (Postgres en el puerto 5433).
 
@@ -39,7 +39,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 ## MVP
 | # | Feature | Carpeta | Estado |
 |---|---------|---------|--------|
-| 001 | Auth admin (implementada; falta la prueba manual y el PR) | `specs/001-auth-admin/` | 🔨 |
+| 001 | Auth admin (en PR a `develop`) | `specs/001-auth-admin/` | 🔨 |
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ⬜ |
 | — | **Identidad visual** (antes de la 003): paleta real de Blest (acordada con la dueña), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | — | ⬜ |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ⬜ |

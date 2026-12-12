@@ -105,7 +105,7 @@ CREATE TABLE usuario_admin (
 | `core/auth/auth-guard.ts` | `CanActivateFn`: si `estaLogueada()`, deja pasar. Si no, devuelve un `UrlTree` a `/admin/login` (CA-7). Si había un token pero venció, agrega `?expirada=1` (CA-5). |
 | `features/admin/login/` (`login.ts` + `login.html`) | Componente con un formulario reactivo. Usa `type="email"`, `autocomplete="username"` / `"current-password"`, inputs de 16 px y un botón de ancho completo de 44 px o más (constitution §7). Muestra el error de cada campo (CA-3), el mensaje "Email o contraseña incorrectos" (CA-2) y "Tu sesión expiró" si llega con `?expirada=1`. Lleva `noindex`. Si ya está logueada, va directo al panel. |
 | `features/admin/panel/` (`panel.ts` + `panel.html`) | Pantalla mínima con "Hola, {email}" (sale de `/api/admin/me`) y el botón "Cerrar sesión" (CA-6). La feature 002 la reemplaza por la gestión real. |
-| `app.routes.ts` | Rutas lazy: `admin/login` (pública) y `admin` (con `canActivate: [authGuard]`, carga el panel). |
+| `app.routes.ts` | Rutas lazy: `admin/login` (pública) y `admin` como ruta padre con `canActivate` y `canActivateChild: [authGuard]`. Sus hijas: `""` (el panel) y `**` (cualquier otra `/admin/...` vuelve al panel, pasando por el guard: CA-7). |
 
 ## Tests
 **Backend**
