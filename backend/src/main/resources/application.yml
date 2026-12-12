@@ -18,6 +18,18 @@ spring:
   flyway:
     enabled: true
 
+# Configuración propia de Blest
+blest:
+  jwt:
+    # Clave para firmar los tokens (HS256): mínimo 32 caracteres. Sin default: en prod es obligatoria.
+    secret: ${JWT_SECRET}
+    # Cuánto dura la sesión de la admin (spec 001, CA-5)
+    expiracion: 8h
+  admin:
+    # Cuenta de la dueña: se crea al arrancar si todavía no existe (vacío = no se crea)
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+
 management:
   endpoints:
     web:

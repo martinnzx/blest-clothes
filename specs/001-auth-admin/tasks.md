@@ -6,8 +6,8 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px
 
 ## Backend
 
-- [ ] **T01: Dependencias de seguridad.** Agregar `spring-boot-starter-security-oauth2-resource-server` y `spring-boot-starter-security-test` al `pom.xml`. Confirmar que existen para Boot 4.2. Al agregarlas, Spring bloquea todo por defecto, y en esta tarea se ve qué pasa con los tests que ya existen.
-- [ ] **T02: Configuración y variables.** Sumar `blest.jwt.*` y `blest.admin.*` en `application.yml`, valores de dev en `application-dev.yml`, propiedades de test y las variables nuevas en `.env.example`. Crear `JwtProperties`.
+- [x] **T01: Dependencias de seguridad.** Agregar `spring-boot-starter-security-oauth2-resource-server` y `spring-boot-starter-security-test` al `pom.xml`. Confirmar que existen para Boot 4.2. Al agregarlas, Spring bloquea todo por defecto, y en esta tarea se ve qué pasa con los tests que ya existen.
+- [x] **T02: Configuración y variables.** Sumar `blest.jwt.*` y `blest.admin.*` en `application.yml`, valores de dev en `application-dev.yml`, propiedades de test y las variables nuevas en `.env.example`. Crear `JwtProperties`.
 - [ ] **T03: Migración de la tabla.** `V1__crear_tabla_usuario_admin.sql`. 🧪 El contexto arranca con Testcontainers y Flyway aplica la V1.
 - [ ] **T04: Entidad y repositorio.** `UsuarioAdmin` + `UsuarioAdminRepository.findByEmail`. 🧪 Test del repositorio contra Postgres real.
 - [ ] **T05: `SecurityConfig`.** La cadena de filtros (stateless, sin CSRF, reglas de rutas, `denyAll` para el resto), los beans `PasswordEncoder`, `JwtEncoder` y `JwtDecoder`, y el 401 como `ProblemDetail`. 🧪 `SeguridadIT`: `/actuator/health` responde sin token y `/api/admin/**` sin token da 401.
