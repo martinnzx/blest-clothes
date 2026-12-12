@@ -100,11 +100,11 @@ CREATE TABLE usuario_admin (
 |---|---|
 | `proxy.conf.json` + `angular.json` | `npm start` manda `/api` a `localhost:8080`. |
 | `app.config.ts` | `provideHttpClient(withInterceptors([authInterceptor]))`. |
-| `core/auth/auth.service.ts` | Guarda el token en un `signal`, que arranca leyendo `localStorage` con la clave `blest_token`. Tiene: `login(email, password)` (llama a la API y guarda el token); `logout()` (borra el token y navega a `/admin/login`); `estaLogueada`, un `computed` que da `true` si hay un token y su `exp` todavía no pasó. |
-| `core/auth/auth.interceptor.ts` | Agrega `Authorization: Bearer <token>` a los pedidos a `/api/admin/**`. Si la respuesta es un 401 (y no es el login), hace `logout()` y navega a `/admin/login?expirada=1` (CA-5). |
-| `core/auth/auth.guard.ts` | `CanActivateFn`: si `estaLogueada()`, deja pasar. Si no, devuelve un `UrlTree` a `/admin/login` (CA-7). |
-| `features/admin/login/` | Componente con un formulario reactivo. Usa `type="email"`, `autocomplete="username"` / `"current-password"`, inputs de 16 px y un botón de ancho completo de 44 px o más (constitution §7). Muestra el error de cada campo (CA-3), el mensaje "Email o contraseña incorrectos" (CA-2) y "Tu sesión expiró" si llega con `?expirada=1`. Lleva `noindex`. Si ya está logueada, va directo al panel. |
-| `features/admin/panel/` | Pantalla mínima con "Hola, {email}" (sale de `/api/admin/me`) y el botón "Cerrar sesión" (CA-6). La feature 002 la reemplaza por la gestión real. |
+| `core/auth/auth.ts` (clase `Auth`) | Guarda el token en un `signal`, que arranca leyendo `localStorage` con la clave `blest_token`. Tiene: `login(email, password)` (llama a la API y guarda el token); `logout()` (borra el token y navega a `/admin/login`); `estaLogueada()`, un método que da `true` si hay un token y su `exp` todavía no pasó. Es un método y no un `computed` porque depende de la hora actual, que no es un signal. |
+| `core/auth/auth-interceptor.ts` | Agrega `Authorization: Bearer <token>` a los pedidos a `/api/admin/**`. Si la respuesta es un 401 (y no es el login), hace `logout()` y navega a `/admin/login?expirada=1` (CA-5). |
+| `core/auth/auth-guard.ts` | `CanActivateFn`: si `estaLogueada()`, deja pasar. Si no, devuelve un `UrlTree` a `/admin/login` (CA-7). Si había un token pero venció, agrega `?expirada=1` (CA-5). |
+| `features/admin/login/` (`login.ts` + `login.html`) | Componente con un formulario reactivo. Usa `type="email"`, `autocomplete="username"` / `"current-password"`, inputs de 16 px y un botón de ancho completo de 44 px o más (constitution §7). Muestra el error de cada campo (CA-3), el mensaje "Email o contraseña incorrectos" (CA-2) y "Tu sesión expiró" si llega con `?expirada=1`. Lleva `noindex`. Si ya está logueada, va directo al panel. |
+| `features/admin/panel/` (`panel.ts` + `panel.html`) | Pantalla mínima con "Hola, {email}" (sale de `/api/admin/me`) y el botón "Cerrar sesión" (CA-6). La feature 002 la reemplaza por la gestión real. |
 | `app.routes.ts` | Rutas lazy: `admin/login` (pública) y `admin` (con `canActivate: [authGuard]`, carga el panel). |
 
 ## Tests

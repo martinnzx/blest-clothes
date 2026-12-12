@@ -23,7 +23,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px
 - [x] **T12: `authInterceptor`.** Agrega el header Bearer en `/api/admin`. Ante un 401 hace logout y redirige con `?expirada=1`. 🧪
 - [x] **T13: `authGuard` + rutas.** `CanActivateFn` y rutas lazy `admin/login` y `admin`. 🧪
 - [x] **T14: Pantalla de login.** Formulario reactivo mobile-first, errores por campo, mensaje genérico, "Tu sesión expiró" y `noindex`. 🧪 📱
-- [ ] **T15: Panel mínimo.** "Hola, {email}" desde `/api/admin/me` y el botón "Cerrar sesión". 🧪 📱
+- [x] **T15: Panel mínimo.** "Hola, {email}" desde `/api/admin/me` y el botón "Cerrar sesión". 🧪 📱
 
 ## Cierre
 

@@ -1,0 +1,23 @@
+<!-- Mobile-first: contenido arriba y la acción principal de ancho completo, al alcance del pulgar -->
+<section class="mx-auto flex w-full max-w-sm flex-col gap-6 pt-4 sm:pt-12">
+  <div>
+    <h2 class="text-2xl font-semibold text-neutral-900">
+      @if (email(); as email) {
+        Hola, {{ email }}
+      } @else {
+        Hola
+      }
+    </h2>
+    <p class="mt-1 text-sm text-neutral-600">
+      Muy pronto vas a poder cargar prendas y controlar el stock desde acá.
+    </p>
+  </div>
+
+  <button
+    type="button"
+    (click)="cerrarSesion()"
+    class="min-h-12 w-full rounded-lg border border-neutral-300 px-4 py-3 text-base font-semibold text-neutral-800 active:bg-neutral-100"
+  >
+    Cerrar sesión
+  </button>
+</section>

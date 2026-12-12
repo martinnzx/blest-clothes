@@ -27,6 +27,9 @@ Detalle en `specs/001-auth-admin/plan.md`.
   *Motivo:* en los tests se usa un reloj fijo y se puede comprobar el vencimiento exacto del token (8 h). No estaba en el plan; se sumó en la T07.
 - **El login hace una comparación BCrypt "de mentira" cuando el email no existe.**
   *Motivo:* que ese caso tarde lo mismo que una contraseña incorrecta, para no revelar qué emails tienen cuenta (ataque de tiempo).
+- **Frontend de auth:** `core/auth/auth.ts` (clase `Auth`, con `@Service()`), `auth-interceptor.ts` y `auth-guard.ts`, siguiendo la convención sin sufijos de `frontend/CLAUDE.md`. `estaLogueada()` es un método y no un `computed`, porque depende de la hora actual, que no es un signal.
+- **El guard agrega `?expirada=1`** si encuentra un token vencido, así el login muestra "Tu sesión expiró" también al volver al panel con una sesión vieja (CA-5), no solo cuando el interceptor recibe un 401.
+- **Helper de tests `src/testing/jwt-de-prueba.ts`:** arma JWT con un contenido real y una firma inventada. Alcanza porque el frontend solo LEE el `exp`; la firma la valida el backend.
 - **Los errores de validación devuelven un `ProblemDetail` con la propiedad `errores`** (`{campo: mensaje}`), para que el frontend marque cada campo (CA-3).
 
 ## 2026-12-11: Protección de las ramas `develop` y `main`
