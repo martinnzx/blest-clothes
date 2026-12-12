@@ -1,0 +1,63 @@
+<!-- Mobile-first: una columna, inputs grandes (16px), botón de ancho completo de 44px o más (constitution §7) -->
+<section class="mx-auto w-full max-w-sm pt-4 sm:pt-12">
+  <h2 class="text-2xl font-semibold text-neutral-900">Ingresar</h2>
+  <p class="mt-1 text-sm text-neutral-600">Panel de administración de Blest Clothes</p>
+
+  @if (sesionExpirada()) {
+    <p role="status" class="mt-5 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      Tu sesión expiró. Volvé a ingresar.
+    </p>
+  }
+
+  <!-- novalidate: los errores los mostramos nosotros, no los globitos del navegador -->
+  <form [formGroup]="form" (ngSubmit)="ingresar()" novalidate class="mt-6 flex flex-col gap-5">
+    <div>
+      <label for="email" class="block text-sm font-medium text-neutral-800">Email</label>
+      <!-- type=email + inputmode: el celular muestra el teclado con @. autocomplete: el gestor de contraseñas lo completa -->
+      <input
+        id="email"
+        type="email"
+        inputmode="email"
+        autocomplete="username"
+        autocapitalize="none"
+        formControlName="email"
+        [attr.aria-invalid]="mostrarError('email')"
+        [attr.aria-describedby]="mostrarError('email') ? 'email-error' : null"
+        class="mt-1 block w-full rounded-lg border border-neutral-300 px-4 py-3 outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+        [class.border-red-500]="mostrarError('email')"
+      />
+      @if (mostrarError('email')) {
+        <p id="email-error" class="mt-1 text-sm text-red-600">{{ mensajeDeError('email') }}</p>
+      }
+    </div>
+
+    <div>
+      <label for="password" class="block text-sm font-medium text-neutral-800">Contraseña</label>
+      <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        formControlName="password"
+        [attr.aria-invalid]="mostrarError('password')"
+        [attr.aria-describedby]="mostrarError('password') ? 'password-error' : null"
+        class="mt-1 block w-full rounded-lg border border-neutral-300 px-4 py-3 outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+        [class.border-red-500]="mostrarError('password')"
+      />
+      @if (mostrarError('password')) {
+        <p id="password-error" class="mt-1 text-sm text-red-600">{{ mensajeDeError('password') }}</p>
+      }
+    </div>
+
+    @if (error()) {
+      <p role="alert" class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ error() }}</p>
+    }
+
+    <button
+      type="submit"
+      [disabled]="enviando()"
+      class="min-h-12 w-full rounded-lg bg-marca-700 px-4 py-3 text-base font-semibold text-white active:bg-marca-900 disabled:opacity-60"
+    >
+      {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
+    </button>
+  </form>
+</section>
