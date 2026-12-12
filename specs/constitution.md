@@ -34,7 +34,7 @@ Principios y convenciones que valen para **todas** las features. Si algo de acá
 - Los errores se manejan centralizados en `GlobalExceptionHandler` y se responden con `ProblemDetail` (RFC 9457).
 - El esquema de la base se maneja solo con migraciones Flyway (`V<n>__descripcion.sql`); `ddl-auto` queda en `validate`.
 - La inyección de dependencias es por constructor.
-- Rutas de la API: `/api/public/**` (sin auth), `/api/auth/**` y `/api/admin/**` (requiere JWT).
+- Rutas de la API: `/api/public/**` y `POST /api/auth/login` sin auth; `/api/admin/**` requiere JWT; cualquier otra ruta se rechaza.
 
 ### Frontend
 - Estructura: `core/` (auth, interceptores, guards), `features/<feature>/` y `shared/ui/`.

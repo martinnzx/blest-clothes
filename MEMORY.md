@@ -4,6 +4,23 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-11: Plan de la feature 001 (auth admin)
+
+Detalle en `specs/001-auth-admin/plan.md`.
+- **JWT con `spring-boot-starter-security-oauth2-resource-server`** (incluye `spring-boot-starter-security`), más `spring-boot-starter-security-test` para los tests. Firma HS256 con la clave de `JWT_SECRET`.
+  *Motivo:* es la herramienta oficial de Spring. Trae hecho el filtro que valida el token, así que hay menos código de seguridad escrito a mano, y no suma librerías de terceros (como jjwt).
+- **El frontend guarda el token en `localStorage`.**
+  *Motivo:* sobrevive a recargar y a cerrar la pestaña, algo habitual en el celular. El vencimiento de 8 h lo controla el token. Riesgo aceptado: XSS, mitigado por el escape por defecto de Angular.
+- **La admin se crea al arrancar la app** desde `ADMIN_EMAIL` y `ADMIN_PASSWORD`, solo si no existe ninguna (no con un `INSERT` en Flyway).
+  *Motivo:* ni la contraseña ni su hash pueden quedar en el repo público.
+- **Logout = el frontend borra el token**, sin lista negra en el servidor.
+  *Motivo:* es lo que pide la spec. El riesgo de un token copiado queda acotado a 8 h y hay una sola usuaria.
+- **`/admin/login` no se enlaza desde el catálogo y lleva `noindex`.** No se intenta esconder la URL.
+  *Motivo:* esconder no es seguridad. La protección real es la contraseña más el backend.
+- **En dev se usa el proxy de Angular** (`/api` → `localhost:8080`) en vez de configurar CORS.
+- **Se corrigió la constitution §3:** `POST /api/auth/login` es público; antes decía que `/api/auth/**` requería JWT, lo que hacía imposible loguearse.
+- **El límite de intentos de login va al backlog**, para antes del deploy.
+
 ## 2026-12-11: Protección de las ramas `develop` y `main`
 
 - **Se exigen los checks del CI** (`Backend (Spring Boot)` y `Frontend (Angular)`) para mergear en `develop` y en `main`, y **no se exige aprobación de review**.

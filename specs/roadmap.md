@@ -3,7 +3,7 @@
 Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
 ## ▶️ Próxima sesión (actualizado 2026-12-11)
-**Dónde quedamos:** la Fase 0 está terminada y mergeada en `develop` (PR #1, con el CI en verde).
+**Dónde quedamos:** la Fase 0 está terminada. Estamos en la feature 001 (auth admin), en la rama `feature/001-auth-admin`: el plan está aprobado y la próxima tarea es la T01 de `tasks.md`.
 
 **Pendientes del usuario en GitHub:**
 - [x] Protección de `develop` y `main`: checks del CI obligatorios y sin review obligatoria (ver `MEMORY.md`).
@@ -16,10 +16,11 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 **Primero:** repasar dudas. El profesor se mejoró (explica desde cero, en lenguaje simple) y los 6 apuntes de la Fase 0 en `docs/learning/` se reescribieron con ese estilo (sdd, maven-wrapper, spring-profiles, angular-cli, tailwind-css, github-actions). Responder las preguntas del usuario antes de avanzar. Pendientes de apunte propio cuando se usen: signals en detalle, `@if`/`@for`, rutas lazy con guards.
 
 **Después: feature 001 (auth admin).** Su `spec.md` ya está aprobado.
-1. Crear la rama `feature/001-auth-admin` desde `develop`.
-2. Listar los conceptos nuevos (Spring Security, JWT, BCrypt, migraciones Flyway, interceptor y guard funcional de Angular) y preguntar cuáles explica el subagente `profesor`.
-3. Escribir `specs/001-auth-admin/plan.md` en *plan mode* y que el usuario lo apruebe.
-4. Escribir `tasks.md` e implementar tarea por tarea. El login es la primera pantalla real, así que va mobile-first (constitution §7).
+1. ✅ Rama `feature/001-auth-admin` creada desde `develop`.
+2. ✅ Apuntes del profesor en `docs/learning/`: autenticacion-y-autorizacion, spring-security, jwt-y-bcrypt, flyway-migraciones y angular-interceptor-y-guard. Al usuario le falta leer el último, el de interceptor y guard.
+   - ✅ Resuelto en el plan: se corrigió la constitution §3 (el login es público) y la admin se crea al arrancar, desde variables de entorno.
+3. ✅ `plan.md` aprobado (decisiones en `MEMORY.md`).
+4. 🔨 `tasks.md` escrito (T01 a T17). Se implementa una tarea por vez, empezando por T01. El login es la primera pantalla real, así que va mobile-first (constitution §7).
 
 **Para arrancar el entorno:** abrir Docker Desktop y correr `docker compose up -d` (Postgres en el puerto 5433).
 
@@ -38,7 +39,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 ## MVP
 | # | Feature | Carpeta | Estado |
 |---|---------|---------|--------|
-| 001 | Auth admin (spec ✅ aprobado, falta el plan) | `specs/001-auth-admin/` | 📝 |
+| 001 | Auth admin (spec ✅, plan ✅) | `specs/001-auth-admin/` | 📝 |
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ⬜ |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ⬜ |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |
@@ -60,3 +61,4 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 - Preview linda al compartir el link de una prenda (Open Graph)
 - PWA (instalar la app en el celular)
 - Varios usuarios admin
+- Límite de intentos de login (bloqueo temporal tras varios fallos). **Hacerlo antes del deploy (Fase 6).**
