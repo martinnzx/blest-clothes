@@ -37,7 +37,7 @@ MEMORY.md   registro de decisiones
 ## Comandos
 - Primera vez: `cp .env.example .env`
 - Base de datos local: `docker compose up -d` (Postgres en **localhost:5433**)
-- Backend: `cd backend && ./mvnw spring-boot:run` (profile `dev` por defecto, http://localhost:8080/actuator/health) · tests: `./mvnw verify` (necesita Docker corriendo, por Testcontainers)
+- Backend: `cd backend && ./mvnw spring-boot:run` (activa el profile `dev`, http://localhost:8080/actuator/health) · tests: `./mvnw verify` (necesita Docker corriendo, por Testcontainers)
 - Frontend: `cd frontend && npm start` · tests: `npm test` · build: `npm run build`
 
 ## CI

@@ -3,9 +3,9 @@
 spring:
   application:
     name: blest-backend
-  profiles:
-    # Si no se indica SPRING_PROFILES_ACTIVE, se usa "dev"
-    default: dev
+  # Sin profile por defecto, a propósito: si un deploy se olvida de SPRING_PROFILES_ACTIVE, la app
+  # NO arranca con los valores de dev (que están en el repo público). Faltan JWT_SECRET y DB_URL y frena.
+  # El profile "dev" lo activan solo ./mvnw spring-boot:run (pom.xml) y los tests (src/test/resources).
   datasource:
     url: ${DB_URL}
     username: ${DB_USER}

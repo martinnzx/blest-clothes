@@ -4,6 +4,12 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-11: `dev` deja de ser el profile por defecto (revierte una decisión de la Fase 0)
+
+- **Se quitó `spring.profiles.default: dev`.** Ahora `dev` lo activan solo `./mvnw spring-boot:run` (desde la configuración del `spring-boot-maven-plugin`) y los tests (`src/test/resources/application.properties`). El `.jar` no hereda ninguna de las dos cosas.
+  *Motivo (code review de la 001):* `application-dev.yml` tiene una clave JWT y una admin de prueba, a la vista en el repo público. Con `dev` por defecto, un deploy que se olvidara de `SPRING_PROFILES_ACTIVE` arrancaba con esa clave, y cualquiera podía fabricar pulseras válidas. Ahora un `.jar` sin profile no arranca (le falta `DB_URL`). Comprobado a mano.
+  *Para la Fase 6:* producción usa `SPRING_PROFILES_ACTIVE=prod`, un `application-prod.yml` sin valores de reserva y los secretos reales por variables de entorno.
+
 ## 2026-12-11: Estrategia de diseño visual
 
 - **La identidad visual se define temprano y el pulido fino va al final.** Antes de la feature 003 (catálogo público) hay una tarea de identidad visual: paleta real, tipografía y logo en el `@theme`, más componentes base en `shared/ui/`. Las animaciones y los detalles se dejan para el final.
@@ -66,7 +72,7 @@ Detalle en `specs/001-auth-admin/plan.md`.
   *Motivo:* builds reproducibles; que el CI no cambie solo cuando sale una versión nueva.
 - **El Postgres de Docker se expone en el puerto 5433 del host.**
   *Motivo:* el 5432 lo ocupa un PostgreSQL 18 instalado como servicio de Windows. Con 5433 no hay conflicto y no hace falta tocar esa instalación.
-- **Configuración en YAML con profiles:** `application.yml` para lo común y `application-dev.yml` para local. `dev` es el profile por defecto. Los secretos van por variables de entorno.
+- **Configuración en YAML con profiles:** `application.yml` para lo común y `application-dev.yml` para local. `dev` era el profile por defecto (revertido el 2026-12-11, ver la entrada de arriba). Los secretos van por variables de entorno.
 - **Spring Security no entra en la Fase 0**, se agrega en la feature 001.
   *Motivo:* al agregarlo bloquea todos los endpoints por defecto.
 
