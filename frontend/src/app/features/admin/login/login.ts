@@ -1,4 +1,6 @@
 import { Component, OnDestroy, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -32,9 +34,14 @@ export class Login implements OnDestroy {
   protected readonly enviando = signal(false);
   /** Mensaje general debajo del formulario (credenciales incorrectas, sin conexión...). */
   protected readonly error = signal<string | null>(null);
-  /** Llegó con ?expirada=1: el interceptor o el guard la sacaron porque venció la sesión (CA-5). */
-  protected readonly sesionExpirada = signal(
-    inject(ActivatedRoute).snapshot.queryParamMap.get('expirada') === '1',
+  /**
+   * Llegó con ?expirada=1: el interceptor o el guard la sacaron porque venció la sesión (CA-5).
+   * Se escucha la URL (no una foto del momento en que se abrió la pantalla): si el router vuelve a
+   * esta misma pantalla con otros parámetros, Angular reusa el componente y el aviso tiene que actualizarse.
+   */
+  protected readonly sesionExpirada = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('expirada') === '1')),
+    { requireSync: true },
   );
 
   constructor() {
@@ -80,7 +87,10 @@ export class Login implements OnDestroy {
     const { email, password } = this.form.getRawValue();
 
     this.auth.login(email, password).subscribe({
-      next: () => this.router.navigate(['/admin']), // CA-1
+      next: () =>
+        // CA-1. Al terminar la navegación se libera el botón: si el guard la rebota (por ejemplo,
+        // porque el reloj del celular está muy adelantado), la pantalla no queda trabada en "Ingresando…".
+        this.router.navigate(['/admin']).finally(() => this.enviando.set(false)),
       error: (e: unknown) => {
         this.enviando.set(false);
         this.form.controls.password.reset(); // por seguridad, no dejar la contraseña escrita

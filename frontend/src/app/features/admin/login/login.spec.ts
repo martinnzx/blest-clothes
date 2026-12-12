@@ -112,6 +112,30 @@ describe('Login', () => {
     expect(TestBed.inject(Meta).getTag("name='robots'")?.content).toBe('noindex');
   });
 
+  it('si el panel rebota la navegación después del login, no queda trabado y avisa (code review)', async () => {
+    // Simula el caso del reloj adelantado: el backend da un token válido, pero el guard del panel lo rechaza.
+    TestBed.inject(Router).resetConfig([
+      { path: 'admin/login', component: Login },
+      {
+        path: 'admin',
+        component: PanelFalso,
+        canActivate: [() => TestBed.inject(Router).parseUrl('/admin/login?expirada=1')],
+      },
+    ]);
+    await abrir();
+    escribir('email', 'admin@blest.local');
+    escribir('password', 'admin-dev-123');
+
+    await enviar();
+    backend.expectOne('/api/auth/login').flush({ token: jwtDePrueba(3600), expiraEn: '' });
+    await harness.fixture.whenStable();
+
+    const boton = pantalla().querySelector<HTMLButtonElement>('button[type=submit]')!;
+    expect(boton.disabled).toBe(false);
+    expect(boton.textContent).toContain('Ingresar');
+    expect(texto()).toContain('Tu sesión expiró');
+  });
+
   it('si ya tiene sesión, va directo al panel', async () => {
     localStorage.setItem(CLAVE_TOKEN, jwtDePrueba(3600));
 
