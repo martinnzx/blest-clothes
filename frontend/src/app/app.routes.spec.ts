@@ -32,3 +32,29 @@ describe('rutas del panel', () => {
     expect(TestBed.inject(Router).url).toBe('/admin');
   });
 });
+
+describe('rutas del panel: cualquier /admin/**', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+    });
+  });
+
+  it('sin sesión, una ruta inventada del panel también termina en el login (CA-7)', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/admin/prendas');
+
+    expect(TestBed.inject(Router).url).toBe('/admin/login');
+  });
+
+  it('con sesión, una ruta del panel que no existe vuelve al inicio del panel', async () => {
+    localStorage.setItem(CLAVE_TOKEN, jwtDePrueba(3600));
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/admin/prendas');
+
+    expect(TestBed.inject(Router).url).toBe('/admin');
+  });
+});
