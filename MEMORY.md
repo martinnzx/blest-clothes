@@ -20,6 +20,9 @@ Detalle en `specs/001-auth-admin/plan.md`.
 - **En dev se usa el proxy de Angular** (`/api` → `localhost:8080`) en vez de configurar CORS.
 - **Se corrigió la constitution §3:** `POST /api/auth/login` es público; antes decía que `/api/auth/**` requería JWT, lo que hacía imposible loguearse.
 - **El límite de intentos de login va al backlog**, para antes del deploy.
+- **Los tests de integración terminan en `IntegrationTest`**, no en `IT`.
+  *Motivo:* surefire (el que corre los tests en `verify`) solo toma `*Test`/`*Tests`. Los `*IT` necesitan el plugin failsafe, que no tenemos. Sumarlo agrega configuración sin beneficio real en este proyecto.
+- **`TestcontainersConfiguration` pasa a ser `public`**, para que la puedan importar los tests de todos los paquetes.
 
 ## 2026-12-11: Protección de las ramas `develop` y `main`
 

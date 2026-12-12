@@ -113,11 +113,11 @@ CREATE TABLE usuario_admin (
   - credenciales correctas → token;
   - email inexistente → `CredencialesInvalidasException`;
   - contraseña incorrecta → la misma excepción.
-- `AuthControllerIT` (MockMvc + Testcontainers):
+- `AuthControllerIntegrationTest` (MockMvc + Testcontainers):
   - login correcto → 200 y token;
   - contraseña incorrecta y email inexistente → 401 con el mismo `detail`;
   - email mal formado o vacío → 400.
-- `SeguridadIT`:
+- `SeguridadIntegrationTest`:
   - `/api/admin/me` sin token, con token inválido o con token vencido → 401;
   - `/api/admin/me` con token válido → 200;
   - `/actuator/health` sin token → 200.
@@ -139,15 +139,15 @@ CREATE TABLE usuario_admin (
 ## Criterios de aceptación → dónde se cumplen y cómo se prueban
 | CA | Pieza | Test |
 |---|---|---|
-| CA-1 login correcto | `AuthService`, `AuthController`, componente de login | `AuthControllerIT`, manual |
-| CA-2 mensaje genérico | `CredencialesInvalidasException` + handler | `AuthServiceTest`, `AuthControllerIT`, test del componente |
-| CA-3 validación | Validadores del formulario + `@Valid` | test del componente, `AuthControllerIT` (400) |
+| CA-1 login correcto | `AuthService`, `AuthController`, componente de login | `AuthControllerIntegrationTest`, manual |
+| CA-2 mensaje genérico | `CredencialesInvalidasException` + handler | `AuthServiceTest`, `AuthControllerIntegrationTest`, test del componente |
+| CA-3 validación | Validadores del formulario + `@Valid` | test del componente, `AuthControllerIntegrationTest` (400) |
 | CA-4 sigue logueada al recargar | `localStorage` + signal | test de `auth.service`, manual |
-| CA-5 vence a las 8 h | `exp` del JWT + interceptor | `SeguridadIT` (token vencido), test del interceptor |
+| CA-5 vence a las 8 h | `exp` del JWT + interceptor | `SeguridadIntegrationTest` (token vencido), test del interceptor |
 | CA-6 cerrar sesión | `logout()` | test de `auth.service`, manual |
 | CA-7 `/admin` sin login | `authGuard` | test del guard |
-| CA-8 API sin credenciales → 401 | `SecurityConfig` | `SeguridadIT` |
-| CA-9 catálogo público | `permitAll` en `/api/public/**`, rutas públicas sin guard | `SeguridadIT` (ruta pública), manual |
+| CA-8 API sin credenciales → 401 | `SecurityConfig` | `SeguridadIntegrationTest` |
+| CA-9 catálogo público | `permitAll` en `/api/public/**`, rutas públicas sin guard | `SeguridadIntegrationTest` (ruta pública), manual |
 
 ## Fuera de este plan
 - El límite de intentos de login (backlog).

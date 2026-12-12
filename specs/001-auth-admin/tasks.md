@@ -8,13 +8,13 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px
 
 - [x] **T01: Dependencias de seguridad.** Agregar `spring-boot-starter-security-oauth2-resource-server` y `spring-boot-starter-security-test` al `pom.xml`. Confirmar que existen para Boot 4.2. Al agregarlas, Spring bloquea todo por defecto, y en esta tarea se ve qué pasa con los tests que ya existen.
 - [x] **T02: Configuración y variables.** Sumar `blest.jwt.*` y `blest.admin.*` en `application.yml`, valores de dev en `application-dev.yml`, propiedades de test y las variables nuevas en `.env.example`. Crear `JwtProperties`.
-- [ ] **T03: Migración de la tabla.** `V1__crear_tabla_usuario_admin.sql`. 🧪 El contexto arranca con Testcontainers y Flyway aplica la V1.
+- [x] **T03: Migración de la tabla.** `V1__crear_tabla_usuario_admin.sql`. 🧪 El contexto arranca con Testcontainers y Flyway aplica la V1.
 - [ ] **T04: Entidad y repositorio.** `UsuarioAdmin` + `UsuarioAdminRepository.findByEmail`. 🧪 Test del repositorio contra Postgres real.
-- [ ] **T05: `SecurityConfig`.** La cadena de filtros (stateless, sin CSRF, reglas de rutas, `denyAll` para el resto), los beans `PasswordEncoder`, `JwtEncoder` y `JwtDecoder`, y el 401 como `ProblemDetail`. 🧪 `SeguridadIT`: `/actuator/health` responde sin token y `/api/admin/**` sin token da 401.
+- [ ] **T05: `SecurityConfig`.** La cadena de filtros (stateless, sin CSRF, reglas de rutas, `denyAll` para el resto), los beans `PasswordEncoder`, `JwtEncoder` y `JwtDecoder`, y el 401 como `ProblemDetail`. 🧪 `SeguridadIntegrationTest`: `/actuator/health` responde sin token y `/api/admin/**` sin token da 401.
 - [ ] **T06: Admin inicial.** `AdminInicialRunner`. 🧪 Crea la admin si no hay ninguna, no la duplica y guarda la contraseña hasheada (nunca en texto plano).
 - [ ] **T07: `AuthService` (login).** DTOs `LoginRequest`/`LoginResponse`, `CredencialesInvalidasException` y la firma del JWT de 8 h. 🧪 `AuthServiceTest` con Mockito.
-- [ ] **T08: `AuthController` + `GlobalExceptionHandler`.** `POST /api/auth/login`, 401 con el mensaje genérico y 400 de validación. 🧪 `AuthControllerIT`.
-- [ ] **T09: `GET /api/admin/me`.** `AdminController` + `AdminResponse`. 🧪 Con token válido da 200. Con token inválido o vencido da 401 (completa `SeguridadIT`).
+- [ ] **T08: `AuthController` + `GlobalExceptionHandler`.** `POST /api/auth/login`, 401 con el mensaje genérico y 400 de validación. 🧪 `AuthControllerIntegrationTest`.
+- [ ] **T09: `GET /api/admin/me`.** `AdminController` + `AdminResponse`. 🧪 Con token válido da 200. Con token inválido o vencido da 401 (completa `SeguridadIntegrationTest`).
 
 ## Frontend
 

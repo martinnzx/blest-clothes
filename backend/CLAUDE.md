@@ -18,3 +18,4 @@ Reglas generales en `../specs/constitution.md`. Este archivo suma solo lo espec�
 
 ## Tests
 - Los de integración importan `TestcontainersConfiguration` (`@Import(TestcontainersConfiguration.class)`), que levanta Postgres 18 real con `@ServiceConnection`.
+- Nombres: los unitarios terminan en `Test` y los de integración en `IntegrationTest` (nunca en `IT`: no hay plugin failsafe, así que `./mvnw verify` no los correría).
