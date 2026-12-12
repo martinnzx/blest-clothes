@@ -10,7 +10,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
@@ -23,8 +22,6 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 public class ProblemDetailAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
-    // El de Spring: pone el status 401 y el header estándar "WWW-Authenticate: Bearer ..."
-    private final BearerTokenAuthenticationEntryPoint bearer = new BearerTokenAuthenticationEntryPoint();
     private final JsonMapper jsonMapper;
 
     public ProblemDetailAuthenticationEntryPoint(JsonMapper jsonMapper) {
@@ -34,7 +31,10 @@ public class ProblemDetailAuthenticationEntryPoint implements AuthenticationEntr
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
             AuthenticationException authException) throws IOException {
-        bearer.commence(request, response, authException);
+        // Status y header estándar los ponemos a mano. El de Spring (BearerTokenAuthenticationEntryPoint)
+        // copiaba en el header el motivo técnico ("Jwt expired at ..."), y no queremos contarlo.
+        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+        response.setHeader("WWW-Authenticate", "Bearer");
 
         // Mensaje genérico a propósito: no le contamos al de afuera POR QUÉ falló el token.
         Map<String, Object> problema = new LinkedHashMap<>();

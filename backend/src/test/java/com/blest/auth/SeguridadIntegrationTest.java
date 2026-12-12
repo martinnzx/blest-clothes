@@ -112,6 +112,8 @@ class SeguridadIntegrationTest {
 
         mockMvc.perform(get("/api/admin/me").header("Authorization", "Bearer " + vencido))
                 .andExpect(status().isUnauthorized())
+                // Exactamente "Bearer": sin error_description que cuente que la pulsera venció
+                .andExpect(header().string("WWW-Authenticate", "Bearer"))
                 .andExpect(jsonPath("$.status").value(401));
     }
 
