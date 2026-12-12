@@ -15,6 +15,8 @@ Las clientas **y la dueña** usan la app casi siempre desde el celular. Toda pan
 - No se escribe código de una feature sin `spec.md` y `plan.md` aprobados por el usuario.
 - Se implementa **una tarea por vez** y se tilda en `tasks.md` al terminar.
 - Toda decisión técnica relevante se registra en `MEMORY.md`.
+- **La documentación se mantiene siempre al día:** cada decisión o hallazgo importante (inconsistencias, configuraciones de GitHub, pendientes) se registra en el momento, en el archivo que corresponda (`MEMORY.md`, `specs/roadmap.md`, `specs/constitution.md`, los `CLAUDE.md`), y viaja en la misma rama que el cambio.
+- Cada tema nuevo va en una **rama nueva desde `develop`**, nunca en una rama ya mergeada.
 
 ## Forma de trabajar con el usuario
 - Es estudiante avanzado (Analista Programador), con perfil backend Java/Spring y Angular de la facultad. El proyecto es para aprender y para su portfolio.
@@ -35,7 +37,7 @@ MEMORY.md   registro de decisiones
 ## Comandos
 - Primera vez: `cp .env.example .env`
 - Base de datos local: `docker compose up -d` (Postgres en **localhost:5433**)
-- Backend: `cd backend && ./mvnw spring-boot:run` (profile `dev` por defecto, http://localhost:8080/actuator/health) · tests: `./mvnw verify` (necesita Docker corriendo, por Testcontainers)
+- Backend: `cd backend && ./mvnw spring-boot:run` (activa el profile `dev`, http://localhost:8080/actuator/health) · tests: `./mvnw verify` (necesita Docker corriendo, por Testcontainers)
 - Frontend: `cd frontend && npm start` · tests: `npm test` · build: `npm run build`
 
 ## CI

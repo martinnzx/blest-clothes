@@ -3,9 +3,9 @@
 spring:
   application:
     name: blest-backend
-  profiles:
-    # Si no se indica SPRING_PROFILES_ACTIVE, se usa "dev"
-    default: dev
+  # Sin profile por defecto, a propósito: si un deploy se olvida de SPRING_PROFILES_ACTIVE, la app
+  # NO arranca con los valores de dev (que están en el repo público). Faltan JWT_SECRET y DB_URL y frena.
+  # El profile "dev" lo activan solo ./mvnw spring-boot:run (pom.xml) y los tests (src/test/resources).
   datasource:
     url: ${DB_URL}
     username: ${DB_USER}
@@ -17,6 +17,18 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+
+# Configuración propia de Blest
+blest:
+  jwt:
+    # Clave para firmar los tokens (HS256): mínimo 32 caracteres. Sin default: en prod es obligatoria.
+    secret: ${JWT_SECRET}
+    # Cuánto dura la sesión de la admin (spec 001, CA-5)
+    expiracion: 8h
+  admin:
+    # Cuenta de la dueña: se crea al arrancar si todavía no existe (vacío = no se crea)
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
 
 management:
   endpoints:

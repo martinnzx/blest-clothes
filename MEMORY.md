@@ -4,6 +4,45 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-11: `dev` deja de ser el profile por defecto (revierte una decisión de la Fase 0)
+
+- **Se quitó `spring.profiles.default: dev`.** Ahora `dev` lo activan solo `./mvnw spring-boot:run` (desde la configuración del `spring-boot-maven-plugin`) y los tests (`src/test/resources/application.properties`). El `.jar` no hereda ninguna de las dos cosas.
+  *Motivo (code review de la 001):* `application-dev.yml` tiene una clave JWT y una admin de prueba, a la vista en el repo público. Con `dev` por defecto, un deploy que se olvidara de `SPRING_PROFILES_ACTIVE` arrancaba con esa clave, y cualquiera podía fabricar pulseras válidas. Ahora un `.jar` sin profile no arranca (le falta `DB_URL`). Comprobado a mano.
+  *Para la Fase 6:* producción usa `SPRING_PROFILES_ACTIVE=prod`, un `application-prod.yml` sin valores de reserva y los secretos reales por variables de entorno.
+
+## 2026-12-11: Estrategia de diseño visual
+
+- **La identidad visual se define temprano y el pulido fino va al final.** Antes de la feature 003 (catálogo público) hay una tarea de identidad visual: paleta real, tipografía y logo en el `@theme`, más componentes base en `shared/ui/`. Las animaciones y los detalles se dejan para el final.
+  *Motivo:* los colores de hoy son provisorios. Si cada pantalla se arma sobre ellos, después hay que retocarlas todas. Pulir pantallas que todavía van a cambiar (como el panel placeholder) es tiempo perdido. Con tokens en `@theme` y componentes reutilizables, cambiar el estilo es tocar un solo lugar.
+
+## 2026-12-11: Plan de la feature 001 (auth admin)
+
+Detalle en `specs/001-auth-admin/plan.md`.
+- **JWT con `spring-boot-starter-security-oauth2-resource-server`** (incluye `spring-boot-starter-security`), más `spring-boot-starter-security-test` para los tests. Firma HS256 con la clave de `JWT_SECRET`.
+  *Motivo:* es la herramienta oficial de Spring. Trae hecho el filtro que valida el token, así que hay menos código de seguridad escrito a mano, y no suma librerías de terceros (como jjwt).
+- **El frontend guarda el token en `localStorage`.**
+  *Motivo:* sobrevive a recargar y a cerrar la pestaña, algo habitual en el celular. El vencimiento de 8 h lo controla el token. Riesgo aceptado: XSS, mitigado por el escape por defecto de Angular.
+- **La admin se crea al arrancar la app** desde `ADMIN_EMAIL` y `ADMIN_PASSWORD`, solo si no existe ninguna (no con un `INSERT` en Flyway).
+  *Motivo:* ni la contraseña ni su hash pueden quedar en el repo público.
+- **Logout = el frontend borra el token**, sin lista negra en el servidor.
+  *Motivo:* es lo que pide la spec. El riesgo de un token copiado queda acotado a 8 h y hay una sola usuaria.
+- **`/admin/login` no se enlaza desde el catálogo y lleva `noindex`.** No se intenta esconder la URL.
+  *Motivo:* esconder no es seguridad. La protección real es la contraseña más el backend.
+- **En dev se usa el proxy de Angular** (`/api` → `localhost:8080`) en vez de configurar CORS.
+- **Se corrigió la constitution §3:** `POST /api/auth/login` es público; antes decía que `/api/auth/**` requería JWT, lo que hacía imposible loguearse.
+- **El límite de intentos de login va al backlog**, para antes del deploy.
+- **Los tests de integración terminan en `IntegrationTest`**, no en `IT`.
+  *Motivo:* surefire (el que corre los tests en `verify`) solo toma `*Test`/`*Tests`. Los `*IT` necesitan el plugin failsafe, que no tenemos. Sumarlo agrega configuración sin beneficio real en este proyecto.
+- **`TestcontainersConfiguration` pasa a ser `public`**, para que la puedan importar los tests de todos los paquetes.
+- **Bean `Clock` (`shared/config/ClockConfig`)**: el código pide la hora a un `Clock` inyectado en vez de llamar a `Instant.now()`.
+  *Motivo:* en los tests se usa un reloj fijo y se puede comprobar el vencimiento exacto del token (8 h). No estaba en el plan; se sumó en la T07.
+- **El login hace una comparación BCrypt "de mentira" cuando el email no existe.**
+  *Motivo:* que ese caso tarde lo mismo que una contraseña incorrecta, para no revelar qué emails tienen cuenta (ataque de tiempo).
+- **Frontend de auth:** `core/auth/auth.ts` (clase `Auth`, con `@Service()`), `auth-interceptor.ts` y `auth-guard.ts`, siguiendo la convención sin sufijos de `frontend/CLAUDE.md`. `estaLogueada()` es un método y no un `computed`, porque depende de la hora actual, que no es un signal.
+- **El guard agrega `?expirada=1`** si encuentra un token vencido, así el login muestra "Tu sesión expiró" también al volver al panel con una sesión vieja (CA-5), no solo cuando el interceptor recibe un 401.
+- **Helper de tests `src/testing/jwt-de-prueba.ts`:** arma JWT con un contenido real y una firma inventada. Alcanza porque el frontend solo LEE el `exp`; la firma la valida el backend.
+- **Los errores de validación devuelven un `ProblemDetail` con la propiedad `errores`** (`{campo: mensaje}`), para que el frontend marque cada campo (CA-3).
+
 ## 2026-12-11: Protección de las ramas `develop` y `main`
 
 - **Se exigen los checks del CI** (`Backend (Spring Boot)` y `Frontend (Angular)`) para mergear en `develop` y en `main`, y **no se exige aprobación de review**.
@@ -33,7 +72,7 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
   *Motivo:* builds reproducibles; que el CI no cambie solo cuando sale una versión nueva.
 - **El Postgres de Docker se expone en el puerto 5433 del host.**
   *Motivo:* el 5432 lo ocupa un PostgreSQL 18 instalado como servicio de Windows. Con 5433 no hay conflicto y no hace falta tocar esa instalación.
-- **Configuración en YAML con profiles:** `application.yml` para lo común y `application-dev.yml` para local. `dev` es el profile por defecto. Los secretos van por variables de entorno.
+- **Configuración en YAML con profiles:** `application.yml` para lo común y `application-dev.yml` para local. `dev` era el profile por defecto (revertido el 2026-12-11, ver la entrada de arriba). Los secretos van por variables de entorno.
 - **Spring Security no entra en la Fase 0**, se agrega en la feature 001.
   *Motivo:* al agregarlo bloquea todos los endpoints por defecto.
 
