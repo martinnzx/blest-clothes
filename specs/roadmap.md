@@ -18,6 +18,24 @@ El 2026-12-14 se cerró la 001:
 2. **Feature 002 (gestión de catálogo):** spec → plan → tasks. Sin código hasta que spec y plan estén aprobados. Los conceptos ya están explicados; en el chat se repasa lo que haga falta.
 3. **Identidad visual** (antes de la 003): elegimos la paleta, la tipografía y el logo provisorio nosotros.
 
+### A tener en cuenta en la spec y el plan de la 002
+Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
+- **Variantes y ventas:** cuando las ventas (005) apunten a las variantes, borrar una variante va a chocar con la clave foránea. Hay que pensar si conviene desactivarla en vez de borrarla.
+- **Paginación:**
+  - bajar `max-page-size` (por defecto es 2000);
+  - aceptar `sort` solo con una lista blanca de campos;
+  - no devolver `Page` crudo: usar `PagedModel`, `via-dto` o un record propio.
+- **Fotos:**
+  - Java no escribe WebP sin una librería extra, y la constitution §7 lo pide. Decidir entre sumar la librería (y justificarla en `MEMORY.md`) o usar JPEG comprimido.
+  - `MEMORY.md` llama `ImageStorageService` a la interfaz, en inglés, contra la convención de dominio en español (el apunte usa `AlmacenamientoFotos`). Decidir el nombre.
+  - El tope de subida de Spring es 1 MB por archivo, menos que una foto de celular: configurarlo.
+  - La barra de progreso necesita `withXhr()`, porque Angular usa `fetch` por defecto.
+- **Formularios:** Signal Forms ya es estable en Angular 22. La recomendación es seguir con formularios reactivos, como el login.
+- **Errores:**
+  - `DataIntegrityViolationException` no tiene handler y termina en 500: mapearla a 409.
+  - El login no lee `errores` del 400: si el backend rechaza la validación, muestra un mensaje genérico. Hoy no pasa porque el frontend valida antes.
+  - El `toString` de `LoginRequest` (un record) incluye la contraseña. No se loguea, pero conviene taparla.
+
 ### Pendientes chicos
 - [ ] Panel admin: mover la llamada a `/api/admin/me` a un servicio de la feature y manejar el error (hacerlo en la 002).
 - [x] GitHub: borrar a mano las ramas remotas mergeadas antes de activar el borrado automático (`feature/000-setup`, `docs/cierre-fase-0`, `feature/001-auth-admin`). El borrado automático ya está activo (2026-12-14), pero solo actúa en los merges nuevos. Borradas el 2026-12-14.
