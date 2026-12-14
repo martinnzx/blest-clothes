@@ -71,7 +71,7 @@ feature/001-auth-admin  feature/002-gestion-catalogo
 ## 6. Definición de terminado (DoD)
 Una feature está terminada cuando:
 - [ ] Todos los criterios de aceptación de su `spec.md` se cumplen.
-- [ ] Cada pantalla se probó en un viewport de celular (360 px) y en un celular real, y cumple las reglas de la sección 7.
+- [ ] Cada pantalla se probó en 360 px con el modo celular del navegador (DevTools) y cumple las reglas de la sección 7.
 - [ ] Todas las tareas de `tasks.md` están tildadas.
 - [ ] Los tests pasan localmente y en el CI.
 - [ ] Se revisó con `/code-review` y se resolvieron los hallazgos.

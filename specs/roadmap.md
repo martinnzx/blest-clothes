@@ -2,46 +2,25 @@
 
 Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
-## ▶️ Próxima sesión (actualizado 2026-12-11)
+## ▶️ Próxima sesión (actualizado 2026-12-14)
 ### Dónde quedamos
-La **feature 001 (login de la admin) está terminada** en la rama `feature/001-auth-admin`:
-- implementada (T01 a T17);
-- probada a mano por el usuario;
-- revisada con `/code-review`, con los 4 hallazgos resueltos.
+La **feature 001 (login de la admin) está terminada y mergeada** en `develop` (PR #4, CI en verde).
 
-Tests: 30 de backend y 34 de frontend. El **PR #4 a `develop`** está abierto con el CI en verde. El usuario va a decidir cuándo mergearlo; puede ser antes o después de la explicación.
+El 2026-12-14 se cerró la 001:
+- **Explicación de la 001:** el profesor escribió el recorrido tarea por tarea (`docs/learning/12-…` y `13-…`, locales). El usuario lo leyó y entiende los conceptos.
+- **Prueba en el celular:** alcanza con el modo celular del navegador; no se prueba en un celular real. Se corrigió el DoD de la constitution.
+- **Identidad visual:** la paleta y el estilo los decidimos nosotros, sin esperar a la dueña. Ella pide ajustes después, si hacen falta.
+- **Apuntes numerados:** `docs/learning/NN-tema.md` en orden de aprendizaje, con el índice en `docs/learning/README.md`.
+- **Conceptos de la 002:** quedaron explicados de antemano, en los apuntes 14 a 20 (relaciones JPA, DTOs, paginación, subida multipart, almacenamiento de fotos, CRUD en Angular y validación en dos capas).
 
-### ⭐ LO PRIMERO de la próxima sesión (pedido explícito del usuario)
-El usuario pidió que **lo primero sea una explicación de lo que se implementó en cada tarea (T01 a T17)**. No terminó de entender todo y estaba cansado. Antes de avanzar con cualquier otra cosa:
-1. Explicar **tarea por tarea**, en el orden de `specs/001-auth-admin/tasks.md`, con el estilo del profesor:
-   - desde cero, en lenguaje simple y con las analogías de los apuntes (el portero, la pulsera, la picadora);
-   - mostrando el **código real** de cada tarea y qué parte de la spec (CA) cumple.
-2. Cómo hacerlo, sugerido:
-   - el subagente `profesor` escribe `docs/learning/feature-001-recorrido.md` (puede partirlo en backend y frontend si queda largo);
-   - en el chat, ir de a una tarea o bloque y responder las dudas antes de pasar a la siguiente.
-3. El usuario todavía no leyó `docs/learning/angular-interceptor-y-guard.md`. Le sirve como base para entender las T11 a T13.
-4. **No arrancar nada nuevo** hasta que el usuario diga que entendió.
-
-### Qué se hizo el 2026-12-11 (para tener contexto)
-- **Subagente `profesor` mejorado:** explica desde cero, sin tecnicismos de más. Se reescribieron los 6 apuntes de la Fase 0 y se sumaron 5 nuevos para la 001 (autenticacion-y-autorizacion, spring-security, jwt-y-bcrypt, flyway-migraciones, angular-interceptor-y-guard).
-- **Protección de `develop` y `main`:** checks del CI obligatorios, sin review obligatoria. Regla nueva: **rama nueva por tema**, nunca reusar una rama ya mergeada.
-- **Regla del usuario:** toda decisión o hallazgo importante se registra en el momento en `MEMORY.md`, el roadmap, la constitution o los `CLAUDE.md` (está en `CLAUDE.md`).
-- **Feature 001 completa:**
-  - el plan y las decisiones (localStorage, JWT oficial de Spring, admin creada al arrancar);
-  - 17 tareas con un commit cada una;
-  - los arreglos del code review (`dev` ya no es el profile por defecto, rutas `/admin/**`, login trabado, header del 401).
-
-  El detalle está en `MEMORY.md` y en `specs/001-auth-admin/tasks.md`.
-- **Estrategia visual decidida:** la identidad visual va antes de la feature 003 y el pulido fino al final (ver `MEMORY.md`).
-
-### Después de la explicación, en este orden
-1. Si todavía no está mergeado, **mergear el PR #4** (el CI ya está en verde) y borrar la rama.
-2. **Probar en un celular real** antes de pasar `develop` a `main`. Se levanta con `npx ng serve --host 0.0.0.0` y el celular tiene que estar en el mismo Wi-Fi.
-3. **Tarea de identidad visual** (paleta real, tipografía, logo y componentes base en `shared/ui/`). Conviene que el usuario charle antes con la dueña sobre los colores y el estilo.
-4. **Feature 002 (gestión de catálogo):** spec → plan → tasks.
+### Lo que sigue, en este orden
+1. Mergear la rama `docs/cierre-001` a `develop` y abrir el **PR `develop` → `main`**: es la primera versión con login.
+2. **Feature 002 (gestión de catálogo):** spec → plan → tasks. Sin código hasta que spec y plan estén aprobados. Los conceptos ya están explicados; en el chat se repasa lo que haga falta.
+3. **Identidad visual** (antes de la 003): elegimos la paleta, la tipografía y el logo provisorio nosotros.
 
 ### Pendientes chicos
-- [ ] GitHub: borrar las ramas remotas ya mergeadas (`feature/000-setup`, `docs/cierre-fase-0`). Recomendado: *Settings → General → "Automatically delete head branches"*.
+- [ ] Panel admin: mover la llamada a `/api/admin/me` a un servicio de la feature y manejar el error (hacerlo en la 002).
+- [x] GitHub: borrar a mano las ramas remotas mergeadas antes de activar el borrado automático (`feature/000-setup`, `docs/cierre-fase-0`, `feature/001-auth-admin`). El borrado automático ya está activo (2026-12-14), pero solo actúa en los merges nuevos. Borradas el 2026-12-14.
 - [ ] `backend/CLAUDE.md`: avisar que si se cambia `DB_PASSWORD` en el `.env`, Spring sigue usando el default `blest` de `application-dev.yml` y no conecta.
 - [ ] `frontend/CLAUDE.md`: aclarar que la regla "no usar `@apply`" es para componentes; en los estilos base de `styles.css` (`body`) está permitido.
 - Apuntes pendientes, para cuando se usen: signals en detalle, `@if`/`@for` y rutas lazy con guards.
@@ -66,9 +45,9 @@ El usuario pidió que **lo primero sea una explicación de lo que se implementó
 ## MVP
 | # | Feature | Carpeta | Estado |
 |---|---------|---------|--------|
-| 001 | Auth admin (en PR a `develop`) | `specs/001-auth-admin/` | 🔨 |
+| 001 | Auth admin | `specs/001-auth-admin/` | ✅ |
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ⬜ |
-| — | **Identidad visual** (antes de la 003): paleta real de Blest (acordada con la dueña), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | — | ⬜ |
+| — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | — | ⬜ |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ⬜ |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |
 | 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |
