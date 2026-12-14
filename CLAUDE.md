@@ -21,7 +21,7 @@ Las clientas **y la dueña** usan la app casi siempre desde el celular. Toda pan
 ## Forma de trabajar con el usuario
 - Es estudiante avanzado (Analista Programador), con perfil backend Java/Spring y Angular de la facultad. El proyecto es para aprender y para su portfolio.
 - **Antes de implementar un concepto nuevo, explicarlo**: qué es, por qué se usa acá, alternativas y errores comunes. Al iniciar cada feature, listar los conceptos nuevos y preguntarle cuáles ya domina.
-- Las explicaciones de conceptos nuevos las hace el **subagente `profesor`** (`.claude/agents/profesor.md`). Las escribe en `docs/learning/<tema>.md` y devuelve solo un resumen corto, para ahorrar contexto. Las dudas puntuales y cortas se responden directo en el chat.
+- Las explicaciones de conceptos nuevos las hace el **subagente `profesor`** (`.claude/agents/profesor.md`). Las escribe en `docs/learning/<NN>-<tema>.md`, numeradas en el orden en que se aprenden y listadas en `docs/learning/README.md`, y devuelve solo un resumen corto, para ahorrar contexto. Las dudas puntuales y cortas se responden directo en el chat.
 - `docs/learning/` es **local**: está en `.gitignore` y no se sube al repo.
 - Aprueba cada cambio manualmente: proponer cambios chicos y fáciles de revisar.
 

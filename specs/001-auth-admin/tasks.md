@@ -29,12 +29,13 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px
 
 - [x] **T16: Prueba manual completa (DoD).** En 360 px y en un celular real: login, recarga, logout, `/admin` sin sesión y token alterado. Se anota el resultado acá.
   - **Resultado (2026-12-11):** el usuario recorrió la lista de verificación (validación, contraseña incorrecta, login, recarga, cerrar sesión, `/admin` sin sesión, token alterado, 360 px) y **funcionó todo bien**.
-  - Queda pendiente repetir la prueba en un celular real con `ng serve --host 0.0.0.0` (mismo Wi-Fi), antes de mergear `develop` a `main`.
-- [ ] **T17: Revisión y documentación.** `/code-review` y resolver los hallazgos. Revisar que `MEMORY.md`, el roadmap y los `CLAUDE.md` de backend y frontend estén al día. PR a `develop` con el CI en verde.
+  - **2026-12-14:** el usuario decidió que alcanza con el modo celular del navegador y no se prueba en un celular real (ver `MEMORY.md`). La T16 queda cerrada.
+- [x] **T17: Revisión y documentación.** `/code-review` y resolver los hallazgos. Revisar que `MEMORY.md`, el roadmap y los `CLAUDE.md` de backend y frontend estén al día. PR a `develop` con el CI en verde.
   - **Code review (nivel high, 2026-12-11):** 4 hallazgos, todos confirmados y resueltos, cada uno con su commit y su test:
     1. *Importante:* con `dev` como profile por defecto, un deploy sin profile arrancaba con la clave JWT pública → se quitó el default; `dev` solo en `spring-boot:run` y en los tests.
     2. *Importante:* el login quedaba trabado en "Ingresando…" si el guard rebotaba la navegación → se libera el botón y el aviso escucha la URL.
     3. *Importante:* `/admin/<algo>` daba una página en blanco → `admin` es una ruta padre con guard y un comodín (CA-7).
     4. *Menor:* el header `WWW-Authenticate` revelaba por qué falló el token → ahora es solo `Bearer`.
   - Documentación revisada: `MEMORY.md`, roadmap, `plan.md` y los `CLAUDE.md` (raíz y backend).
-  - Falta: PR a `develop` con el CI en verde.
+  - PR #4 mergeado a `develop` con el CI en verde.
+  - **Explicación (2026-12-14):** el usuario leyó el recorrido tarea por tarea (`docs/learning/12-feature-001-recorrido-backend.md` y `13-feature-001-recorrido-frontend.md`, locales) y entiende los conceptos.

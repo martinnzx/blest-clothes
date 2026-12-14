@@ -4,6 +4,17 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-14: Cierre de la 001 y forma de trabajo
+
+- **Las pantallas se prueban con el modo celular del navegador (DevTools, 360 px), no en un celular real.** Se corrigió el DoD de la constitution (§6).
+  *Motivo:* decisión del usuario. Para este proyecto alcanza con el modo celular. Riesgo aceptado: el teclado virtual, el tacto y la cámara reales no se prueban.
+- **La identidad visual la definimos nosotros, sin esperar a la dueña.** Ella pide ajustes después, si hacen falta.
+  *Motivo:* ahora no se puede hablar con ella, y con los tokens en `@theme` cambiar los colores después es barato.
+- **Los apuntes de `docs/learning/` se numeran en orden de aprendizaje (`NN-tema.md`)** y se listan en `docs/learning/README.md`. Está en `profesor.md` y en `CLAUDE.md`.
+  *Motivo:* tenerlos ordenados para repasar.
+- **Los conceptos de la 002 se explicaron de antemano** (apuntes 14 a 20), a pedido del usuario, como material de repaso. No se le preguntó cuáles ya dominaba.
+- **GitHub borra solo las ramas mergeadas** (*Automatically delete head branches*, activado por el usuario). Solo actúa en los merges nuevos; las ramas viejas se borran a mano.
+
 ## 2026-12-11: `dev` deja de ser el profile por defecto (revierte una decisión de la Fase 0)
 
 - **Se quitó `spring.profiles.default: dev`.** Ahora `dev` lo activan solo `./mvnw spring-boot:run` (desde la configuración del `spring-boot-maven-plugin`) y los tests (`src/test/resources/application.properties`). El `.jar` no hereda ninguna de las dos cosas.
