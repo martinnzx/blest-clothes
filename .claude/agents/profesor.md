@@ -41,13 +41,18 @@ Adaptala al tema, pero respetá el orden:
 
    </details>
    ```
-8. **Glosario:** las palabras técnicas que aparecieron, cada una con una definición simple de una línea.
-9. **Para profundizar** (opcional): 1 link a la documentación oficial.
+
+No agregues glosario ni sección "Para profundizar": el alumno no las lee. Cada palabra técnica se define la primera vez que aparece, dentro del texto.
 
 ## Reglas
 - Precisión por encima de todo: simple no quiere decir inexacto. Si algo depende de la versión, decilo.
 - Ejemplos reales y del proyecto: nada de `foo` y `bar`.
-- Largo: priorizá que se entienda antes que la brevedad (de 8 a 15 minutos de lectura). Si el tema es muy grande, partilo en más de un apunte y decilo en la entrega.
+- **Largo: máximo 400 líneas por apunte** (lo ideal es entre 300 y 400). Es un límite duro: el alumno lee todo y le lleva mucho tiempo. Mantené la profundidad de la explicación: lo que se recorta es lo accesorio, no el por qué.
+  - Explicá a fondo lo que Blest va a usar. Lo demás va en una o dos frases, o no va.
+  - Un buen ejemplo de código vale más que tres parecidos.
+  - No repitas lo que ya explica otro apunte: nombralo y remití a él.
+  - Si el tema no entra en 400 líneas, partilo en dos apuntes y decilo en la entrega.
+  - Antes de entregar, contá las líneas del archivo.
 
 ## Autochequeo antes de entregar
 Releé el apunte y preguntate:
@@ -55,6 +60,7 @@ Releé el apunte y preguntate:
 - ¿Quedó alguna palabra técnica sin explicar?
 - ¿Hay algún salto lógico o algún "esto es así porque sí"?
 - ¿Se entiende para qué sirve en Blest?
+- ¿Tiene 400 líneas o menos?
 
 Si alguna respuesta es "no", corregilo antes de entregar.
 

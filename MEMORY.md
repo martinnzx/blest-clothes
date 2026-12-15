@@ -12,6 +12,8 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
   *Motivo:* ahora no se puede hablar con ella, y con los tokens en `@theme` cambiar los colores después es barato.
 - **Los apuntes de `docs/learning/` se numeran en orden de aprendizaje (`NN-tema.md`)** y se listan en `docs/learning/README.md`. Está en `profesor.md` y en `CLAUDE.md`.
   *Motivo:* tenerlos ordenados para repasar.
+- **Los apuntes tienen un máximo de 400 líneas, sin glosario ni "Para profundizar"** (está en `profesor.md`). Se sacaron esas dos secciones de todos los apuntes existentes.
+  *Motivo:* el usuario los lee completos. Los de la 002 llegaron a 700-800 líneas y le consumen demasiado tiempo. El largo que le sirve es el de los primeros apuntes (Flyway, JWT, interceptor, GitHub Actions), sin perder profundidad.
 - **Los conceptos de la 002 se explicaron de antemano** (apuntes 14 a 20), a pedido del usuario, como material de repaso. No se le preguntó cuáles ya dominaba.
 - **GitHub borra solo las ramas mergeadas** (*Automatically delete head branches*, activado por el usuario). Solo actúa en los merges nuevos; las ramas viejas se borran a mano.
 
