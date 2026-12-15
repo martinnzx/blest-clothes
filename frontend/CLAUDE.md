@@ -12,7 +12,7 @@ Las reglas generales están en `../specs/constitution.md`. Lo más importante, *
 - **Zoneless:** el estado se maneja con `signal()`, `computed()` e `input()` / `output()`, no con propiedades mutables sueltas.
 - En los templates se usa `@if`, `@for (x of xs; track x.id)` y `@switch`. Nunca `*ngIf` ni `*ngFor`.
 - Los guards y los interceptores son **funciones** (`CanActivateFn`, `HttpInterceptorFn`).
-- Los nombres de archivo y clase van sin sufijo: `producto-card.ts` → `ProductoCard`. Los servicios usan `@Service()`.
+- Los nombres de archivo y clase van sin sufijo: `prenda-card.ts` → `PrendaCard`. Los servicios usan `@Service()`.
 - Las rutas de las features se cargan lazy (`loadComponent` / `loadChildren`).
 
 ## Estructura

@@ -4,6 +4,28 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-14: Planificación de la 002 (gestión de catálogo)
+
+Detalle en `specs/002-gestion-catalogo/spec.md`.
+- **La entidad principal se llama `Prenda`, no `Producto`** (tabla `prenda`, `PrendaService`, `foto_prenda`). Esto reemplaza los ejemplos con `Producto` de la planificación inicial y de la constitution §3, que ya se corrigieron.
+  *Motivo:* decisión del usuario. Es la palabra del negocio: Blest vende prendas.
+- **Modelo:**
+  - `Categoria`, `Talle` (con orden) y `Color` (con hex) son listas que la dueña administra.
+  - Cada `Prenda` tiene una categoría, un precio y un estado activa/inactiva.
+  - Cada `Variante` es una combinación talle + color con su propio stock.
+  - Cada `FotoPrenda` tiene un orden; hasta 8 por prenda, y la primera es la portada.
+  *Motivo:* es el modelo habitual en ropa. El stock por talle + color es lo que se vende de verdad.
+- **Categorías en una lista plana**, sin subcategorías. Se cargan desde el arranque: tops, pantalones, jeans, shorts, minis, vestidos, buzos/camperas y bodys. Talles y colores también arrancan con una lista inicial.
+- **El precio va en la prenda, en pesos enteros** (sin centavos). El precio de costo va al backlog.
+- **Una prenda se desactiva en vez de borrarse.** El borrado es físico y solo para prendas inactivas, con confirmación; desde la 005, además, solo si nunca se vendió (*motivo:* que un toque accidental en el celular no borre una prenda que está a la venta). Para estar activa necesita al menos 1 foto y 1 variante.
+- **Categorías, talles y colores no se pueden borrar si están en uso.** Renombrarlos sí se puede.
+- **El stock se edita directo**, sin historial de movimientos.
+  *Motivo:* simple primero. Si hace falta trazabilidad, se suma con las ventas (005).
+- **Fotos en JPEG comprimido con `ImageIO`** (máximo 1600 px más una miniatura). La constitution §7 ya no pide WebP.
+  *Motivo:* escribir WebP en Java necesita librerías con código nativo, y eso complica el CI y el deploy. En la Fase 6, el proveedor en la nube entrega WebP o AVIF solo, según el navegador.
+- **La interfaz de las fotos se llama `FotoStorage`** (implementación `FotoStorageLocal`). Reemplaza el nombre `ImageStorageService` de la planificación inicial.
+  *Motivo:* sigue la convención de dominio en español con el concepto técnico en inglés, como `PrendaService`.
+
 ## 2026-12-14: Cierre de la 001 y forma de trabajo
 
 - **Las pantallas se prueban con el modo celular del navegador (DevTools, 360 px), no en un celular real.** Se corrigió el DoD de la constitution (§6).
