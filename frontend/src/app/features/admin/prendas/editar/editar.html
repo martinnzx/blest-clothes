@@ -132,7 +132,10 @@
         }
       </form>
 
-      <!-- SECCIONES-DE-LA-PRENDA -->
+      @if (prenda(); as prenda) {
+        <app-variantes [prenda]="prenda" (cambio)="actualizar($event)" />
+        <!-- SECCIONES-DE-LA-PRENDA -->
+      }
     }
   }
 </section>

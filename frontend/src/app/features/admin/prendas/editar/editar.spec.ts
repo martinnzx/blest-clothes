@@ -32,6 +32,13 @@ describe('Editar prenda: datos', () => {
   const texto = () => pantalla().textContent ?? '';
   const estable = () => harness.fixture.whenStable();
 
+  /** Las secciones de abajo (variantes) piden los talles y los colores: acá no importan. */
+  async function consumirSecciones() {
+    await estable();
+    backend.match('/api/admin/talles');
+    backend.match('/api/admin/colores');
+  }
+
   async function abrir(url: string, prenda?: PrendaDetalle) {
     harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
@@ -41,6 +48,7 @@ describe('Editar prenda: datos', () => {
     ]);
     if (prenda) {
       backend.expectOne(`/api/admin/prendas/${prenda.id}`).flush(prenda);
+      await consumirSecciones();
     }
     await estable();
   }
@@ -80,6 +88,7 @@ describe('Editar prenda: datos', () => {
     expect(TestBed.inject(Router).url).toBe('/admin/prendas/7');
     backend.expectOne('/api/admin/categorias').flush([]);
     backend.expectOne('/api/admin/prendas/7').flush(prendaDePrueba());
+    await consumirSecciones();
   });
 
   it('con datos que faltan o están mal no manda nada y marca cada campo (CA-10)', async () => {
