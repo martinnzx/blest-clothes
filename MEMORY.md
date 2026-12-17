@@ -15,6 +15,9 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
   *Motivo:* mientras no existían las entidades `Prenda` y `Variante`, JPQL no podía consultarlas. En JPQL Hibernate revisa las consultas al arrancar y no hacen falta alias entre comillas.
 - **Variantes y fotos de una prenda van en un `Set` con `@OrderBy`, no en un `List`** (T06).
   *Motivo:* el detalle las trae juntas en una consulta (`@EntityGraph`), y Hibernate no puede traer dos `List` a la vez (`MultipleBagFetchException`). `Variante` y `FotoPrenda` no redefinen `equals`/`hashCode`: alcanza la identidad dentro de la transacción.
+- **En `PrendaRequest` el precio es `BigDecimal` con `@Digits(integer = 9, fraction = 0)` y `@Positive`**; en la entidad sigue siendo `int` (T07).
+  *Motivo:* con `Integer`, Jackson convierte `1500.5` en `1500` sin avisar. Así un precio con decimales da 400 con `errores.precio` (CA-10).
+- **Si la categoría elegida para una prenda ya no existe, la respuesta es 409, no 404 ni 400** (T07). Mismo criterio que la lista de talles desactualizada (T04): la pantalla quedó vieja.
 
 ## 2026-12-14: Planificación de la 002 (gestión de catálogo)
 
