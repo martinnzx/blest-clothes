@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { Auth } from '../../../core/auth/auth';
+import { Aviso } from '../../../shared/ui/aviso';
 
 /**
  * El "marco" de todas las pantallas del panel: arriba el contenido de la pantalla actual
@@ -13,7 +14,7 @@ import { Auth } from '../../../core/auth/auth';
  */
 @Component({
   selector: 'app-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Aviso],
   templateUrl: './layout.html',
 })
 export class Layout {

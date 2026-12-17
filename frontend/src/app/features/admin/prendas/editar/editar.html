@@ -166,11 +166,6 @@
             {{ error() }}
           </p>
         }
-        @if (guardado()) {
-          <p role="status" class="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">
-            Cambios guardados.
-          </p>
-        }
 
         <button
           type="submit"
@@ -180,7 +175,7 @@
           @if (guardando()) {
             Guardando…
           } @else {
-            {{ id === null ? 'Crear prenda' : 'Guardar cambios' }}
+            {{ id === null ? 'Crear prenda' : 'Guardar datos' }}
           }
         </button>
         @if (id === null) {
@@ -211,6 +206,14 @@
           </div>
         }
       }
+
+      <!-- Volver, al final y al alcance del pulgar: así no hay que subir hasta la flecha de arriba -->
+      <a
+        routerLink="/admin/prendas"
+        class="mt-4 flex min-h-12 w-full items-center justify-center rounded-lg bg-neutral-100 px-4 text-base font-semibold text-neutral-800 active:bg-neutral-200"
+      >
+        ← Volver a Prendas
+      </a>
     }
   }
 </section>

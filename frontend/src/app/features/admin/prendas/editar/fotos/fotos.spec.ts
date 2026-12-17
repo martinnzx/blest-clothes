@@ -5,6 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { prendaDePrueba } from '../../../../../../testing/prenda-de-prueba';
 import { Foto, PrendaDetalle } from '../../prendas-api';
 import { AchicarImagen, NO_SE_PUDO_LEER } from './achicar-imagen';
+import { Avisos } from '../../../../../shared/ui/aviso';
 import { Fotos } from './fotos';
 
 describe('Fotos', () => {
@@ -86,6 +87,7 @@ describe('Fotos', () => {
 
     expect(texto()).not.toContain('Subiendo…');
     expect(avisada!.fotos.map((f) => f.id)).toEqual([1, 2]);
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Foto subida');
     expect(pantalla().querySelectorAll('img')[1].getAttribute('src')).toBe(
       '/api/public/fotos/f2-min.jpg',
     );
@@ -137,6 +139,7 @@ describe('Fotos', () => {
     await estable();
 
     expect(avisada!.fotos.map((f) => f.id)).toEqual([2, 1]);
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Orden guardado');
     expect(pantalla().querySelector('li')!.querySelector('img')!.getAttribute('src')).toBe(
       '/api/public/fotos/f2-min.jpg',
     );
@@ -152,6 +155,7 @@ describe('Fotos', () => {
     await estable();
 
     expect(avisada!.fotos).toEqual([foto(2, 1)]);
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Foto borrada');
     confirmar.mockRestore();
   });
 

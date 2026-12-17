@@ -38,6 +38,8 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
   *Motivo:* así el interruptor Activa siempre sabe si ya hay fotos y variantes, sin volver a pedir la prenda al backend.
 - **El achicado de fotos en el navegador (`AchicarImagen`) es un `@Service()`, no una función suelta** (T18). Usa `createImageBitmap` (aplica la orientación EXIF) y un canvas a JPEG de 1600 px con calidad 0,85.
   *Motivo:* el navegador de los tests (jsdom) no tiene canvas; como servicio, los tests lo reemplazan por uno falso. La cuenta de las medidas (`medidasAchicadas`) es una función pura y sí se prueba.
+- **Toda acción que se guarda al instante muestra un aviso de confirmación** (`shared/ui/aviso.ts`: el servicio `Avisos` y el componente `<app-aviso>` en el Layout, arriba de la barra de abajo). Hallazgo de la prueba manual (T20).
+  *Motivo:* con las variantes y las fotos guardándose sin botón, la dueña no sabía si el cambio había quedado guardado. El aviso va fijo abajo para verse aunque haya bajado en la pantalla, y dura 3 segundos.
 - **Los errores del backend se leen con `core/api/errores.ts`** (`mensajeDeError` y `erroresPorCampo`), en todas las pantallas (T13).
   *Motivo:* los 4xx traen en `detail` un mensaje para mostrar tal cual; los 5xx o la falta de conexión muestran un mensaje genérico (nunca el detalle técnico).
 - **El listado de prendas usa un orden fijo (`actualizadoEn` desc, `id` desc) e ignora `sort`** (T12), con tamaño 20 y máximo 50 (`spring.data.web.pageable.max-page-size`). Se resuelve siempre en 3 consultas (la página con la categoría, el stock y las portadas), y un test lo verifica.

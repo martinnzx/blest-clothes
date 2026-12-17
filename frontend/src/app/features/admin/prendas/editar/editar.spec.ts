@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { prendaDePrueba } from '../../../../../testing/prenda-de-prueba';
 import { PrendaDetalle } from '../prendas-api';
+import { Avisos } from '../../../../shared/ui/aviso';
 import { Editar } from './editar';
 
 describe('Editar prenda: datos', () => {
@@ -148,7 +149,7 @@ describe('Editar prenda: datos', () => {
     pedido.flush(prendaDePrueba({ precio: 19500 }));
     await estable();
 
-    expect(texto()).toContain('Cambios guardados.');
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Datos guardados');
   });
 
   it('un 409 (la categoría ya no existe) se muestra como error general', async () => {
@@ -207,6 +208,7 @@ describe('Editar prenda: datos', () => {
 
     expect(interruptor().getAttribute('aria-checked')).toBe('true');
     expect(texto()).toContain('Se muestra en el catálogo.');
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Prenda activada');
   });
 
   it('si le falta algo para activarse, muestra qué (CA-24)', async () => {
@@ -235,6 +237,15 @@ describe('Editar prenda: datos', () => {
     expect(backend.expectOne('/api/admin/prendas/7/activa').request.body).toEqual({
       activa: false,
     });
+  });
+
+  it('al final de la pantalla hay un botón para volver al listado', async () => {
+    await abrir('/admin/prendas/7', prendaDePrueba());
+
+    const enlaces = [...pantalla().querySelectorAll('a')];
+    const ultimo = enlaces[enlaces.length - 1];
+    expect(ultimo.textContent).toContain('Volver a Prendas');
+    expect(ultimo.getAttribute('href')).toBe('/admin/prendas');
   });
 
   it('una prenda activa no muestra el botón Borrar (CA-27)', async () => {

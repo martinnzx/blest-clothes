@@ -31,5 +31,6 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ## Cierre
 
-- [ ] **T20: Prueba manual completa (DoD).** En 360 px con DevTools: crear una prenda, agregar talles, colores y variantes, subir fotos (también una grande), reordenar, activar, buscar, desactivar y borrar. Se anota el resultado acá.
+- [x] **T20: Prueba manual completa (DoD).** En 360 px con DevTools: crear una prenda, agregar talles, colores y variantes, subir fotos (también una grande), reordenar, activar, buscar, desactivar y borrar. Se anota el resultado acá.
+  - **Primera prueba (2026-12-17):** el flujo completo anda. Hallazgo: al cargar variantes y fotos no se entendía si se habían guardado, porque se guardan al instante, y el botón "Guardar cambios" parecía ser para todo. **Corregido:** un aviso de confirmación tras cada acción ("Variante agregada", "Stock guardado", "Foto subida", "Orden guardado"…, con `shared/ui/aviso.ts`), el texto "Cada cambio se guarda al instante." en Variantes y Fotos, y el botón de los datos pasa a decir "Guardar datos". Pedido del usuario en la misma prueba: un botón "← Volver a Prendas" al final de la pantalla de la prenda, al alcance del pulgar, para no tener que subir hasta la flecha de arriba. Repetida la prueba de esas partes: OK (2026-12-17).
 - [ ] **T21: Revisión y documentación.** `/code-review` y resolver los hallazgos. Revisar que `MEMORY.md`, el roadmap y los `CLAUDE.md` estén al día. PR a `develop` con el CI en verde.

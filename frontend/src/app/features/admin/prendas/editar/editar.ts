@@ -10,6 +10,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { erroresPorCampo, mensajeDeError } from '../../../../core/api/errores';
+import { Avisos } from '../../../../shared/ui/aviso';
 import { Categoria, ListasApi } from '../../listas/listas-api';
 import { DatosPrenda, PrendaDetalle, PrendasApi } from '../prendas-api';
 import { Fotos } from './fotos/fotos';
@@ -39,6 +40,7 @@ function precioValido(control: AbstractControl<string>): ValidationErrors | null
 export class Editar {
   private readonly api = inject(PrendasApi);
   private readonly router = inject(Router);
+  private readonly avisos = inject(Avisos);
 
   /** El id de la ruta, o null en /admin/prendas/nueva. */
   protected readonly id: number | null = (() => {
@@ -63,7 +65,6 @@ export class Editar {
 
   protected readonly intentoEnviar = signal(false);
   protected readonly guardando = signal(false);
-  protected readonly guardado = signal(false);
   /** Error general del formulario (por ejemplo, la categoría ya no existe). */
   protected readonly error = signal<string | null>(null);
 
@@ -111,6 +112,7 @@ export class Editar {
       next: (actualizada) => {
         this.cambiandoActiva.set(false);
         this.prenda.set(actualizada); // solo el estado: no se pisa lo que esté escribiendo en el formulario
+        this.avisos.mostrar(actualizada.activa ? 'Prenda activada' : 'Prenda desactivada');
       },
       error: (e: unknown) => {
         this.cambiandoActiva.set(false);
@@ -166,7 +168,6 @@ export class Editar {
 
   protected guardar(): void {
     this.intentoEnviar.set(true);
-    this.guardado.set(false);
     this.error.set(null);
     if (this.form.invalid) {
       return; // CA-10: el formulario marca los campos y no se manda nada
@@ -190,7 +191,7 @@ export class Editar {
           this.router.navigate(['/admin/prendas', prenda.id], { replaceUrl: true });
         } else {
           this.mostrar(prenda); // CA-11
-          this.guardado.set(true);
+          this.avisos.mostrar('Datos guardados');
         }
       },
       error: (e: unknown) => {

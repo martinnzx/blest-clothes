@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { prendaDePrueba } from '../../../../../../testing/prenda-de-prueba';
 import { PrendaDetalle, Variante } from '../../prendas-api';
+import { Avisos } from '../../../../../shared/ui/aviso';
 import { Variantes } from './variantes';
 
 describe('Variantes', () => {
@@ -86,6 +87,7 @@ describe('Variantes', () => {
     await estable();
 
     expect(avisada!.variantes.map((v) => v.id)).toEqual([12, 11]); // S antes que M
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Variante agregada');
     expect(pantalla().querySelectorAll('li')[0].textContent).toContain('S · Blanco');
   });
 
@@ -128,6 +130,7 @@ describe('Variantes', () => {
     await estable();
 
     expect(avisada!.variantes[0].stock).toBe(0);
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Stock guardado');
     expect(boton(fila(), 'Guardar')).toBeUndefined();
   });
 
@@ -154,6 +157,7 @@ describe('Variantes', () => {
     await estable();
 
     expect(avisada!.variantes).toEqual([]);
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Variante quitada');
     confirmar.mockRestore();
   });
 

@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 
 import { mensajeDeError } from '../../../../../core/api/errores';
+import { Avisos } from '../../../../../shared/ui/aviso';
 import { Foto, PrendaDetalle, PrendasApi } from '../../prendas-api';
 import { AchicarImagen, NO_SE_PUDO_LEER } from './achicar-imagen';
 
@@ -18,6 +19,7 @@ export const MAX_FOTOS = 8;
 export class Fotos {
   private readonly api = inject(PrendasApi);
   private readonly achicador = inject(AchicarImagen);
+  private readonly avisos = inject(Avisos);
   protected readonly MAX_FOTOS = MAX_FOTOS;
 
   readonly prenda = input.required<PrendaDetalle>();
@@ -48,7 +50,7 @@ export class Fotos {
     this.api.subirFoto(this.prenda().id, jpeg).subscribe({
       next: (foto) => {
         this.subiendo.set(false);
-        this.avisar([...this.prenda().fotos, foto]);
+        this.avisar([...this.prenda().fotos, foto], 'Foto subida');
       },
       error: (e: unknown) => {
         this.subiendo.set(false);
@@ -75,7 +77,7 @@ export class Fotos {
       .subscribe({
         next: (ordenadas) => {
           this.ocupado.set(false);
-          this.avisar(ordenadas);
+          this.avisar(ordenadas, 'Orden guardado');
         },
         error: (e: unknown) => {
           this.ocupado.set(false);
@@ -95,7 +97,10 @@ export class Fotos {
         this.ocupado.set(false);
         // El backend renumera las que quedan; acá se hace lo mismo para no tener que volver a pedirlas
         const quedan = this.prenda().fotos.filter((f) => f.id !== foto.id);
-        this.avisar(quedan.map((f, i) => ({ ...f, orden: i + 1 })));
+        this.avisar(
+          quedan.map((f, i) => ({ ...f, orden: i + 1 })),
+          'Foto borrada',
+        );
       },
       error: (e: unknown) => {
         this.ocupado.set(false);
@@ -104,7 +109,8 @@ export class Fotos {
     });
   }
 
-  private avisar(fotos: Foto[]): void {
+  private avisar(fotos: Foto[], mensaje: string): void {
+    this.avisos.mostrar(mensaje); // sin esto no se nota que el cambio ya quedó guardado
     this.cambio.emit({ ...this.prenda(), fotos });
   }
 }

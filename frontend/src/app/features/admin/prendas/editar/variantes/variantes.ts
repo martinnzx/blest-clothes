@@ -1,6 +1,7 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 
 import { erroresPorCampo, mensajeDeError } from '../../../../../core/api/errores';
+import { Avisos } from '../../../../../shared/ui/aviso';
 import { Color, ListasApi, Talle } from '../../../listas/listas-api';
 import { PrendaDetalle, PrendasApi, Variante } from '../../prendas-api';
 
@@ -24,6 +25,7 @@ const NUEVO = 'nuevo';
 export class Variantes {
   private readonly api = inject(PrendasApi);
   private readonly listas = inject(ListasApi);
+  private readonly avisos = inject(Avisos);
   protected readonly NUEVO = NUEVO;
 
   readonly prenda = input.required<PrendaDetalle>();
@@ -86,6 +88,7 @@ export class Variantes {
         this.stockEscrito.update(({ [variante.id]: _, ...resto }) => resto);
         this.avisar(
           this.prenda().variantes.map((v) => (v.id === actualizada.id ? actualizada : v)),
+          'Stock guardado',
         );
       },
       error: (e: unknown) => {
@@ -106,7 +109,10 @@ export class Variantes {
     this.api.quitarVariante(this.prenda().id, variante.id).subscribe({
       next: () => {
         this.ocupado.set(false);
-        this.avisar(this.prenda().variantes.filter((v) => v.id !== variante.id));
+        this.avisar(
+          this.prenda().variantes.filter((v) => v.id !== variante.id),
+          'Variante quitada',
+        );
       },
       error: (e: unknown) => {
         this.ocupado.set(false);
@@ -156,7 +162,7 @@ export class Variantes {
           this.talleElegido.set('');
           this.colorElegido.set('');
           this.stockNuevo.set('');
-          this.avisar([...this.prenda().variantes, nueva]);
+          this.avisar([...this.prenda().variantes, nueva], 'Variante agregada');
         },
         error: (e: unknown) => {
           this.ocupado.set(false);
@@ -199,7 +205,7 @@ export class Variantes {
         next: (talle) => {
           this.talles.update((lista) => [...lista, talle]);
           this.talleElegido.set(String(talle.id));
-          this.terminarCreacion();
+          this.terminarCreacion('Talle creado');
         },
         error,
       });
@@ -210,7 +216,7 @@ export class Variantes {
             [...lista, color].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
           );
           this.colorElegido.set(String(color.id));
-          this.terminarCreacion();
+          this.terminarCreacion('Color creado');
         },
         error,
       });
@@ -232,13 +238,15 @@ export class Variantes {
     (que === 'talle' ? this.talleElegido : this.colorElegido).set(valor);
   }
 
-  private terminarCreacion(): void {
+  private terminarCreacion(mensaje: string): void {
+    this.avisos.mostrar(mensaje);
     this.ocupado.set(false);
     this.creando.set(null);
   }
 
   /** Le pasa al padre la prenda con las variantes nuevas, ordenadas como las muestra el backend. */
-  private avisar(variantes: Variante[]): void {
+  private avisar(variantes: Variante[], mensaje: string): void {
+    this.avisos.mostrar(mensaje); // sin esto no se nota que el cambio ya quedó guardado
     const lugar = (v: Variante) => {
       const i = this.talles().findIndex((t) => t.id === v.talle.id);
       return i === -1 ? Number.MAX_SAFE_INTEGER : i;

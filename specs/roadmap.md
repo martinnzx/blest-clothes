@@ -4,7 +4,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
 ## ▶️ Próxima sesión (actualizado 2026-12-17)
 ### Dónde quedamos
-**La implementación de la 002 (gestión de catálogo) está en curso** en la rama `feature/002-gestion-catalogo` (sin push). El avance está tildado en `tasks.md`: están hechas la **T01** (migraciones V2 y V3), la **T02** (errores compartidos y `PaginaResponse`), la **T03** (categorías), la **T04** (talles), la **T05** (colores), la **T06** (entidades de la prenda), la **T07** (alta, detalle y edición de prendas), la **T08** (variantes), la **T09** (guardado y procesamiento de fotos), la **T10** (endpoints de fotos y URL pública), la **T11** (activar, desactivar y borrar), la **T12** (listado con filtros) y, en el frontend, de la **T13** a la **T19** (layout del panel, listas, listado, edición, variantes, fotos y activar/borrar). **El backend y el frontend de la 002 están completos** (188 tests de backend y 100 de frontend en verde). Las T01 a T12 están commiteadas; las T13 a T19, cuando el usuario lo pida.
+**La implementación de la 002 (gestión de catálogo) está en curso** en la rama `feature/002-gestion-catalogo` (sin push). El avance está tildado en `tasks.md`: están hechas la **T01** (migraciones V2 y V3), la **T02** (errores compartidos y `PaginaResponse`), la **T03** (categorías), la **T04** (talles), la **T05** (colores), la **T06** (entidades de la prenda), la **T07** (alta, detalle y edición de prendas), la **T08** (variantes), la **T09** (guardado y procesamiento de fotos), la **T10** (endpoints de fotos y URL pública), la **T11** (activar, desactivar y borrar), la **T12** (listado con filtros) y, en el frontend, de la **T13** a la **T19** (layout del panel, listas, listado, edición, variantes, fotos y activar/borrar). **El backend y el frontend de la 002 están completos** (188 tests de backend y 103 de frontend en verde). Todas las tareas de la T01 a la T20 están commiteadas, una por commit.
 
 La planificación está aprobada:
 - `specs/002-gestion-catalogo/spec.md`: 10 historias y 32 CA. Modelo: `Categoria`, `Talle`, `Color`, `Prenda`, `Variante` y `FotoPrenda`.
@@ -17,7 +17,7 @@ La planificación está aprobada:
   - cada cambio de una variante se guarda en el momento.
 
 ### ⭐ Lo primero de la próxima sesión
-**Hacer la T20: la prueba manual completa en 360 px** (con `docker compose up -d`, el backend y `npm start`), siguiendo la lista de `tasks.md`, y anotar el resultado. Es la primera vez que el frontend de la 002 corre contra el backend real. Después, la T21. Para cada tarea, seguir el ciclo de `tasks.md`:
+**Terminar la T21 (revisión y documentación).** La T20 (prueba manual) está hecha. Falta: correr `/code-review` sobre la rama y resolver los hallazgos, revisar que la documentación esté al día, subir la rama, abrir el PR a `develop`, esperar el CI en verde y mergear. Para cada cambio, seguir el ciclo de `tasks.md`:
 1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí.
 2. Implementar, que el usuario revise, correr `./mvnw verify` (con Docker abierto) y tildar.
 3. Una tarea por vez, y commit solo cuando el usuario lo pida.
