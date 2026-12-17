@@ -10,7 +10,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 - [x] **T02: Errores compartidos.** `RecursoNoEncontradoException` → 404 y `ConflictoException` → 409, con el mensaje para mostrar. `DataIntegrityViolationException` → 409 genérico y multipart excedido → 413, todo en `GlobalExceptionHandler`. `PaginaResponse<T>` en `shared`. 🧪 Un test por handler (RN-8).
 - [x] **T03: Categorías.** Entidad, repositorio, DTOs, `CategoriaService` y `CategoriaController`: listar con la cantidad de prendas, crear, renombrar y borrar (409 si está en uso o si el nombre se repite). 🧪 Unitario del service + integración del controller (CA-1 a CA-4).
 - [x] **T04: Talles.** Lo mismo que las categorías, más `orden` y `PUT /talles/orden`. 🧪 (CA-5, CA-6).
-- [ ] **T05: Colores.** Lo mismo, con `hex` validado (`#RRGGBB`). 🧪 (CA-7, CA-8).
+- [x] **T05: Colores.** Lo mismo, con `hex` validado (`#RRGGBB`). 🧪 (CA-7, CA-8).
 - [ ] **T06: Entidades de la prenda.** `Prenda`, `Variante` y `FotoPrenda`, con relaciones LAZY, `cascade` y `orphanRemoval`, y los métodos ayudantes para mantener los dos lados sincronizados. `PrendaRepository` con el detalle por `@EntityGraph`. 🧪 Test del repositorio contra Postgres: guardar una prenda con variantes y fotos, y leer el detalle en una consulta.
 - [ ] **T07: Alta, detalle y edición de prendas.** DTOs, `PrendaService` (nace inactiva, fechas con `Clock`) y `PrendaController` (`POST`, `GET /{id}`, `PUT /{id}`). 🧪 Unitario + integración (CA-9 a CA-11, 400 con `errores`).
 - [ ] **T08: Variantes.** Agregar, cambiar el stock y quitar. 409 si el talle + color se repite o si se quita la última variante de una prenda activa. 🧪 (CA-12 a CA-14, CA-16, RN-1).
