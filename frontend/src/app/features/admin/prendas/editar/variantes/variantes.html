@@ -34,7 +34,7 @@
               [attr.aria-label]="'Stock de ' + variante.talle.nombre + ' ' + variante.color.nombre"
               [value]="stockDe(variante)"
               (input)="escribirStock(variante, $event)"
-              (keydown.enter)="guardarStock(variante)"
+              (change)="guardarStock(variante)"
               class="w-24 rounded-lg border border-neutral-300 px-3 py-2.5 text-center outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
             />
           </label>

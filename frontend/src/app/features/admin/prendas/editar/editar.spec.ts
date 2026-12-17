@@ -281,4 +281,53 @@ describe('Editar prenda: datos', () => {
     backend.expectNone('/api/admin/prendas/7');
     confirmar.mockRestore();
   });
+
+  // ---- Hallazgos del code review ----
+
+  it('un precio con decimales no se acepta, aunque use punto (no se guarda multiplicado)', async () => {
+    await abrir('/admin/prendas/nueva');
+    escribir('nombre', 'Top');
+    elegirCategoria(1);
+
+    for (const precio of ['1500.50', '18.5', '1.50']) {
+      escribir('precio', precio);
+      await guardar();
+      expect(texto()).toContain('El precio tiene que ser un número entero mayor que 0');
+    }
+    backend.expectNone('/api/admin/prendas');
+  });
+
+  it('el punto de miles sí se acepta', async () => {
+    await abrir('/admin/prendas/nueva');
+    escribir('nombre', 'Campera');
+    elegirCategoria(1);
+    escribir('precio', '1.500.000');
+    await guardar();
+
+    expect(
+      backend.expectOne({ method: 'POST', url: '/api/admin/prendas' }).request.body.precio,
+    ).toBe(1500000);
+  });
+
+  it('guardar los datos no borra de la pantalla una variante agregada mientras tanto', async () => {
+    await abrir('/admin/prendas/7', prendaDePrueba());
+
+    await guardar(); // el PUT queda viajando...
+    const variante = {
+      id: 10,
+      talle: { id: 1, nombre: 'S' },
+      color: { id: 1, nombre: 'Negro', hex: '#000000' },
+      stock: 3,
+    };
+    const editar = harness.routeDebugElement!.componentInstance as Editar;
+    editar['actualizar'](prendaDePrueba({ variantes: [variante] })); // ...y mientras tanto se agrega una variante
+    // La respuesta del PUT es de antes de la variante
+    backend
+      .expectOne({ method: 'PUT', url: '/api/admin/prendas/7' })
+      .flush(prendaDePrueba({ nombre: 'Top nuevo' }));
+    await estable();
+
+    expect(texto()).toContain('S · Negro');
+    expect(texto()).toContain('Top nuevo');
+  });
 });

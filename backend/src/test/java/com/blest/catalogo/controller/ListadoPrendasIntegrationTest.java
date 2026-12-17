@@ -163,6 +163,16 @@ class ListadoPrendasIntegrationTest {
     }
 
     @Test
+    void dosFotosConElMismoOrdenNoRompenElListado() throws Exception { // hallazgo del code review
+        Long top = prenda("Top con dos portadas", "Tops", true, 1);
+        foto(top, "portada-a", 1);
+        foto(top, "portada-b", 1); // no debería pasar (el bloqueo lo evita), pero si pasa, el listado sigue andando
+
+        listar("")
+                .andExpect(jsonPath("$.contenido[0].portadaUrl").value("/api/public/fotos/portada-a-min.jpg"));
+    }
+
+    @Test
     void siempreSonLasMismasConsultasSinImportarCuantasPrendasHaya() throws Exception { // sin N+1
         for (int i = 1; i <= 5; i++) {
             Long id = prenda("Prenda " + i, "Tops", true, i);

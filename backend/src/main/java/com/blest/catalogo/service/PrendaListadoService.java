@@ -62,7 +62,9 @@ public class PrendaListadoService {
         Map<Long, Long> stock = ids.isEmpty() ? Map.of() : repository.sumarStock(ids).stream()
                 .collect(Collectors.toMap(StockDePrenda::getPrendaId, StockDePrenda::getStock));
         Map<Long, String> portadas = ids.isEmpty() ? Map.of() : repository.buscarPortadas(ids).stream()
-                .collect(Collectors.toMap(PortadaDePrenda::getPrendaId, PortadaDePrenda::getClave));
+                // (primera, otra) -> primera: si hubiera dos portadas, gana la de id más bajo en vez de fallar
+                .collect(Collectors.toMap(PortadaDePrenda::getPrendaId, PortadaDePrenda::getClave,
+                        (primera, otra) -> primera));
 
         return PaginaResponse.de(pagina.map(p -> new PrendaTarjetaResponse(
                 p.getId(),

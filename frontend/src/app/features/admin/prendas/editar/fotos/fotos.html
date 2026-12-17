@@ -14,6 +14,7 @@
   }
 
   <!-- Dos columnas también en el celular: son miniaturas cuadradas -->
+  <!-- Mientras sube una foto no se mueve ni se borra otra: el orden que se mandaría no tendría la nueva -->
   <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
     @for (foto of prenda().fotos; track foto.id; let i = $index, primera = $first, ultima = $last) {
       <li class="flex flex-col gap-2">
@@ -37,7 +38,7 @@
         <div class="grid grid-cols-3 gap-1">
           <button
             type="button"
-            [disabled]="primera || ocupado()"
+            [disabled]="primera || ocupado() || subiendo()"
             (click)="mover(i, -1)"
             [attr.aria-label]="'Mover la foto ' + (i + 1) + ' antes'"
             class="min-h-11 rounded-lg border border-neutral-300 text-lg active:bg-neutral-100 disabled:opacity-40"
@@ -46,7 +47,7 @@
           </button>
           <button
             type="button"
-            [disabled]="ultima || ocupado()"
+            [disabled]="ultima || ocupado() || subiendo()"
             (click)="mover(i, 1)"
             [attr.aria-label]="'Mover la foto ' + (i + 1) + ' después'"
             class="min-h-11 rounded-lg border border-neutral-300 text-lg active:bg-neutral-100 disabled:opacity-40"
@@ -55,7 +56,7 @@
           </button>
           <button
             type="button"
-            [disabled]="ocupado()"
+            [disabled]="ocupado() || subiendo()"
             (click)="borrar(foto, i + 1)"
             [attr.aria-label]="'Borrar la foto ' + (i + 1)"
             class="min-h-11 rounded-lg border border-red-300 text-lg text-red-700 active:bg-red-50 disabled:opacity-40"

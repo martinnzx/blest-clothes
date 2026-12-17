@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.endsWith;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -23,6 +24,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -91,6 +93,15 @@ class FotoServiceTest {
     }
 
     // ---- Subir ----
+
+    @Test
+    void subirBloqueaLaPrendaAntesDeContarSusFotos() { // hallazgo del code review: dos subidas a la vez
+        service.subir(7L, archivo);
+
+        InOrder orden = inOrder(repository);
+        orden.verify(repository).bloquear(7L);
+        orden.verify(repository).findDetalleById(7L);
+    }
 
     @Test
     void subeLaFotoAlFinalConSusDosArchivos() {

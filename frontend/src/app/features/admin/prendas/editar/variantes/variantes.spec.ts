@@ -212,4 +212,30 @@ describe('Variantes', () => {
     const color = pantalla().querySelector<HTMLSelectElement>('select[aria-label="Color"]')!;
     expect(color.selectedOptions[0].textContent?.trim()).toBe('Celeste');
   });
+
+  it('el stock se guarda solo al salir del campo, sin tocar "Guardar" (hallazgo del code review)', async () => {
+    await abrir(prendaDePrueba({ variantes: [sNegro] }));
+    const campo = pantalla().querySelector<HTMLInputElement>('[aria-label="Stock de S Negro"]')!;
+
+    escribir('[aria-label="Stock de S Negro"]', '7');
+    campo.dispatchEvent(new Event('change')); // lo que hace el navegador al salir del campo
+    await estable();
+    // Si después toca "Guardar" (que también dispara el change), no sale un segundo pedido
+    boton(pantalla().querySelector('li')!, 'Guardar')?.click();
+
+    const pedido = backend.expectOne({ method: 'PUT', url: '/api/admin/prendas/7/variantes/10' });
+    expect(pedido.request.body).toEqual({ stock: 7 });
+    pedido.flush({ ...sNegro, stock: 7 });
+    await estable();
+
+    expect(avisada!.variantes[0].stock).toBe(7);
+  });
+
+  it('salir del campo sin cambiar nada no manda nada', async () => {
+    await abrir(prendaDePrueba({ variantes: [sNegro] }));
+
+    pantalla().querySelector('[aria-label="Stock de S Negro"]')!.dispatchEvent(new Event('change'));
+
+    backend.expectNone('/api/admin/prendas/7/variantes/10');
+  });
 });

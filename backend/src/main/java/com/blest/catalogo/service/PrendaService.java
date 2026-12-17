@@ -93,7 +93,7 @@ public class PrendaService {
     /** Cambia los datos y actualiza la fecha de modificación (CA-11). */
     @Transactional
     public PrendaDetalleResponse editar(Long id, PrendaRequest request) {
-        Prenda prenda = buscarDetalle(id);
+        Prenda prenda = buscarParaModificar(id);
         prenda.editar(nombre(request), descripcion(request), request.precio().intValueExact(),
                 categoria(request), clock.instant());
         return aDetalle(prenda);
@@ -107,7 +107,7 @@ public class PrendaService {
      */
     @Transactional
     public PrendaDetalleResponse cambiarActiva(Long id, ActivaRequest request) {
-        Prenda prenda = buscarDetalle(id);
+        Prenda prenda = buscarParaModificar(id);
         boolean activa = request.activa();
         if (activa) {
             List<String> faltan = new ArrayList<>();
@@ -134,7 +134,7 @@ public class PrendaService {
      */
     @Transactional
     public void borrar(Long id) {
-        Prenda prenda = buscarDetalle(id);
+        Prenda prenda = buscarParaModificar(id);
         if (prenda.isActiva()) {
             throw new ConflictoException(BORRAR_ACTIVA);
         }
@@ -148,7 +148,7 @@ public class PrendaService {
     /** Agrega una variante (CA-12). La combinación talle + color no se repite en la prenda (RN-4, CA-13). */
     @Transactional
     public VarianteResponse agregarVariante(Long prendaId, VarianteRequest request) {
-        Prenda prenda = buscarDetalle(prendaId);
+        Prenda prenda = buscarParaModificar(prendaId);
         Talle talle = talleRepository.findById(request.talleId())
                 .orElseThrow(() -> new ConflictoException(TALLE_INEXISTENTE));
         Color color = colorRepository.findById(request.colorId())
@@ -171,7 +171,7 @@ public class PrendaService {
     /** Cambia el stock de una variante (CA-14). */
     @Transactional
     public VarianteResponse cambiarStock(Long prendaId, Long varianteId, StockRequest request) {
-        Prenda prenda = buscarDetalle(prendaId);
+        Prenda prenda = buscarParaModificar(prendaId);
         Variante variante = buscarVariante(prenda, varianteId);
         variante.cambiarStock(entero(request.stock()));
         prenda.registrarCambio(clock.instant());
@@ -184,7 +184,7 @@ public class PrendaService {
      */
     @Transactional
     public void quitarVariante(Long prendaId, Long varianteId) {
-        Prenda prenda = buscarDetalle(prendaId);
+        Prenda prenda = buscarParaModificar(prendaId);
         Variante variante = buscarVariante(prenda, varianteId);
         if (prenda.isActiva() && prenda.getVariantes().size() == 1) {
             throw new ConflictoException(ULTIMA_VARIANTE);
@@ -194,6 +194,15 @@ public class PrendaService {
     }
 
     // ---- Ayudantes ----
+
+    /**
+     * Para modificar: primero bloquea la prenda (ver PrendaRepository.bloquear), así dos pedidos a la vez
+     * sobre la misma prenda no se pisan las reglas. Después la trae con todo.
+     */
+    private Prenda buscarParaModificar(Long id) {
+        prendaRepository.bloquear(id);
+        return buscarDetalle(id);
+    }
 
     private Prenda buscarDetalle(Long id) {
         return prendaRepository.findDetalleById(id)

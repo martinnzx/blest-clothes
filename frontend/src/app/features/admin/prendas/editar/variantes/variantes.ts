@@ -39,6 +39,8 @@ export class Variantes {
   /** Lo escrito en el stock de cada fila, por id de variante (si no está, se muestra el guardado). */
   protected readonly stockEscrito = signal<Record<number, string>>({});
   protected readonly erroresFila = signal<Record<number, string>>({});
+  /** Las filas cuyo stock está viajando al backend. */
+  private readonly guardandoStock = signal<ReadonlySet<number>>(new Set());
 
   // ---- Agregar ----
   protected readonly talleElegido = signal('');
@@ -74,17 +76,25 @@ export class Variantes {
     this.limpiarErrorFila(variante.id);
   }
 
-  /** CA-14: el stock nuevo queda guardado. Nunca negativo ni con decimales. */
+  /**
+   * CA-14: el stock nuevo queda guardado. Nunca negativo ni con decimales.
+   * Se llama solo al salir del campo (change), así el cambio no se pierde si la dueña se va de la pantalla
+   * sin tocar "Guardar" (hallazgo del code review). También desde el botón "Guardar" de la fila.
+   */
   protected guardarStock(variante: Variante): void {
+    // Sin cambios, o ya viajando: tocar "Guardar" dispara también el change del campo, y no tiene que ir dos veces
+    if (!this.cambioStock(variante) || this.guardandoStock().has(variante.id)) return;
     const valor = this.stockDe(variante).trim();
     if (!STOCK_VALIDO.test(valor)) {
       this.errorFila(variante.id, STOCK_INVALIDO);
       return;
     }
     this.ocupado.set(true);
+    this.marcarGuardando(variante.id, true);
     this.api.cambiarStock(this.prenda().id, variante.id, Number(valor)).subscribe({
       next: (actualizada) => {
         this.ocupado.set(false);
+        this.marcarGuardando(variante.id, false);
         this.stockEscrito.update(({ [variante.id]: _, ...resto }) => resto);
         this.avisar(
           this.prenda().variantes.map((v) => (v.id === actualizada.id ? actualizada : v)),
@@ -93,6 +103,7 @@ export class Variantes {
       },
       error: (e: unknown) => {
         this.ocupado.set(false);
+        this.marcarGuardando(variante.id, false);
         this.errorFila(variante.id, erroresPorCampo(e)['stock'] ?? mensajeDeError(e));
       },
     });
@@ -255,6 +266,15 @@ export class Variantes {
       (a, b) => lugar(a) - lugar(b) || a.color.nombre.localeCompare(b.color.nombre, 'es'),
     );
     this.cambio.emit({ ...this.prenda(), variantes: ordenadas });
+  }
+
+  private marcarGuardando(id: number, guardando: boolean): void {
+    this.guardandoStock.update((ids) => {
+      const nuevos = new Set(ids);
+      if (guardando) nuevos.add(id);
+      else nuevos.delete(id);
+      return nuevos;
+    });
   }
 
   private errorFila(id: number, mensaje: string): void {

@@ -3,6 +3,7 @@ package com.blest.catalogo.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -17,6 +18,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.blest.catalogo.domain.Categoria;
@@ -318,6 +320,28 @@ class PrendaServiceTest {
                 .isInstanceOf(ConflictoException.class)
                 .hasMessage("Desactivala antes de borrarla");
         verify(prendaRepository, never()).delete(any(Prenda.class));
+    }
+
+    // ---- Bloqueo: dos pedidos a la vez sobre la misma prenda (hallazgo del code review) ----
+
+    @Test
+    void lasModificacionesBloqueanLaPrendaAntesDeLeerla() {
+        topConUnaVariante();
+
+        service.cambiarStock(7L, 10L, new StockRequest(new BigDecimal("4")));
+
+        InOrder orden = inOrder(prendaRepository);
+        orden.verify(prendaRepository).bloquear(7L);
+        orden.verify(prendaRepository).findDetalleById(7L);
+    }
+
+    @Test
+    void verElDetalleNoBloquea() {
+        topConUnaVariante();
+
+        service.detalle(7L);
+
+        verify(prendaRepository, never()).bloquear(any());
     }
 
     @Test

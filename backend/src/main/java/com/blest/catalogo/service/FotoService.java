@@ -145,7 +145,9 @@ public class FotoService {
         storage.borrar(FotoUrls.archivoMiniatura(clave));
     }
 
+    /** Bloquea la prenda antes de traerla: ver PrendaRepository.bloquear (dos subidas a la vez). */
     private Prenda buscar(Long prendaId) {
+        prendaRepository.bloquear(prendaId);
         return prendaRepository.findDetalleById(prendaId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe la prenda"));
     }

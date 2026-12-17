@@ -31,6 +31,21 @@ public interface PrendaRepository extends JpaRepository<Prenda, Long>, JpaSpecif
     Optional<Prenda> findDetalleById(Long id);
 
     /**
+     * Bloquea la fila de la prenda hasta que termine la transacción (SELECT ... FOR UPDATE).
+     * Si otro pedido quiere modificar la misma prenda a la vez, espera a que este termine.
+     *
+     * Hace falta porque las reglas se revisan leyendo primero ("¿tiene menos de 8 fotos?", "¿es la última
+     * variante?") y escribiendo después: sin el bloqueo, dos pedidos simultáneos (un doble toque, un
+     * reintento del celular) leen lo mismo y los dos pasan la regla. Por ejemplo, dos fotos con el mismo
+     * orden, o una prenda activa sin variantes.
+     *
+     * Va en una consulta aparte porque Postgres no deja usar FOR UPDATE en la consulta del detalle, que
+     * tiene LEFT JOIN. Devuelve vacío si la prenda no existe (el 404 lo da después findDetalleById).
+     */
+    @Query(value = "SELECT id FROM prenda WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<Long> bloquear(Long id);
+
+    /**
      * Una página del listado (CA-28), con la categoría en la misma consulta (para la tarjeta).
      * Se redeclara solo para sumarle el @EntityGraph. Las variantes y las fotos NO se traen acá: con
      * colecciones en el JOIN, Hibernate no puede paginar en la base. Van en las dos consultas de abajo.
@@ -48,12 +63,16 @@ public interface PrendaRepository extends JpaRepository<Prenda, Long>, JpaSpecif
             """)
     List<StockDePrenda> sumarStock(Collection<Long> ids);
 
-    /** La portada (la foto de orden más bajo) de cada prenda de la página, en una sola consulta. */
+    /**
+     * La portada (la foto de orden más bajo) de cada prenda de la página, en una sola consulta.
+     * Si dos fotos tuvieran el mismo orden, salen las dos (ordenadas por id) y el service se queda con la primera.
+     */
     @Query("""
             SELECT f.prenda.id AS prendaId, f.clave AS clave
             FROM FotoPrenda f
             WHERE f.prenda.id IN :ids
               AND f.orden = (SELECT min(f2.orden) FROM FotoPrenda f2 WHERE f2.prenda = f.prenda)
+            ORDER BY f.id
             """)
     List<PortadaDePrenda> buscarPortadas(Collection<Long> ids);
 

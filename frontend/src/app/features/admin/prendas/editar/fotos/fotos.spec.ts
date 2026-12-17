@@ -172,4 +172,18 @@ describe('Fotos', () => {
     expect(texto()).toContain('Desactivá la prenda primero');
     confirmar.mockRestore();
   });
+
+  it('mientras sube una foto no se puede mover ni borrar otra (hallazgo del code review)', async () => {
+    await abrir(prendaDePrueba({ fotos: [foto(1), foto(2)] }));
+
+    await elegirFoto();
+    const botones = [...pantalla().querySelectorAll<HTMLButtonElement>('li button')];
+    expect(botones.every((b) => b.disabled)).toBe(true);
+
+    backend.expectOne('/api/admin/prendas/7/fotos').flush(foto(3));
+    await estable();
+    expect(
+      pantalla().querySelector<HTMLButtonElement>('[aria-label="Mover la foto 2 antes"]')!.disabled,
+    ).toBe(false);
+  });
 });

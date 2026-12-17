@@ -18,10 +18,18 @@ import { Variantes } from './variantes/variantes';
 
 type Campo = 'nombre' | 'descripcion' | 'precio' | 'categoriaId';
 
-/** Precio: un entero mayor que 0. Acepta el punto de miles ("18.000"), que es como se escribe acá. */
+/**
+ * Un precio válido: un entero mayor que 0, escrito sin puntos ("18000") o con el punto de miles en su
+ * lugar ("18.000", "1.500.000"). Cualquier otro punto es un decimal ("1500.50", "18.5") y se rechaza:
+ * si se borraran los puntos sin mirar, "1500.50" se guardaría como $150.050 (hallazgo del code review).
+ * Hasta 9 cifras, igual que el backend.
+ */
+const PRECIO_VALIDO = /^(?:[1-9]\d{0,8}|[1-9]\d{0,2}(?:\.\d{3}){1,2})$/;
+
+/** Precio: un entero mayor que 0 (CA-10). */
 function precioValido(control: AbstractControl<string>): ValidationErrors | null {
-  const valor = control.value.replace(/\./g, '').trim();
-  return valor === '' || /^[1-9]\d{0,8}$/.test(valor) ? null : { precio: true };
+  const valor = control.value.trim();
+  return valor === '' || PRECIO_VALIDO.test(valor) ? null : { precio: true };
 }
 
 /**
@@ -111,7 +119,15 @@ export class Editar {
     this.api.cambiarActiva(prenda.id, !prenda.activa).subscribe({
       next: (actualizada) => {
         this.cambiandoActiva.set(false);
-        this.prenda.set(actualizada); // solo el estado: no se pisa lo que esté escribiendo en el formulario
+        // Solo el estado: no se pisa el formulario, ni variantes o fotos que hayan cambiado mientras tanto
+        this.prenda.update(
+          (actual) =>
+            actual && {
+              ...actual,
+              activa: actualizada.activa,
+              actualizadoEn: actualizada.actualizadoEn,
+            },
+        );
         this.avisos.mostrar(actualizada.activa ? 'Prenda activada' : 'Prenda desactivada');
       },
       error: (e: unknown) => {
@@ -177,7 +193,7 @@ export class Editar {
     const datos: DatosPrenda = {
       nombre: valores.nombre.trim(),
       descripcion: valores.descripcion.trim() || null,
-      precio: Number(valores.precio.replace(/\./g, '')),
+      precio: Number(valores.precio.trim().replace(/\./g, '')), // ya validado: los puntos son de miles
       categoriaId: valores.categoriaId!,
     };
     this.guardando.set(true);
@@ -190,7 +206,7 @@ export class Editar {
           // del celular no vuelve al formulario vacío de "nueva".
           this.router.navigate(['/admin/prendas', prenda.id], { replaceUrl: true });
         } else {
-          this.mostrar(prenda); // CA-11
+          this.mostrarDatos(prenda); // CA-11
           this.avisos.mostrar('Datos guardados');
         }
       },
@@ -214,6 +230,20 @@ export class Editar {
       descripcion: prenda.descripcion ?? '',
       precio: String(prenda.precio),
       categoriaId: prenda.categoria.id,
+    });
+  }
+
+  /**
+   * Después de "Guardar datos": actualiza solo los datos (nombre, descripción, precio, categoría).
+   * Las variantes y las fotos se quedan como están en pantalla: si mientras viajaba el pedido se agregó
+   * una variante, la respuesta del PUT puede ser más vieja y la haría desaparecer (hallazgo del code review).
+   */
+  private mostrarDatos(guardada: PrendaDetalle): void {
+    this.mostrar({
+      ...guardada,
+      activa: this.prenda()?.activa ?? guardada.activa,
+      variantes: this.prenda()?.variantes ?? guardada.variantes,
+      fotos: this.prenda()?.fotos ?? guardada.fotos,
     });
   }
 }
