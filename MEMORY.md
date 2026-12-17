@@ -9,6 +9,11 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 - **Los conceptos nuevos se explican en el chat, antes de implementar.** Antes de cada tarea se le pregunta al usuario qué es lo nuevo que no conoce, y se explica cuando él da el sí. El subagente `profesor` (apuntes en `docs/learning/`) queda solo para cuando el concepto lo requiere o el usuario lo pide. Está en `CLAUDE.md`.
   *Motivo:* decisión del usuario. Las explicaciones en el chat son más ágiles y quedan pegadas a la tarea.
 
+## 2026-12-17: Implementación de la 002
+
+- **Las consultas que cuentan prendas por categoría (T03) son SQL nativo** (`CategoriaRepository`), con una proyección por interfaz y alias entre comillas.
+  *Motivo:* la entidad `Prenda` recién llega en la T06 y JPQL solo puede consultar entidades. **Pendiente para la T06:** evaluar pasarlas a JPQL. Lo mismo va a pasar con los conteos de variantes de talles (T04) y colores (T05).
+
 ## 2026-12-14: Planificación de la 002 (gestión de catálogo)
 
 Detalle en `specs/002-gestion-catalogo/spec.md`.
