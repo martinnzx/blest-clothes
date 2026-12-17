@@ -2,9 +2,11 @@
 
 Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
-## ▶️ Próxima sesión (actualizado 2026-12-14)
+## ▶️ Próxima sesión (actualizado 2026-12-17)
 ### Dónde quedamos
-La **planificación de la 002 (gestión de catálogo) está terminada y aprobada**, en la rama `feature/002-gestion-catalogo` (commiteada, sin push):
+**La implementación de la 002 (gestión de catálogo) está en curso** en la rama `feature/002-gestion-catalogo` (sin push). El avance está tildado en `tasks.md`: la **T01** (migraciones V2 y V3) está hecha.
+
+La planificación está aprobada:
 - `specs/002-gestion-catalogo/spec.md`: 10 historias y 32 CA. Modelo: `Categoria`, `Talle`, `Color`, `Prenda`, `Variante` y `FotoPrenda`.
 - `plan.md`: las decisiones técnicas, las migraciones en SQL, los endpoints y las pantallas.
 - `tasks.md`: 21 tareas (T01 a T12 backend, T13 a T19 frontend, T20 y T21 cierre).
@@ -15,15 +17,15 @@ La **planificación de la 002 (gestión de catálogo) está terminada y aprobada
   - cada cambio de una variante se guarda en el momento.
 
 ### ⭐ Lo primero de la próxima sesión
-**Empezar la T01 (migraciones del catálogo).** Seguir el ciclo de `tasks.md`:
-1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí. Los de la T01 (`unaccent` e índices sobre `lower(nombre)`) ya se explicaron el 2026-12-17.
+**Seguir con la T02 (errores compartidos).** Seguir el ciclo de `tasks.md`:
+1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí.
 2. Implementar, que el usuario revise, correr `./mvnw verify` (con Docker abierto) y tildar.
 3. Una tarea por vez, y commit solo cuando el usuario lo pida.
 
 Para repasar antes, si hace falta: apuntes 10 (Flyway) y 14 (relaciones JPA).
 
 ### Después
-- Seguir con T02 a T21 en orden. Al terminar: `/code-review`, PR a `develop` y después `develop` → `main`.
+- Seguir con T03 a T21 en orden. Al terminar: `/code-review`, PR a `develop` y después `develop` → `main`.
 - **Identidad visual** (antes de la 003): elegimos nosotros la paleta, la tipografía y el logo provisorio.
 
 ### A tener en cuenta en la spec y el plan de la 002

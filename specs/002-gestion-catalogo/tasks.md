@@ -6,7 +6,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ## Backend
 
-- [ ] **T01: Migraciones del catálogo.** 💡 `V2__crear_tablas_catalogo.sql`: la extensión `unaccent`, las 6 tablas con FK, índices, `CHECK` y los índices únicos sobre `lower(nombre)`. `V3__datos_iniciales_catalogo.sql`: las categorías, los talles en orden y los colores con su hex de la spec. 🧪 `MigracionesIntegrationTest`: se aplican V2 y V3, los datos iniciales existen, un stock negativo y un nombre repetido con otras mayúsculas los rechaza la base.
+- [x] **T01: Migraciones del catálogo.** 💡 `V2__crear_tablas_catalogo.sql`: la extensión `unaccent`, las 6 tablas con FK, índices, `CHECK` y los índices únicos sobre `lower(nombre)`. `V3__datos_iniciales_catalogo.sql`: las categorías, los talles en orden y los colores con su hex de la spec. 🧪 `MigracionesIntegrationTest`: se aplican V2 y V3, los datos iniciales existen, un stock negativo y un nombre repetido con otras mayúsculas los rechaza la base.
 - [ ] **T02: Errores compartidos.** `RecursoNoEncontradoException` → 404 y `ConflictoException` → 409, con el mensaje para mostrar. `DataIntegrityViolationException` → 409 genérico y multipart excedido → 413, todo en `GlobalExceptionHandler`. `PaginaResponse<T>` en `shared`. 🧪 Un test por handler (RN-8).
 - [ ] **T03: Categorías.** Entidad, repositorio, DTOs, `CategoriaService` y `CategoriaController`: listar con la cantidad de prendas, crear, renombrar y borrar (409 si está en uso o si el nombre se repite). 🧪 Unitario del service + integración del controller (CA-1 a CA-4).
 - [ ] **T04: Talles.** Lo mismo que las categorías, más `orden` y `PUT /talles/orden`. 🧪 (CA-5, CA-6).
