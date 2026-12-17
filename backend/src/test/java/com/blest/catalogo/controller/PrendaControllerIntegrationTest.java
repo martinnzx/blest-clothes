@@ -150,7 +150,8 @@ class PrendaControllerIntegrationTest {
                 .andExpect(jsonPath("$.variantes[0].color.hex").value("#000000"))
                 .andExpect(jsonPath("$.variantes[0].stock").value(3))
                 .andExpect(jsonPath("$.variantes[1].talle.nombre").value("M"))
-                .andExpect(jsonPath("$.fotos[0].clave").value("foto-frente"));
+                .andExpect(jsonPath("$.fotos[0].url").value("/api/public/fotos/foto-frente.jpg"))
+                .andExpect(jsonPath("$.fotos[0].urlMiniatura").value("/api/public/fotos/foto-frente-min.jpg"));
     }
 
     @Test

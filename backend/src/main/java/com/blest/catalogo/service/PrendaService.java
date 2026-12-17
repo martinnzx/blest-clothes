@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.blest.catalogo.domain.Categoria;
 import com.blest.catalogo.domain.Color;
+import com.blest.catalogo.domain.FotoPrenda;
 import com.blest.catalogo.domain.Prenda;
 import com.blest.catalogo.domain.Talle;
 import com.blest.catalogo.domain.Variante;
@@ -191,8 +192,9 @@ public class PrendaService {
                 .sorted(ORDEN_VARIANTES)
                 .map(PrendaService::aVariante)
                 .toList();
-        List<FotoResponse> fotos = prenda.getFotos().stream() // ya vienen ordenadas (@OrderBy)
-                .map(f -> new FotoResponse(f.getId(), f.getClave(), f.getOrden()))
+        List<FotoResponse> fotos = prenda.getFotos().stream()
+                .sorted(Comparator.comparingInt(FotoPrenda::getOrden)) // por si se reordenaron en esta transacción
+                .map(FotoResponse::de)
                 .toList();
 
         return new PrendaDetalleResponse(prenda.getId(), prenda.getNombre(), prenda.getDescripcion(),
