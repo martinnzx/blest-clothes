@@ -5,6 +5,8 @@ import { authGuard } from './core/auth/auth-guard';
 const listaEditable = () =>
   import('./features/admin/listas/lista-editable/lista-editable').then((m) => m.ListaEditable);
 
+const editarPrenda = () => import('./features/admin/prendas/editar/editar').then((m) => m.Editar);
+
 export const routes: Routes = [
   // Rutas lazy: el código de cada pantalla se descarga recién cuando alguien entra (bundle inicial chico).
   {
@@ -29,6 +31,18 @@ export const routes: Routes = [
         path: 'prendas',
         title: 'Prendas · Blest Clothes',
         loadComponent: () => import('./features/admin/prendas/lista/lista').then((m) => m.Lista),
+      },
+      // Crear y editar son la misma pantalla: con id edita, sin id crea.
+      // 'prendas/nueva' va antes que 'prendas/:id' para que "nueva" no se tome como un id.
+      {
+        path: 'prendas/nueva',
+        title: 'Nueva prenda · Blest Clothes',
+        loadComponent: editarPrenda,
+      },
+      {
+        path: 'prendas/:id',
+        title: 'Prenda · Blest Clothes',
+        loadComponent: editarPrenda,
       },
       {
         path: 'listas',

@@ -1,0 +1,138 @@
+<section class="flex flex-col gap-6 pt-2">
+  <div>
+    <a routerLink="/admin/prendas" class="inline-flex min-h-11 items-center text-sm text-neutral-600">← Prendas</a>
+    <h2 class="text-2xl font-semibold break-words text-neutral-900">
+      {{ id === null ? 'Nueva prenda' : (prenda()?.nombre ?? 'Prenda') }}
+    </h2>
+  </div>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <p class="text-neutral-600" role="status">Cargando…</p>
+    }
+    @case ('no-existe') {
+      <p class="text-neutral-600">No encontramos esta prenda. Puede que la hayan borrado.</p>
+    }
+    @case ('error') {
+      <div role="alert" class="flex flex-col gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p>No pudimos cargar la prenda. Revisá la conexión y probá de nuevo.</p>
+        <button
+          type="button"
+          (click)="cargar()"
+          class="min-h-11 self-start rounded-lg border border-red-300 bg-white px-4 font-semibold active:bg-red-100"
+        >
+          Reintentar
+        </button>
+      </div>
+    }
+    @case ('listo') {
+      <!-- ---- Datos (CA-9 a CA-11) ---- -->
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate class="flex flex-col gap-5">
+        <h3 class="text-lg font-semibold text-neutral-900">Datos</h3>
+
+        <div>
+          <label for="nombre" class="block text-sm font-medium text-neutral-800">Nombre</label>
+          <input
+            id="nombre"
+            type="text"
+            autocomplete="off"
+            formControlName="nombre"
+            [attr.aria-invalid]="mostrarError('nombre')"
+            [attr.aria-describedby]="mostrarError('nombre') ? 'nombre-error' : null"
+            class="mt-1 block w-full rounded-lg border border-neutral-300 px-4 py-3 outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+            [class.border-red-500]="mostrarError('nombre')"
+          />
+          @if (mostrarError('nombre')) {
+            <p id="nombre-error" class="mt-1 text-sm text-red-600">{{ mensajeDeError('nombre') }}</p>
+          }
+        </div>
+
+        <div>
+          <label for="categoria" class="block text-sm font-medium text-neutral-800">Categoría</label>
+          <select
+            id="categoria"
+            formControlName="categoriaId"
+            [attr.aria-invalid]="mostrarError('categoriaId')"
+            [attr.aria-describedby]="mostrarError('categoriaId') ? 'categoria-error' : null"
+            class="mt-1 block min-h-12 w-full rounded-lg border border-neutral-300 bg-white px-3"
+            [class.border-red-500]="mostrarError('categoriaId')"
+          >
+            <option [ngValue]="null" disabled>Elegí una categoría</option>
+            @for (categoria of categorias(); track categoria.id) {
+              <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+            }
+          </select>
+          @if (mostrarError('categoriaId')) {
+            <p id="categoria-error" class="mt-1 text-sm text-red-600">{{ mensajeDeError('categoriaId') }}</p>
+          }
+        </div>
+
+        <div>
+          <label for="precio" class="block text-sm font-medium text-neutral-800">Precio</label>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-neutral-500">$</span>
+            <!-- inputmode=numeric: el celular abre el teclado de números (RN-9) -->
+            <input
+              id="precio"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              formControlName="precio"
+              [attr.aria-invalid]="mostrarError('precio')"
+              [attr.aria-describedby]="mostrarError('precio') ? 'precio-error' : null"
+              class="block w-full rounded-lg border border-neutral-300 py-3 pr-4 pl-8 outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+              [class.border-red-500]="mostrarError('precio')"
+            />
+          </div>
+          @if (mostrarError('precio')) {
+            <p id="precio-error" class="mt-1 text-sm text-red-600">{{ mensajeDeError('precio') }}</p>
+          }
+        </div>
+
+        <div>
+          <label for="descripcion" class="block text-sm font-medium text-neutral-800">
+            Descripción <span class="font-normal text-neutral-500">(opcional)</span>
+          </label>
+          <textarea
+            id="descripcion"
+            rows="4"
+            formControlName="descripcion"
+            [attr.aria-invalid]="mostrarError('descripcion')"
+            [attr.aria-describedby]="mostrarError('descripcion') ? 'descripcion-error' : null"
+            class="mt-1 block w-full rounded-lg border border-neutral-300 px-4 py-3 outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+            [class.border-red-500]="mostrarError('descripcion')"
+          ></textarea>
+          @if (mostrarError('descripcion')) {
+            <p id="descripcion-error" class="mt-1 text-sm text-red-600">{{ mensajeDeError('descripcion') }}</p>
+          }
+        </div>
+
+        @if (error()) {
+          <p role="alert" class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ error() }}</p>
+        }
+        @if (guardado()) {
+          <p role="status" class="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">Cambios guardados.</p>
+        }
+
+        <button
+          type="submit"
+          [disabled]="guardando()"
+          class="min-h-12 w-full rounded-lg bg-marca-700 px-4 py-3 text-base font-semibold text-white active:bg-marca-900 disabled:opacity-60"
+        >
+          @if (guardando()) {
+            Guardando…
+          } @else {
+            {{ id === null ? 'Crear prenda' : 'Guardar cambios' }}
+          }
+        </button>
+        @if (id === null) {
+          <p class="text-sm text-neutral-600">
+            La prenda se crea inactiva. Después le cargás las variantes y las fotos, y la activás.
+          </p>
+        }
+      </form>
+
+      <!-- SECCIONES-DE-LA-PRENDA -->
+    }
+  }
+</section>
