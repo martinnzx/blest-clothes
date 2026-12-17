@@ -26,7 +26,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 - [x] **T15: Listado de prendas.** 💡 `prendas-api.ts` y `prendas/lista/`: tarjetas, buscador con debounce, filtros, "Ver más" y los estados cargando, error y vacío. 🧪 📱 (CA-28 a CA-31).
 - [x] **T16: Edición de prendas, datos.** `prendas/editar/`: un solo componente para crear y editar según la ruta, formulario reactivo con `inputmode="numeric"` en el precio y errores del backend en cada campo. 🧪 📱 (CA-9 a CA-11).
 - [x] **T17: Variantes en la pantalla.** `editar/variantes/`: las filas con el stock editable, quitar con confirmación y el selector de talle y color con "Agregar nuevo". 🧪 📱 (CA-12 a CA-16).
-- [ ] **T18: Fotos en la pantalla.** `editar/fotos/`: `accept="image/*"`, `achicar-imagen.ts` (canvas a JPEG de 1600 px), "Subiendo…", reordenar con flechas, borrar y el límite de 8. 🧪 📱 (CA-17 a CA-21).
+- [x] **T18: Fotos en la pantalla.** `editar/fotos/`: `accept="image/*"`, `achicar-imagen.ts` (canvas a JPEG de 1600 px), "Subiendo…", reordenar con flechas, borrar y el límite de 8. 🧪 📱 (CA-17 a CA-21).
 - [ ] **T19: Activar y borrar en la pantalla.** El interruptor Activa con el mensaje de lo que falta, y el botón Borrar solo si la prenda está inactiva, con confirmación. 🧪 📱 (CA-23 a CA-27).
 
 ## Cierre

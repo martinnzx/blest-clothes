@@ -134,6 +134,7 @@
 
       @if (prenda(); as prenda) {
         <app-variantes [prenda]="prenda" (cambio)="actualizar($event)" />
+        <app-fotos [prenda]="prenda" (cambio)="actualizar($event)" />
         <!-- SECCIONES-DE-LA-PRENDA -->
       }
     }

@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { erroresPorCampo, mensajeDeError } from '../../../../core/api/errores';
 import { Categoria, ListasApi } from '../../listas/listas-api';
 import { DatosPrenda, PrendaDetalle, PrendasApi } from '../prendas-api';
+import { Fotos } from './fotos/fotos';
 import { Variantes } from './variantes/variantes';
 
 type Campo = 'nombre' | 'descripcion' | 'precio' | 'categoriaId';
@@ -26,7 +27,7 @@ function precioValido(control: AbstractControl<string>): ValidationErrors | null
  */
 @Component({
   selector: 'app-editar-prenda',
-  imports: [ReactiveFormsModule, RouterLink, Variantes],
+  imports: [ReactiveFormsModule, RouterLink, Variantes, Fotos],
   templateUrl: './editar.html',
 })
 export class Editar {
