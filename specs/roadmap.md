@@ -4,7 +4,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
 ## ▶️ Próxima sesión (actualizado 2026-12-17)
 ### Dónde quedamos
-**La implementación de la 002 (gestión de catálogo) está en curso** en la rama `feature/002-gestion-catalogo` (sin push). El avance está tildado en `tasks.md`: la **T01** (migraciones V2 y V3) está hecha.
+**La implementación de la 002 (gestión de catálogo) está en curso** en la rama `feature/002-gestion-catalogo` (sin push). El avance está tildado en `tasks.md`: la **T01** (migraciones V2 y V3) y la **T02** (errores compartidos y `PaginaResponse`) están hechas.
 
 La planificación está aprobada:
 - `specs/002-gestion-catalogo/spec.md`: 10 historias y 32 CA. Modelo: `Categoria`, `Talle`, `Color`, `Prenda`, `Variante` y `FotoPrenda`.
@@ -17,7 +17,7 @@ La planificación está aprobada:
   - cada cambio de una variante se guarda en el momento.
 
 ### ⭐ Lo primero de la próxima sesión
-**Seguir con la T02 (errores compartidos).** Seguir el ciclo de `tasks.md`:
+**Seguir con la T03 (categorías).** Seguir el ciclo de `tasks.md`:
 1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí.
 2. Implementar, que el usuario revise, correr `./mvnw verify` (con Docker abierto) y tildar.
 3. Una tarea por vez, y commit solo cuando el usuario lo pida.
@@ -25,7 +25,7 @@ La planificación está aprobada:
 Para repasar antes, si hace falta: apuntes 10 (Flyway) y 14 (relaciones JPA).
 
 ### Después
-- Seguir con T03 a T21 en orden. Al terminar: `/code-review`, PR a `develop` y después `develop` → `main`.
+- Seguir con T04 a T21 en orden. Al terminar: `/code-review`, PR a `develop` y después `develop` → `main`.
 - **Identidad visual** (antes de la 003): elegimos nosotros la paleta, la tipografía y el logo provisorio.
 
 ### A tener en cuenta en la spec y el plan de la 002
@@ -42,7 +42,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
   - La barra de progreso necesita `withXhr()`, porque Angular usa `fetch` por defecto.
 - **Formularios:** Signal Forms ya es estable en Angular 22. La recomendación es seguir con formularios reactivos, como el login.
 - **Errores:**
-  - `DataIntegrityViolationException` no tiene handler y termina en 500: mapearla a 409.
+  - ~~`DataIntegrityViolationException` no tiene handler y termina en 500: mapearla a 409.~~ → **resuelto en la T02:** 409 genérico, sin el mensaje de la base.
   - El login no lee `errores` del 400: si el backend rechaza la validación, muestra un mensaje genérico. Hoy no pasa porque el frontend valida antes.
   - El `toString` de `LoginRequest` (un record) incluye la contraseña. No se loguea, pero conviene taparla.
 
