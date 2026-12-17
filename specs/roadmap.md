@@ -4,7 +4,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
 ## ▶️ Próxima sesión (actualizado 2026-12-17)
 ### Dónde quedamos
-**La implementación de la 002 (gestión de catálogo) está en curso** en la rama `feature/002-gestion-catalogo` (sin push). El avance está tildado en `tasks.md`: están hechas la **T01** (migraciones V2 y V3), la **T02** (errores compartidos y `PaginaResponse`), la **T03** (categorías), la **T04** (talles) y la **T05** (colores).
+**La implementación de la 002 (gestión de catálogo) está en curso** en la rama `feature/002-gestion-catalogo` (sin push). El avance está tildado en `tasks.md`: están hechas la **T01** (migraciones V2 y V3), la **T02** (errores compartidos y `PaginaResponse`), la **T03** (categorías), la **T04** (talles), la **T05** (colores) y la **T06** (entidades de la prenda).
 
 La planificación está aprobada:
 - `specs/002-gestion-catalogo/spec.md`: 10 historias y 32 CA. Modelo: `Categoria`, `Talle`, `Color`, `Prenda`, `Variante` y `FotoPrenda`.
@@ -17,7 +17,7 @@ La planificación está aprobada:
   - cada cambio de una variante se guarda en el momento.
 
 ### ⭐ Lo primero de la próxima sesión
-**Seguir con la T06 (entidades de la prenda).** Al hacerla, evaluar pasar a JPQL las consultas nativas que cuentan prendas y variantes (ver `MEMORY.md`, 2026-12-17). Seguir el ciclo de `tasks.md`:
+**Seguir con la T07 (alta, detalle y edición de prendas).** Seguir el ciclo de `tasks.md`:
 1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí.
 2. Implementar, que el usuario revise, correr `./mvnw verify` (con Docker abierto) y tildar.
 3. Una tarea por vez, y commit solo cuando el usuario lo pida.
@@ -25,7 +25,7 @@ La planificación está aprobada:
 Para repasar antes, si hace falta: apuntes 10 (Flyway) y 14 (relaciones JPA).
 
 ### Después
-- Seguir con T07 a T21 en orden. Al terminar: `/code-review`, PR a `develop` y después `develop` → `main`.
+- Seguir con T08 a T21 en orden. Al terminar: `/code-review`, PR a `develop` y después `develop` → `main`.
 - **Identidad visual** (antes de la 003): elegimos nosotros la paleta, la tipografía y el logo provisorio.
 
 ### A tener en cuenta en la spec y el plan de la 002
