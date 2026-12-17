@@ -34,8 +34,10 @@ export interface ConfigLista {
   ordenar?: (ids: number[]) => Observable<Elemento[]>;
 }
 
-const plural = (n: number, uno: string, varios: string) => (n === 1 ? `1 ${uno}` : `${n} ${varios}`);
-const enVariantes = (n: number) => (n === 0 ? 'Sin usar' : `En ${plural(n, 'variante', 'variantes')}`);
+const plural = (n: number, uno: string, varios: string) =>
+  n === 1 ? `1 ${uno}` : `${n} ${varios}`;
+const enVariantes = (n: number) =>
+  n === 0 ? 'Sin usar' : `En ${plural(n, 'variante', 'variantes')}`;
 
 /** Arma la configuración de cada lista sobre ListasApi. */
 export function configDe(tipo: TipoLista, api: ListasApi): ConfigLista {
@@ -60,7 +62,11 @@ export function configDe(tipo: TipoLista, api: ListasApi): ConfigLista {
       };
     }
     case 'talles': {
-      const aElemento = (t: { id: number; nombre: string; cantidadVariantes: number }): Elemento => ({
+      const aElemento = (t: {
+        id: number;
+        nombre: string;
+        cantidadVariantes: number;
+      }): Elemento => ({
         id: t.id,
         nombre: t.nombre,
         usos: t.cantidadVariantes,
@@ -80,7 +86,12 @@ export function configDe(tipo: TipoLista, api: ListasApi): ConfigLista {
       };
     }
     case 'colores': {
-      const aElemento = (c: { id: number; nombre: string; hex: string; cantidadVariantes: number }): Elemento => ({
+      const aElemento = (c: {
+        id: number;
+        nombre: string;
+        hex: string;
+        cantidadVariantes: number;
+      }): Elemento => ({
         id: c.id,
         nombre: c.nombre,
         hex: c.hex,

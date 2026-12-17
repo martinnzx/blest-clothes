@@ -19,7 +19,11 @@ describe('Layout del panel', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: 'admin', component: Layout, children: [{ path: 'prendas', component: PrendasFalsa }] },
+          {
+            path: 'admin',
+            component: Layout,
+            children: [{ path: 'prendas', component: PrendasFalsa }],
+          },
           { path: 'admin/login', children: [] },
         ]),
       ],
@@ -39,7 +43,9 @@ describe('Layout del panel', () => {
   it('marca la sección en la que está', () => {
     const prendas = pantalla().querySelector('nav a[href="/admin/prendas"]')!;
     expect(prendas.getAttribute('aria-current')).toBe('page');
-    expect(pantalla().querySelector('nav a[href="/admin/listas"]')!.getAttribute('aria-current')).toBeNull();
+    expect(
+      pantalla().querySelector('nav a[href="/admin/listas"]')!.getAttribute('aria-current'),
+    ).toBeNull();
   });
 
   it('"Salir" cierra la sesión y vuelve al login', async () => {

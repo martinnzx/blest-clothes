@@ -84,7 +84,9 @@ export class Variantes {
       next: (actualizada) => {
         this.ocupado.set(false);
         this.stockEscrito.update(({ [variante.id]: _, ...resto }) => resto);
-        this.avisar(this.prenda().variantes.map((v) => (v.id === actualizada.id ? actualizada : v)));
+        this.avisar(
+          this.prenda().variantes.map((v) => (v.id === actualizada.id ? actualizada : v)),
+        );
       },
       error: (e: unknown) => {
         this.ocupado.set(false);
@@ -95,7 +97,9 @@ export class Variantes {
 
   /** CA-16: se quita después de confirmar. Si es la última de una prenda activa, el backend no deja (CA-25). */
   protected quitar(variante: Variante): void {
-    if (!window.confirm(`¿Quitar la variante ${variante.talle.nombre} · ${variante.color.nombre}?`)) {
+    if (
+      !window.confirm(`¿Quitar la variante ${variante.talle.nombre} · ${variante.color.nombre}?`)
+    ) {
       return;
     }
     this.ocupado.set(true);
@@ -140,7 +144,12 @@ export class Variantes {
     }
     this.ocupado.set(true);
     this.api
-      .agregarVariante(this.prenda().id, Number(this.talleElegido()), Number(this.colorElegido()), Number(stock))
+      .agregarVariante(
+        this.prenda().id,
+        Number(this.talleElegido()),
+        Number(this.colorElegido()),
+        Number(stock),
+      )
       .subscribe({
         next: (nueva) => {
           this.ocupado.set(false);
@@ -197,7 +206,9 @@ export class Variantes {
     } else {
       this.listas.crearColor(nombre, this.hexNuevo().toUpperCase()).subscribe({
         next: (color) => {
-          this.colores.update((lista) => [...lista, color].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));
+          this.colores.update((lista) =>
+            [...lista, color].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+          );
           this.colorElegido.set(String(color.id));
           this.terminarCreacion();
         },

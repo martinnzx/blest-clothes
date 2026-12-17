@@ -69,7 +69,11 @@ describe('ListaEditable', () => {
     pedido.flush({ id: 3, nombre: 'Bodys', cantidadPrendas: 0 });
     await estable();
 
-    expect(filas().map((li) => li.querySelector('p')?.textContent)).toEqual(['Bodys', 'Jeans', 'Tops']);
+    expect(filas().map((li) => li.querySelector('p')?.textContent)).toEqual([
+      'Bodys',
+      'Jeans',
+      'Tops',
+    ]);
   });
 
   it('un nombre repetido muestra el mensaje del backend (CA-2)', async () => {
@@ -78,7 +82,10 @@ describe('ListaEditable', () => {
     await agregar('tops');
     backend
       .expectOne('/api/admin/categorias')
-      .flush({ detail: 'Ya existe una categoría con ese nombre' }, { status: 409, statusText: 'Conflict' });
+      .flush(
+        { detail: 'Ya existe una categoría con ese nombre' },
+        { status: 409, statusText: 'Conflict' },
+      );
     await estable();
 
     expect(texto()).toContain('Ya existe una categoría con ese nombre');
@@ -99,7 +106,9 @@ describe('ListaEditable', () => {
     await estable();
     escribir(filas()[1].querySelector<HTMLInputElement>('input')!, 'Remeras');
     filas()[1].querySelector('form')!.dispatchEvent(new Event('submit'));
-    backend.expectOne({ method: 'PUT', url: '/api/admin/categorias/2' }).flush({ id: 2, nombre: 'Remeras', cantidadPrendas: 0 });
+    backend
+      .expectOne({ method: 'PUT', url: '/api/admin/categorias/2' })
+      .flush({ id: 2, nombre: 'Remeras', cantidadPrendas: 0 });
     await estable();
 
     expect(texto()).toContain('Remeras');
@@ -118,7 +127,10 @@ describe('ListaEditable', () => {
     boton(filas()[0], 'Borrar').click();
     backend
       .expectOne({ method: 'DELETE', url: '/api/admin/categorias/1' })
-      .flush({ detail: 'No se puede borrar: tiene 3 prendas' }, { status: 409, statusText: 'Conflict' });
+      .flush(
+        { detail: 'No se puede borrar: tiene 3 prendas' },
+        { status: 409, statusText: 'Conflict' },
+      );
     await estable();
 
     expect(filas()[0].textContent).toContain('No se puede borrar: tiene 3 prendas');
@@ -130,7 +142,9 @@ describe('ListaEditable', () => {
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     boton(filas()[1], 'Borrar').click();
-    backend.expectOne({ method: 'DELETE', url: '/api/admin/categorias/2' }).flush(null, { status: 204, statusText: 'No Content' });
+    backend
+      .expectOne({ method: 'DELETE', url: '/api/admin/categorias/2' })
+      .flush(null, { status: 204, statusText: 'No Content' });
     await estable();
 
     expect(filas()).toHaveLength(1);
@@ -165,7 +179,10 @@ describe('ListaEditable', () => {
     pantalla().querySelector<HTMLButtonElement>('[aria-label="Subir M"]')!.click();
     backend
       .expectOne('/api/admin/talles/orden')
-      .flush({ detail: 'La lista de talles cambió. Recargá la pantalla y probá de nuevo.' }, { status: 409, statusText: 'Conflict' });
+      .flush(
+        { detail: 'La lista de talles cambió. Recargá la pantalla y probá de nuevo.' },
+        { status: 409, statusText: 'Conflict' },
+      );
     await estable();
 
     expect(filas().map((li) => li.querySelector('p')?.textContent)).toEqual(['S', 'M']);
@@ -181,7 +198,10 @@ describe('ListaEditable', () => {
     escribir(muestra, '#5b2a5e');
     await agregar('Uva');
 
-    expect(backend.expectOne('/api/admin/colores').request.body).toEqual({ nombre: 'Uva', hex: '#5B2A5E' });
+    expect(backend.expectOne('/api/admin/colores').request.body).toEqual({
+      nombre: 'Uva',
+      hex: '#5B2A5E',
+    });
   });
 
   it('si la lista no carga, muestra el error con Reintentar', async () => {

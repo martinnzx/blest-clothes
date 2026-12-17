@@ -100,7 +100,12 @@ export class PrendasApi {
 
   // ---- Variantes ----
 
-  agregarVariante(prendaId: number, talleId: number, colorId: number, stock: number): Observable<Variante> {
+  agregarVariante(
+    prendaId: number,
+    talleId: number,
+    colorId: number,
+    stock: number,
+  ): Observable<Variante> {
     return this.http.post<Variante>(`${URL}/${prendaId}/variantes`, { talleId, colorId, stock });
   }
 

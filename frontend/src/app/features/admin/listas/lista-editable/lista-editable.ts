@@ -107,7 +107,9 @@ export class ListaEditable {
     this.ocupado.set(true);
     this.config.editar(elemento.id, nombre, this.editHex().toUpperCase()).subscribe({
       next: (editado) => {
-        this.elementos.update((lista) => this.ordenada(lista.map((x) => (x.id === editado.id ? editado : x))));
+        this.elementos.update((lista) =>
+          this.ordenada(lista.map((x) => (x.id === editado.id ? editado : x))),
+        );
         this.editandoId.set(null);
         this.limpiarErrorFila(elemento.id);
         this.ocupado.set(false);
@@ -169,7 +171,9 @@ export class ListaEditable {
 
   /** Categorías y colores van por nombre; los talles, en el orden que les dio la dueña. */
   private ordenada(lista: Elemento[]): Elemento[] {
-    return this.config.conOrden ? lista : [...lista].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    return this.config.conOrden
+      ? lista
+      : [...lista].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   }
 
   private errorFila(id: number, mensaje: string): void {

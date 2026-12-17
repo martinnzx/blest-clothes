@@ -4,7 +4,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
 ## ▶️ Próxima sesión (actualizado 2026-12-17)
 ### Dónde quedamos
-**La implementación de la 002 (gestión de catálogo) está en curso** en la rama `feature/002-gestion-catalogo` (sin push). El avance está tildado en `tasks.md`: están hechas la **T01** (migraciones V2 y V3), la **T02** (errores compartidos y `PaginaResponse`), la **T03** (categorías), la **T04** (talles), la **T05** (colores), la **T06** (entidades de la prenda), la **T07** (alta, detalle y edición de prendas), la **T08** (variantes), la **T09** (guardado y procesamiento de fotos), la **T10** (endpoints de fotos y URL pública), la **T11** (activar, desactivar y borrar) y la **T12** (listado con filtros). **El backend de la 002 está completo** (188 tests en verde).
+**La implementación de la 002 (gestión de catálogo) está en curso** en la rama `feature/002-gestion-catalogo` (sin push). El avance está tildado en `tasks.md`: están hechas la **T01** (migraciones V2 y V3), la **T02** (errores compartidos y `PaginaResponse`), la **T03** (categorías), la **T04** (talles), la **T05** (colores), la **T06** (entidades de la prenda), la **T07** (alta, detalle y edición de prendas), la **T08** (variantes), la **T09** (guardado y procesamiento de fotos), la **T10** (endpoints de fotos y URL pública), la **T11** (activar, desactivar y borrar), la **T12** (listado con filtros) y, en el frontend, de la **T13** a la **T19** (layout del panel, listas, listado, edición, variantes, fotos y activar/borrar). **El backend y el frontend de la 002 están completos** (188 tests de backend y 100 de frontend en verde). Las T01 a T12 están commiteadas; las T13 a T19, cuando el usuario lo pida.
 
 La planificación está aprobada:
 - `specs/002-gestion-catalogo/spec.md`: 10 historias y 32 CA. Modelo: `Categoria`, `Talle`, `Color`, `Prenda`, `Variante` y `FotoPrenda`.
@@ -17,7 +17,7 @@ La planificación está aprobada:
   - cada cambio de una variante se guarda en el momento.
 
 ### ⭐ Lo primero de la próxima sesión
-**Seguir con la T13 (layout del panel), la primera del frontend.** Seguir el ciclo de `tasks.md`:
+**Hacer la T20: la prueba manual completa en 360 px** (con `docker compose up -d`, el backend y `npm start`), siguiendo la lista de `tasks.md`, y anotar el resultado. Es la primera vez que el frontend de la 002 corre contra el backend real. Después, la T21. Para cada tarea, seguir el ciclo de `tasks.md`:
 1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí.
 2. Implementar, que el usuario revise, correr `./mvnw verify` (con Docker abierto) y tildar.
 3. Una tarea por vez, y commit solo cuando el usuario lo pida.
@@ -25,7 +25,7 @@ La planificación está aprobada:
 Para repasar antes, si hace falta: apuntes 10 (Flyway) y 14 (relaciones JPA).
 
 ### Después
-- Seguir con T14 a T21 en orden. Ojo en la T18: el backend acepta solo JPEG y PNG (no WebP), así que el navegador tiene que convertir siempre a JPEG (ver `MEMORY.md`). Al terminar: `/code-review`, PR a `develop` y después `develop` → `main`.
+- En la T20, probar sí o sí una foto grande sacada con el celular (HEIC en iPhone): el navegador la convierte a JPEG antes de subirla (ver `MEMORY.md`). Al terminar la T21: `/code-review`, PR a `develop` y después `develop` → `main`.
 - **Identidad visual** (antes de la 003): elegimos nosotros la paleta, la tipografía y el logo provisorio.
 
 ### A tener en cuenta en la spec y el plan de la 002
@@ -47,10 +47,11 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
   - El `toString` de `LoginRequest` (un record) incluye la contraseña. No se loguea, pero conviene taparla.
 
 ### Pendientes chicos
-- [ ] Panel admin: mover la llamada a `/api/admin/me` a un servicio de la feature y manejar el error (hacerlo en la 002).
+- [x] Panel admin: mover la llamada a `/api/admin/me` a un servicio de la feature y manejar el error. Hecho en la T13 (`AdminApi` y el error con "Reintentar", CA-32).
 - [x] GitHub: borrar a mano las ramas remotas mergeadas antes de activar el borrado automático (`feature/000-setup`, `docs/cierre-fase-0`, `feature/001-auth-admin`). El borrado automático ya está activo (2026-12-14), pero solo actúa en los merges nuevos. Borradas el 2026-12-14.
 - [ ] `backend/CLAUDE.md`: avisar que si se cambia `DB_PASSWORD` en el `.env`, Spring sigue usando el default `blest` de `application-dev.yml` y no conecta.
 - [ ] `frontend/CLAUDE.md`: aclarar que la regla "no usar `@apply`" es para componentes; en los estilos base de `styles.css` (`body`) está permitido.
+- [ ] Prettier está en el proyecto (`.prettierrc`) pero nadie lo corre: `npx prettier --check "src/**/*.{ts,html}"` marca archivos viejos (`login.html`, `main.ts`, `index.html`). Los archivos de la 002 sí están formateados. Decidir si se suma al CI o un script `npm run format`.
 - Apuntes pendientes, para cuando se usen: signals en detalle, `@if`/`@for` y rutas lazy con guards.
 
 ### Para arrancar el entorno

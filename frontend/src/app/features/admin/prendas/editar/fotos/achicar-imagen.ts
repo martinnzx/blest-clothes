@@ -11,7 +11,11 @@ export const NO_SE_PUDO_LEER = 'No pudimos leer esa foto. Probá con otra (JPEG 
  * Las medidas para que el lado más largo no pase de `maximo`, sin deformar la foto.
  * Si ya es más chica, queda igual (nunca se agranda).
  */
-export function medidasAchicadas(ancho: number, alto: number, maximo = LADO_MAXIMO): { ancho: number; alto: number } {
+export function medidasAchicadas(
+  ancho: number,
+  alto: number,
+  maximo = LADO_MAXIMO,
+): { ancho: number; alto: number } {
   const escala = Math.min(1, maximo / Math.max(ancho, alto));
   return { ancho: Math.round(ancho * escala), alto: Math.round(alto * escala) };
 }

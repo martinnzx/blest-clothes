@@ -1,12 +1,16 @@
 <section class="flex flex-col gap-5 pt-2">
   <div>
-    <a routerLink="/admin/listas" class="inline-flex min-h-11 items-center text-sm text-neutral-600">← Listas</a>
+    <a routerLink="/admin/listas" class="inline-flex min-h-11 items-center text-sm text-neutral-600"
+      >← Listas</a
+    >
     <h2 class="text-2xl font-semibold text-neutral-900">{{ config.titulo }}</h2>
   </div>
 
   <!-- Agregar: arriba, de ancho completo -->
   <form (submit)="agregar($event)" novalidate class="flex flex-col gap-2">
-    <label for="nuevo-nombre" class="text-sm font-medium text-neutral-800">{{ config.nuevo }}</label>
+    <label for="nuevo-nombre" class="text-sm font-medium text-neutral-800">{{
+      config.nuevo
+    }}</label>
     <div class="flex gap-2">
       @if (config.conMuestra) {
         <input
@@ -28,7 +32,10 @@
         [class.border-red-500]="!!erroresNuevo()['nombre']"
       />
     </div>
-    @for (error of [erroresNuevo()['nombre'], erroresNuevo()['hex'], erroresNuevo()['_']]; track $index) {
+    @for (
+      error of [erroresNuevo()['nombre'], erroresNuevo()['hex'], erroresNuevo()['_']];
+      track $index
+    ) {
       @if (error) {
         <p role="alert" class="text-sm text-red-600">{{ error }}</p>
       }
@@ -51,7 +58,10 @@
       <p class="text-neutral-600" role="status">Cargando…</p>
     }
     @case ('error') {
-      <div role="alert" class="flex flex-col gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+      <div
+        role="alert"
+        class="flex flex-col gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+      >
         <p>No pudimos cargar la lista. Revisá la conexión y probá de nuevo.</p>
         <button
           type="button"
@@ -67,11 +77,19 @@
         <p class="text-neutral-600">Todavía no hay ninguno. Agregá el primero arriba.</p>
       }
       <ul class="flex flex-col gap-3">
-        @for (elemento of elementos(); track elemento.id; let i = $index, primero = $first, ultimo = $last) {
+        @for (
+          elemento of elementos();
+          track elemento.id;
+          let i = $index, primero = $first, ultimo = $last
+        ) {
           <li class="rounded-lg border border-neutral-200 p-3">
             @if (editandoId() === elemento.id) {
               <!-- Modo edición de la fila -->
-              <form (submit)="guardarEdicion($event, elemento)" novalidate class="flex flex-col gap-2">
+              <form
+                (submit)="guardarEdicion($event, elemento)"
+                novalidate
+                class="flex flex-col gap-2"
+              >
                 <div class="flex gap-2">
                   @if (config.conMuestra) {
                     <input

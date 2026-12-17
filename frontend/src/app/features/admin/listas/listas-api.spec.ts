@@ -9,7 +9,9 @@ describe('ListasApi', () => {
   let backend: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     api = TestBed.inject(ListasApi);
     backend = TestBed.inject(HttpTestingController);
   });
@@ -21,10 +23,14 @@ describe('ListasApi', () => {
     expect(backend.expectOne({ method: 'GET', url: '/api/admin/categorias' })).toBeTruthy();
 
     api.crearCategoria('Tops').subscribe();
-    expect(backend.expectOne({ method: 'POST', url: '/api/admin/categorias' }).request.body).toEqual({ nombre: 'Tops' });
+    expect(
+      backend.expectOne({ method: 'POST', url: '/api/admin/categorias' }).request.body,
+    ).toEqual({ nombre: 'Tops' });
 
     api.renombrarCategoria(3, 'Remeras').subscribe();
-    expect(backend.expectOne({ method: 'PUT', url: '/api/admin/categorias/3' }).request.body).toEqual({ nombre: 'Remeras' });
+    expect(
+      backend.expectOne({ method: 'PUT', url: '/api/admin/categorias/3' }).request.body,
+    ).toEqual({ nombre: 'Remeras' });
 
     api.borrarCategoria(3).subscribe();
     backend.expectOne({ method: 'DELETE', url: '/api/admin/categorias/3' });
@@ -33,7 +39,9 @@ describe('ListasApi', () => {
   it('talles: el reordenamiento manda todos los ids en orden', () => {
     api.ordenarTalles([3, 1, 2]).subscribe();
 
-    expect(backend.expectOne({ method: 'PUT', url: '/api/admin/talles/orden' }).request.body).toEqual({ ids: [3, 1, 2] });
+    expect(
+      backend.expectOne({ method: 'PUT', url: '/api/admin/talles/orden' }).request.body,
+    ).toEqual({ ids: [3, 1, 2] });
   });
 
   it('colores: crear y editar mandan el nombre y la muestra', () => {

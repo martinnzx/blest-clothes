@@ -1,6 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { erroresPorCampo, mensajeDeError } from '../../../../core/api/errores';
@@ -50,7 +56,9 @@ export class Editar {
 
   /** La prenda tal como está guardada; null al crear o mientras carga. */
   protected readonly prenda = signal<PrendaDetalle | null>(null);
-  protected readonly estado = signal<'cargando' | 'listo' | 'no-existe' | 'error'>(this.id === null ? 'listo' : 'cargando');
+  protected readonly estado = signal<'cargando' | 'listo' | 'no-existe' | 'error'>(
+    this.id === null ? 'listo' : 'cargando',
+  );
   protected readonly categorias = signal<Categoria[]>([]);
 
   protected readonly intentoEnviar = signal(false);
@@ -79,9 +87,58 @@ export class Editar {
     });
   }
 
-  /** Las secciones de abajo (variantes, fotos, activa) avisan cuando cambian la prenda. */
+  /** Las secciones de abajo (variantes y fotos) avisan cuando cambian la prenda. */
   protected actualizar(prenda: PrendaDetalle): void {
     this.prenda.set(prenda);
+    this.errorActiva.set(null); // quizás ya tiene lo que le faltaba para activarla
+  }
+
+  // ---- Activar y borrar (HU-002.7 y HU-002.8) ----
+
+  protected readonly cambiandoActiva = signal(false);
+  /** Lo que le falta para activarla (CA-24), u otro error al cambiar el estado. */
+  protected readonly errorActiva = signal<string | null>(null);
+  protected readonly borrando = signal(false);
+  protected readonly errorBorrar = signal<string | null>(null);
+
+  /** El interruptor: activa o desactiva. Si le falta algo, el backend dice qué (CA-23, CA-24, CA-26). */
+  protected cambiarActiva(): void {
+    const prenda = this.prenda();
+    if (!prenda) return;
+    this.errorActiva.set(null);
+    this.cambiandoActiva.set(true);
+    this.api.cambiarActiva(prenda.id, !prenda.activa).subscribe({
+      next: (actualizada) => {
+        this.cambiandoActiva.set(false);
+        this.prenda.set(actualizada); // solo el estado: no se pisa lo que esté escribiendo en el formulario
+      },
+      error: (e: unknown) => {
+        this.cambiandoActiva.set(false);
+        this.errorActiva.set(mensajeDeError(e));
+      },
+    });
+  }
+
+  /** Borra para siempre, después de confirmar, y vuelve al listado (CA-27). Solo se ofrece si está inactiva. */
+  protected borrar(): void {
+    const prenda = this.prenda();
+    if (!prenda) return;
+    if (
+      !window.confirm(
+        `¿Borrar "${prenda.nombre}" para siempre? También se borran sus variantes y sus fotos.`,
+      )
+    ) {
+      return;
+    }
+    this.errorBorrar.set(null);
+    this.borrando.set(true);
+    this.api.borrar(prenda.id).subscribe({
+      next: () => this.router.navigate(['/admin/prendas'], { replaceUrl: true }),
+      error: (e: unknown) => {
+        this.borrando.set(false);
+        this.errorBorrar.set(mensajeDeError(e));
+      },
+    });
   }
 
   protected mostrarError(campo: Campo): boolean {
@@ -93,7 +150,12 @@ export class Editar {
     const errores = this.form.controls[campo].errors ?? {};
     if (errores['backend']) return errores['backend'];
     if (errores['required']) {
-      return { nombre: 'El nombre es obligatorio', descripcion: '', precio: 'El precio es obligatorio', categoriaId: 'Elegí una categoría' }[campo];
+      return {
+        nombre: 'El nombre es obligatorio',
+        descripcion: '',
+        precio: 'El precio es obligatorio',
+        categoriaId: 'Elegí una categoría',
+      }[campo];
     }
     if (errores['maxlength']) {
       return `Puede tener hasta ${errores['maxlength'].requiredLength} caracteres`;

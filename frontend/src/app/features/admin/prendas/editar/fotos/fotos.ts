@@ -67,16 +67,21 @@ export class Fotos {
 
     this.error.set(null);
     this.ocupado.set(true);
-    this.api.ordenarFotos(this.prenda().id, fotos.map((f) => f.id)).subscribe({
-      next: (ordenadas) => {
-        this.ocupado.set(false);
-        this.avisar(ordenadas);
-      },
-      error: (e: unknown) => {
-        this.ocupado.set(false);
-        this.error.set(mensajeDeError(e));
-      },
-    });
+    this.api
+      .ordenarFotos(
+        this.prenda().id,
+        fotos.map((f) => f.id),
+      )
+      .subscribe({
+        next: (ordenadas) => {
+          this.ocupado.set(false);
+          this.avisar(ordenadas);
+        },
+        error: (e: unknown) => {
+          this.ocupado.set(false);
+          this.error.set(mensajeDeError(e));
+        },
+      });
   }
 
   /** Borra después de confirmar (CA-21). La última foto de una prenda activa no se borra (CA-25). */

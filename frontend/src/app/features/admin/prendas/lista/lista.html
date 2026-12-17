@@ -58,7 +58,10 @@
       <p class="py-6 text-center text-neutral-600" role="status">Cargando…</p>
     }
     @case ('error') {
-      <div role="alert" class="flex flex-col gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+      <div
+        role="alert"
+        class="flex flex-col gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+      >
         <p>No pudimos cargar las prendas. Revisá la conexión y probá de nuevo.</p>
         <button
           type="button"
@@ -99,20 +102,29 @@
                   class="size-20 shrink-0 rounded-md bg-neutral-100 object-cover"
                 />
               } @else {
-                <div class="flex size-20 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-xs text-neutral-500">
+                <div
+                  class="flex size-20 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-xs text-neutral-500"
+                >
                   Sin foto
                 </div>
               }
               <div class="flex min-w-0 flex-1 flex-col gap-1">
                 <p class="truncate font-semibold text-neutral-900">{{ prenda.nombre }}</p>
-                <p class="text-sm text-neutral-600">{{ prenda.categoria }} · {{ formatearPrecio(prenda.precio) }}</p>
+                <p class="text-sm text-neutral-600">
+                  {{ prenda.categoria }} · {{ formatearPrecio(prenda.precio) }}
+                </p>
                 <div class="mt-auto flex flex-wrap items-center gap-2 text-sm">
                   @if (prenda.activa) {
                     <span class="rounded-full bg-green-100 px-2 py-0.5 text-green-800">Activa</span>
                   } @else {
-                    <span class="rounded-full bg-neutral-200 px-2 py-0.5 text-neutral-700">Inactiva</span>
+                    <span class="rounded-full bg-neutral-200 px-2 py-0.5 text-neutral-700"
+                      >Inactiva</span
+                    >
                   }
-                  <span [class.text-red-700]="prenda.stockTotal === 0" [class.text-neutral-700]="prenda.stockTotal > 0">
+                  <span
+                    [class.text-red-700]="prenda.stockTotal === 0"
+                    [class.text-neutral-700]="prenda.stockTotal > 0"
+                  >
                     Stock: {{ prenda.stockTotal }}
                   </span>
                 </div>
@@ -133,7 +145,9 @@
         </button>
       }
       @if (errorMas()) {
-        <p role="alert" class="text-sm text-red-600">No pudimos cargar más prendas. Probá de nuevo.</p>
+        <p role="alert" class="text-sm text-red-600">
+          No pudimos cargar más prendas. Probá de nuevo.
+        </p>
       }
     }
   }

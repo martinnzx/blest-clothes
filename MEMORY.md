@@ -30,6 +30,16 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
   *Motivo:* el disco no participa de la transacción de la base. Así nunca queda una foto en la base sin archivo; en el peor caso queda un archivo huérfano, que no rompe nada.
 - **Las fotos públicas se sirven con `Cache-Control: max-age=1 año, immutable`** (T10).
   *Motivo:* el nombre de cada archivo es un UUID nuevo, así que su contenido nunca cambia: el celular la descarga una sola vez.
+- **Frontend: las tres pantallas de listas (Categorías, Talles, Colores) son un solo componente, `ListaEditable`** (T14). La ruta le dice cuál mostrar (`data.tipo`) y `config.ts` reúne lo que cambia: textos, endpoints, flechas de orden (talles) y muestra de color (colores).
+  *Motivo:* el comportamiento es idéntico (agregar, editar, borrar con confirmación, mensajes de los 409). Tres copias habrían sido tres lugares para corregir cada bug.
+- **Las confirmaciones usan `window.confirm`** (T14, T17 a T19).
+  *Motivo:* en el celular abre el diálogo nativo, que es claro y accesible, sin sumar un componente de diálogo. Si más adelante hace falta algo más lindo, se cambia en un solo tipo de lugar.
+- **La edición de una prenda tiene secciones hijas (`Variantes`, `Fotos`) que reciben la prenda con `input()` y avisan los cambios con `output()`** (T17, T18). El padre (`Editar`) es el único dueño de la prenda.
+  *Motivo:* así el interruptor Activa siempre sabe si ya hay fotos y variantes, sin volver a pedir la prenda al backend.
+- **El achicado de fotos en el navegador (`AchicarImagen`) es un `@Service()`, no una función suelta** (T18). Usa `createImageBitmap` (aplica la orientación EXIF) y un canvas a JPEG de 1600 px con calidad 0,85.
+  *Motivo:* el navegador de los tests (jsdom) no tiene canvas; como servicio, los tests lo reemplazan por uno falso. La cuenta de las medidas (`medidasAchicadas`) es una función pura y sí se prueba.
+- **Los errores del backend se leen con `core/api/errores.ts`** (`mensajeDeError` y `erroresPorCampo`), en todas las pantallas (T13).
+  *Motivo:* los 4xx traen en `detail` un mensaje para mostrar tal cual; los 5xx o la falta de conexión muestran un mensaje genérico (nunca el detalle técnico).
 - **El listado de prendas usa un orden fijo (`actualizadoEn` desc, `id` desc) e ignora `sort`** (T12), con tamaño 20 y máximo 50 (`spring.data.web.pageable.max-page-size`). Se resuelve siempre en 3 consultas (la página con la categoría, el stock y las portadas), y un test lo verifica.
   *Motivo:* evita una lista blanca de campos ordenables y el problema N+1. Las colecciones no van en el `@EntityGraph` del listado porque Hibernate no puede paginar en la base con un JOIN a colecciones.
 

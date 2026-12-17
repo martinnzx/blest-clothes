@@ -23,7 +23,8 @@ describe('Variantes', () => {
   const estable = () => fixture.whenStable();
   const boton = (dentro: Element, etiqueta: string) =>
     [...dentro.querySelectorAll('button')].find((b) => b.textContent?.trim() === etiqueta)!;
-  const conflicto = (detail: string) => [{ detail }, { status: 409, statusText: 'Conflict' }] as const;
+  const conflicto = (detail: string) =>
+    [{ detail }, { status: 409, statusText: 'Conflict' }] as const;
 
   async function abrir(prenda: PrendaDetalle) {
     fixture = TestBed.createComponent(Variantes);
@@ -67,7 +68,9 @@ describe('Variantes', () => {
   }
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     backend = TestBed.inject(HttpTestingController);
   });
 
@@ -90,7 +93,9 @@ describe('Variantes', () => {
     await abrir(prendaDePrueba({ variantes: [sNegro] }));
 
     await agregar('1', '1', '2');
-    backend.expectOne('/api/admin/prendas/7/variantes').flush(...conflicto('Esa combinación de talle y color ya existe'));
+    backend
+      .expectOne('/api/admin/prendas/7/variantes')
+      .flush(...conflicto('Esa combinación de talle y color ya existe'));
     await estable();
 
     expect(texto()).toContain('Esa combinación de talle y color ya existe');
@@ -134,7 +139,9 @@ describe('Variantes', () => {
     boton(pantalla().querySelector('li')!, 'Guardar').click();
     await estable();
 
-    expect(pantalla().querySelector('li')!.textContent).toContain('El stock tiene que ser un número entero');
+    expect(pantalla().querySelector('li')!.textContent).toContain(
+      'El stock tiene que ser un número entero',
+    );
   });
 
   it('quita una variante después de confirmar (CA-16)', async () => {
@@ -157,7 +164,9 @@ describe('Variantes', () => {
     boton(pantalla().querySelector('li')!, 'Quitar').click();
     backend
       .expectOne('/api/admin/prendas/7/variantes/10')
-      .flush(...conflicto('Es la última variante de una prenda activa. Desactivá la prenda primero.'));
+      .flush(
+        ...conflicto('Es la última variante de una prenda activa. Desactivá la prenda primero.'),
+      );
     await estable();
 
     expect(pantalla().querySelector('li')!.textContent).toContain('Desactivá la prenda primero');
@@ -178,7 +187,7 @@ describe('Variantes', () => {
     await estable();
 
     const talle = pantalla().querySelector<HTMLSelectElement>('select[aria-label="Talle"]')!;
-    expect(talle.selectedOptions[0].textContent).toBe('XXL');
+    expect(talle.selectedOptions[0].textContent?.trim()).toBe('XXL');
     expect(pantalla().querySelector('[aria-label="Nombre del talle nuevo"]')).toBeNull();
   });
 
@@ -197,6 +206,6 @@ describe('Variantes', () => {
     await estable();
 
     const color = pantalla().querySelector<HTMLSelectElement>('select[aria-label="Color"]')!;
-    expect(color.selectedOptions[0].textContent).toBe('Celeste');
+    expect(color.selectedOptions[0].textContent?.trim()).toBe('Celeste');
   });
 });

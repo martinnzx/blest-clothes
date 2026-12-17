@@ -29,7 +29,9 @@ describe('Panel', () => {
     backend.expectOne('/api/admin/me').flush({ email: 'admin@blest.local' });
     await fixture.whenStable();
 
-    expect(fixture.nativeElement.querySelector('h2')?.textContent).toContain('Hola, admin@blest.local');
+    expect(fixture.nativeElement.querySelector('h2')?.textContent).toContain(
+      'Hola, admin@blest.local',
+    );
     expect(fixture.nativeElement.querySelector('[role=alert]')).toBeNull();
   });
 

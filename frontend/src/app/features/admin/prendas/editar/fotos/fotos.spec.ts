@@ -25,7 +25,8 @@ describe('Fotos', () => {
   const estable = () => fixture.whenStable();
   /** Deja correr las promesas pendientes (el achicado es asíncrono). */
   const promesas = () => new Promise((r) => setTimeout(r));
-  const conflicto = (detail: string, status = 409) => [{ detail }, { status, statusText: 'Error' }] as const;
+  const conflicto = (detail: string, status = 409) =>
+    [{ detail }, { status, statusText: 'Error' }] as const;
 
   async function abrir(prenda: PrendaDetalle) {
     fixture = TestBed.createComponent(Fotos);
@@ -41,7 +42,10 @@ describe('Fotos', () => {
   /** Simula que la dueña eligió una foto en el selector del celular. */
   async function elegirFoto() {
     const input = pantalla().querySelector<HTMLInputElement>('input[type=file]')!;
-    Object.defineProperty(input, 'files', { value: [new File(['foto'], 'IMG_0001.HEIC')], configurable: true });
+    Object.defineProperty(input, 'files', {
+      value: [new File(['foto'], 'IMG_0001.HEIC')],
+      configurable: true,
+    });
     input.dispatchEvent(new Event('change'));
     await promesas();
     await estable();
@@ -50,7 +54,11 @@ describe('Fotos', () => {
   beforeEach(() => {
     achicar.mockReset().mockResolvedValue(new Blob(['jpeg'], { type: 'image/jpeg' }));
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AchicarImagen, useValue: { achicar } }],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AchicarImagen, useValue: { achicar } },
+      ],
     });
     backend = TestBed.inject(HttpTestingController);
   });
@@ -78,7 +86,9 @@ describe('Fotos', () => {
 
     expect(texto()).not.toContain('Subiendo…');
     expect(avisada!.fotos.map((f) => f.id)).toEqual([1, 2]);
-    expect(pantalla().querySelectorAll('img')[1].getAttribute('src')).toBe('/api/public/fotos/f2-min.jpg');
+    expect(pantalla().querySelectorAll('img')[1].getAttribute('src')).toBe(
+      '/api/public/fotos/f2-min.jpg',
+    );
   });
 
   it('la primera foto se marca como portada', async () => {
@@ -102,7 +112,9 @@ describe('Fotos', () => {
     await abrir(prendaDePrueba());
 
     await elegirFoto();
-    backend.expectOne('/api/admin/prendas/7/fotos').flush(...conflicto('El archivo es demasiado pesado.', 413));
+    backend
+      .expectOne('/api/admin/prendas/7/fotos')
+      .flush(...conflicto('El archivo es demasiado pesado.', 413));
     await estable();
 
     expect(texto()).toContain('El archivo es demasiado pesado.');
@@ -125,7 +137,9 @@ describe('Fotos', () => {
     await estable();
 
     expect(avisada!.fotos.map((f) => f.id)).toEqual([2, 1]);
-    expect(pantalla().querySelector('li')!.querySelector('img')!.getAttribute('src')).toBe('/api/public/fotos/f2-min.jpg');
+    expect(pantalla().querySelector('li')!.querySelector('img')!.getAttribute('src')).toBe(
+      '/api/public/fotos/f2-min.jpg',
+    );
   });
 
   it('borra una foto después de confirmar y renumera las que quedan (CA-21)', async () => {

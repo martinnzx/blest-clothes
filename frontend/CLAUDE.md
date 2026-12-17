@@ -22,6 +22,9 @@ src/app/
 ├── features/      una carpeta por feature (catalogo/, admin/...)
 └── shared/ui/     componentes visuales reutilizables (botones, tarjetas...)
 ```
+- Las pantallas no usan `HttpClient` directo: cada feature tiene su `*-api.ts` (`AdminApi`, `ListasApi`, `PrendasApi`).
+- Los errores del backend se muestran con `core/api/errores.ts`: `mensajeDeError` (el `detail` de los 4xx, o un mensaje genérico) y `erroresPorCampo` (los `errores` de un 400, para marcar cada campo).
+- Ayudantes de los tests en `src/testing/`: `jwtDePrueba` y `prendaDePrueba`.
 
 ## Tailwind v4
 - La configuración es CSS-first: el tema y los colores `marca-*` están en `src/styles.css` (`@theme`). **No existe `tailwind.config.js`.**

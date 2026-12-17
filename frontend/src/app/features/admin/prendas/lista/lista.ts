@@ -69,7 +69,10 @@ export class Lista {
   constructor() {
     inject(ListasApi)
       .categorias()
-      .subscribe({ next: (lista) => this.categorias.set(lista), error: () => this.categorias.set([]) });
+      .subscribe({
+        next: (lista) => this.categorias.set(lista),
+        error: () => this.categorias.set([]),
+      });
 
     toObservable(this.filtros)
       .pipe(

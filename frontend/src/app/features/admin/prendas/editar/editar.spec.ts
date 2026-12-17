@@ -18,6 +18,7 @@ describe('Editar prenda: datos', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([
+          { path: 'admin/prendas', children: [] },
           { path: 'admin/prendas/nueva', component: Editar },
           { path: 'admin/prendas/:id', component: Editar },
         ]),
@@ -81,7 +82,12 @@ describe('Editar prenda: datos', () => {
     await guardar();
 
     const pedido = backend.expectOne({ method: 'POST', url: '/api/admin/prendas' });
-    expect(pedido.request.body).toEqual({ nombre: 'Top morley', descripcion: null, precio: 18000, categoriaId: 1 });
+    expect(pedido.request.body).toEqual({
+      nombre: 'Top morley',
+      descripcion: null,
+      precio: 18000,
+      categoriaId: 1,
+    });
     pedido.flush(prendaDePrueba());
     await estable();
 
@@ -116,15 +122,18 @@ describe('Editar prenda: datos', () => {
     await abrir('/admin/prendas/7', prendaDePrueba());
 
     await guardar();
-    backend
-      .expectOne({ method: 'PUT', url: '/api/admin/prendas/7' })
-      .flush(
-        { detail: 'Hay datos inválidos en el formulario.', errores: { nombre: 'El nombre es obligatorio' } },
-        { status: 400, statusText: 'Bad Request' },
-      );
+    backend.expectOne({ method: 'PUT', url: '/api/admin/prendas/7' }).flush(
+      {
+        detail: 'Hay datos inválidos en el formulario.',
+        errores: { nombre: 'El nombre es obligatorio' },
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
     await estable();
 
-    expect(pantalla().querySelector('#nombre-error')!.textContent).toContain('El nombre es obligatorio');
+    expect(pantalla().querySelector('#nombre-error')!.textContent).toContain(
+      'El nombre es obligatorio',
+    );
   });
 
   it('edita una prenda existente y avisa que se guardó (CA-11)', async () => {
@@ -148,19 +157,117 @@ describe('Editar prenda: datos', () => {
     await guardar();
     backend
       .expectOne('/api/admin/prendas/7')
-      .flush({ detail: 'La categoría elegida ya no existe. Recargá la pantalla y elegí otra.' }, { status: 409, statusText: 'Conflict' });
+      .flush(
+        { detail: 'La categoría elegida ya no existe. Recargá la pantalla y elegí otra.' },
+        { status: 409, statusText: 'Conflict' },
+      );
     await estable();
 
-    expect(pantalla().querySelector('[role=alert]')!.textContent).toContain('La categoría elegida ya no existe');
+    expect(pantalla().querySelector('[role=alert]')!.textContent).toContain(
+      'La categoría elegida ya no existe',
+    );
   });
 
   it('una prenda que no existe lo dice', async () => {
     harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/admin/prendas/99');
     backend.expectOne('/api/admin/categorias').flush([]);
-    backend.expectOne('/api/admin/prendas/99').flush({ detail: 'No existe la prenda' }, { status: 404, statusText: 'Not Found' });
+    backend
+      .expectOne('/api/admin/prendas/99')
+      .flush({ detail: 'No existe la prenda' }, { status: 404, statusText: 'Not Found' });
     await estable();
 
     expect(texto()).toContain('No encontramos esta prenda');
+  });
+
+  // ---- Activar y borrar (T19) ----
+
+  const interruptor = () => pantalla().querySelector<HTMLButtonElement>('[role=switch]')!;
+  const botonBorrar = () =>
+    [...pantalla().querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Borrar prenda'),
+    );
+  const foto = { id: 1, orden: 1, url: '/f.jpg', urlMiniatura: '/f-min.jpg' };
+  const variante = {
+    id: 10,
+    talle: { id: 1, nombre: 'S' },
+    color: { id: 1, nombre: 'Negro', hex: '#000000' },
+    stock: 3,
+  };
+
+  it('el interruptor activa una prenda con foto y variante (CA-23)', async () => {
+    await abrir('/admin/prendas/7', prendaDePrueba({ fotos: [foto], variantes: [variante] }));
+    expect(interruptor().getAttribute('aria-checked')).toBe('false');
+
+    interruptor().click();
+    const pedido = backend.expectOne({ method: 'PUT', url: '/api/admin/prendas/7/activa' });
+    expect(pedido.request.body).toEqual({ activa: true });
+    pedido.flush(prendaDePrueba({ activa: true, fotos: [foto], variantes: [variante] }));
+    await estable();
+
+    expect(interruptor().getAttribute('aria-checked')).toBe('true');
+    expect(texto()).toContain('Se muestra en el catálogo.');
+  });
+
+  it('si le falta algo para activarse, muestra qué (CA-24)', async () => {
+    await abrir('/admin/prendas/7', prendaDePrueba());
+
+    interruptor().click();
+    backend
+      .expectOne('/api/admin/prendas/7/activa')
+      .flush(
+        { detail: 'Para activarla le falta al menos 1 foto y al menos 1 variante.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    await estable();
+
+    expect(interruptor().getAttribute('aria-checked')).toBe('false');
+    expect(texto()).toContain('Para activarla le falta al menos 1 foto y al menos 1 variante.');
+  });
+
+  it('desactivar conserva las variantes y las fotos (CA-26)', async () => {
+    await abrir(
+      '/admin/prendas/7',
+      prendaDePrueba({ activa: true, fotos: [foto], variantes: [variante] }),
+    );
+
+    interruptor().click();
+    expect(backend.expectOne('/api/admin/prendas/7/activa').request.body).toEqual({
+      activa: false,
+    });
+  });
+
+  it('una prenda activa no muestra el botón Borrar (CA-27)', async () => {
+    await abrir(
+      '/admin/prendas/7',
+      prendaDePrueba({ activa: true, fotos: [foto], variantes: [variante] }),
+    );
+
+    expect(botonBorrar()).toBeUndefined();
+  });
+
+  it('una prenda inactiva se borra después de confirmar y vuelve al listado (CA-27)', async () => {
+    await abrir('/admin/prendas/7', prendaDePrueba());
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    botonBorrar()!.click();
+    expect(confirmar).toHaveBeenCalledWith(
+      '¿Borrar "Top morley" para siempre? También se borran sus variantes y sus fotos.',
+    );
+    backend.expectOne({ method: 'DELETE', url: '/api/admin/prendas/7' }).flush(null);
+    await estable();
+
+    expect(TestBed.inject(Router).url).toBe('/admin/prendas');
+    confirmar.mockRestore();
+  });
+
+  it('si dice que no en la confirmación, no se borra nada', async () => {
+    await abrir('/admin/prendas/7', prendaDePrueba());
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    botonBorrar()!.click();
+
+    backend.expectNone('/api/admin/prendas/7');
+    confirmar.mockRestore();
   });
 });

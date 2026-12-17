@@ -1,5 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  TestRequest,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -22,7 +26,12 @@ describe('Lista de prendas', () => {
     ...cambios,
   });
 
-  const pagina = (contenido: PrendaTarjeta[], numero = 0, ultima = true, total = contenido.length): Pagina<PrendaTarjeta> => ({
+  const pagina = (
+    contenido: PrendaTarjeta[],
+    numero = 0,
+    ultima = true,
+    total = contenido.length,
+  ): Pagina<PrendaTarjeta> => ({
     contenido,
     pagina: numero,
     tamanio: 20,
@@ -34,7 +43,8 @@ describe('Lista de prendas', () => {
   const pedidoListado = (): TestRequest => backend.expectOne((r) => r.url === '/api/admin/prendas');
   const pantalla = () => fixture.nativeElement as HTMLElement;
   const texto = () => pantalla().textContent ?? '';
-  const nombres = () => [...pantalla().querySelectorAll('li p:first-child')].map((p) => p.textContent?.trim());
+  const nombres = () =>
+    [...pantalla().querySelectorAll('li p:first-child')].map((p) => p.textContent?.trim());
   const estable = () => fixture.whenStable();
   const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -56,14 +66,18 @@ describe('Lista de prendas', () => {
   }
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
     backend = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => backend.verify());
 
   it('muestra las tarjetas con portada, nombre, categoría, precio, estado y stock (CA-28)', async () => {
-    await abrir(pagina([tarjeta(1), tarjeta(2, { activa: false, stockTotal: 0, portadaUrl: null })]));
+    await abrir(
+      pagina([tarjeta(1), tarjeta(2, { activa: false, stockTotal: 0, portadaUrl: null })]),
+    );
 
     const [primera, segunda] = [...pantalla().querySelectorAll('li')];
     expect(primera.querySelector('img')!.getAttribute('src')).toBe('/api/public/fotos/p1-min.jpg');
@@ -132,7 +146,9 @@ describe('Lista de prendas', () => {
 
   it('"Ver más" trae la página siguiente y la suma abajo (CA-31)', async () => {
     await abrir(pagina([tarjeta(1), tarjeta(2)], 0, false, 3));
-    const verMas = [...pantalla().querySelectorAll('button')].find((b) => b.textContent?.includes('Ver más'))!;
+    const verMas = [...pantalla().querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Ver más'),
+    )!;
 
     verMas.click();
     const pedido = pedidoListado();
@@ -153,7 +169,9 @@ describe('Lista de prendas', () => {
 
     expect(texto()).toContain('No pudimos cargar las prendas');
 
-    [...pantalla().querySelectorAll('button')].find((b) => b.textContent?.includes('Reintentar'))!.click();
+    [...pantalla().querySelectorAll('button')]
+      .find((b) => b.textContent?.includes('Reintentar'))!
+      .click();
     await estable();
     pedidoListado().flush(pagina([tarjeta(1)]));
     await estable();
