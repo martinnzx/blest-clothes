@@ -1,0 +1,45 @@
+<!-- pb-24: deja lugar para la barra fija de abajo, así no tapa el final de la pantalla -->
+<div class="mx-auto w-full max-w-2xl pb-24">
+  <router-outlet />
+</div>
+
+<!--
+  Barra de navegación abajo, al alcance del pulgar. El padding de abajo respeta la "zona segura"
+  de los iPhone sin botón (la rayita de abajo).
+-->
+<nav
+  aria-label="Secciones del panel"
+  class="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+>
+  <ul class="mx-auto grid max-w-2xl grid-cols-3">
+    <li>
+      <a
+        routerLink="/admin/prendas"
+        routerLinkActive="text-marca-700 font-semibold"
+        ariaCurrentWhenActive="page"
+        class="flex min-h-14 items-center justify-center text-base text-neutral-700 active:bg-neutral-100"
+      >
+        Prendas
+      </a>
+    </li>
+    <li>
+      <a
+        routerLink="/admin/listas"
+        routerLinkActive="text-marca-700 font-semibold"
+        ariaCurrentWhenActive="page"
+        class="flex min-h-14 items-center justify-center text-base text-neutral-700 active:bg-neutral-100"
+      >
+        Listas
+      </a>
+    </li>
+    <li>
+      <button
+        type="button"
+        (click)="salir()"
+        class="flex min-h-14 w-full items-center justify-center text-base text-neutral-700 active:bg-neutral-100"
+      >
+        Salir
+      </button>
+    </li>
+  </ul>
+</nav>

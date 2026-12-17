@@ -10,11 +10,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/admin/login/login').then((m) => m.Login),
   },
   {
-    // Ruta "padre" de todo el panel: el guard protege cualquier /admin/** (CA-7).
-    // Las pantallas de la feature 002 se suman como hijas acá.
+    // Ruta "padre" de todo el panel: el guard protege cualquier /admin/** (CA-7 de la 001).
+    // El Layout (con la barra de abajo) se dibuja una vez y las hijas se muestran adentro de su <router-outlet>.
     path: 'admin',
     canActivate: [authGuard],
     canActivateChild: [authGuard],
+    loadComponent: () => import('./features/admin/layout/layout').then((m) => m.Layout),
     children: [
       {
         path: '',

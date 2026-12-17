@@ -44,7 +44,7 @@ describe('rutas del panel: cualquier /admin/**', () => {
   it('sin sesión, una ruta inventada del panel también termina en el login (CA-7)', async () => {
     const harness = await RouterTestingHarness.create();
 
-    await harness.navigateByUrl('/admin/prendas');
+    await harness.navigateByUrl('/admin/no-existe');
 
     expect(TestBed.inject(Router).url).toBe('/admin/login');
   });
@@ -53,7 +53,7 @@ describe('rutas del panel: cualquier /admin/**', () => {
     localStorage.setItem(CLAVE_TOKEN, jwtDePrueba(3600));
     const harness = await RouterTestingHarness.create();
 
-    await harness.navigateByUrl('/admin/prendas');
+    await harness.navigateByUrl('/admin/no-existe');
 
     expect(TestBed.inject(Router).url).toBe('/admin');
   });
