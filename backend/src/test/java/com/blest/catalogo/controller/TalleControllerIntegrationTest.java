@@ -58,7 +58,7 @@ class TalleControllerIntegrationTest {
         return jdbc.queryForList("SELECT id FROM talle ORDER BY orden", Long.class);
     }
 
-    /** Las entidades Prenda y Variante llegan en la T06: mientras tanto, se insertan con SQL. */
+    /** Prenda y variante se insertan con SQL: este test no depende de cómo se crean las prendas. */
     private void insertarVariante(Long talleId) {
         Long prendaId = jdbc.queryForObject("""
                 INSERT INTO prenda (nombre, precio, categoria_id, creado_en, actualizado_en)

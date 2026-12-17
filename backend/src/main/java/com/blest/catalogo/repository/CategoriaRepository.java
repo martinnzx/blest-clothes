@@ -9,9 +9,6 @@ import com.blest.catalogo.domain.Categoria;
 
 /**
  * Acceso a la tabla categoria.
- *
- * Las dos consultas que cuentan prendas son SQL nativo porque la entidad Prenda todavía no existe
- * (llega en la T06). Cuando exista, se pueden pasar a JPQL.
  */
 public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 
@@ -24,19 +21,20 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
     /**
      * Todas las categorías con su cantidad de prendas, en una sola consulta (CA-1).
      * LEFT JOIN para que también salgan las que no tienen ninguna (con 0).
-     * Los alias van entre comillas para que Postgres respete las mayúsculas y coincidan con la proyección.
+     * Es JPQL: habla de entidades (Categoria, Prenda) y no de tablas, y Hibernate la revisa al arrancar.
+     * Los alias (AS id, AS nombre...) tienen que coincidir con los getters de la proyección.
      */
-    @Query(value = """
-            SELECT c.id AS "id", c.nombre AS "nombre", count(p.id) AS "cantidadPrendas"
-            FROM categoria c
-            LEFT JOIN prenda p ON p.categoria_id = c.id
+    @Query("""
+            SELECT c.id AS id, c.nombre AS nombre, count(p) AS cantidadPrendas
+            FROM Categoria c
+            LEFT JOIN Prenda p ON p.categoria = c
             GROUP BY c.id, c.nombre
             ORDER BY lower(c.nombre)
-            """, nativeQuery = true)
+            """)
     List<CategoriaConCantidad> listarConCantidadDePrendas();
 
     /** Cuántas prendas usan esta categoría: si es más de 0, no se puede borrar (CA-4). */
-    @Query(value = "SELECT count(*) FROM prenda WHERE categoria_id = :id", nativeQuery = true)
+    @Query("SELECT count(p) FROM Prenda p WHERE p.categoria.id = :id")
     long contarPrendas(Long id);
 
     /**

@@ -53,7 +53,7 @@ class CategoriaControllerIntegrationTest {
         return jdbc.queryForObject("SELECT id FROM categoria WHERE nombre = ?", Long.class, nombre);
     }
 
-    /** La entidad Prenda llega en la T06: mientras tanto, la prenda se inserta con SQL. */
+    /** La prenda se inserta con SQL: este test es de categorías y no depende de cómo se crean las prendas. */
     private void insertarPrenda(Long categoriaId) {
         jdbc.update("""
                 INSERT INTO prenda (nombre, precio, categoria_id, creado_en, actualizado_en)

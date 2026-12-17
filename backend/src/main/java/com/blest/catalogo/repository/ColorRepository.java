@@ -9,9 +9,6 @@ import com.blest.catalogo.domain.Color;
 
 /**
  * Acceso a la tabla color.
- *
- * Las consultas que cuentan variantes son SQL nativo porque la entidad Variante todavía no existe
- * (llega en la T06), igual que en CategoriaRepository.
  */
 public interface ColorRepository extends JpaRepository<Color, Long> {
 
@@ -21,17 +18,17 @@ public interface ColorRepository extends JpaRepository<Color, Long> {
     boolean existsByNombreIgnoreCaseAndIdNot(String nombre, Long id);
 
     /** Todos los colores, por nombre, con la cantidad de variantes que los usan. */
-    @Query(value = """
-            SELECT c.id AS "id", c.nombre AS "nombre", c.hex AS "hex", count(v.id) AS "cantidadVariantes"
-            FROM color c
-            LEFT JOIN variante v ON v.color_id = c.id
+    @Query("""
+            SELECT c.id AS id, c.nombre AS nombre, c.hex AS hex, count(v) AS cantidadVariantes
+            FROM Color c
+            LEFT JOIN Variante v ON v.color = c
             GROUP BY c.id, c.nombre, c.hex
             ORDER BY lower(c.nombre)
-            """, nativeQuery = true)
+            """)
     List<ColorConCantidad> listarConCantidadDeVariantes();
 
     /** Cuántas variantes usan este color: si es más de 0, no se puede borrar (CA-8). */
-    @Query(value = "SELECT count(*) FROM variante WHERE color_id = :id", nativeQuery = true)
+    @Query("SELECT count(v) FROM Variante v WHERE v.color.id = :id")
     long contarVariantes(Long id);
 
     /** Proyección: Spring Data arma un objeto con estos getters a partir de cada fila. */

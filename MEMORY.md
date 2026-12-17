@@ -11,8 +11,10 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ## 2026-12-17: Implementación de la 002
 
-- **Las consultas que cuentan prendas por categoría (T03) son SQL nativo** (`CategoriaRepository`), con una proyección por interfaz y alias entre comillas.
-  *Motivo:* la entidad `Prenda` recién llega en la T06 y JPQL solo puede consultar entidades. **Pendiente para la T06:** evaluar pasarlas a JPQL. Lo mismo va a pasar con los conteos de variantes de talles (T04) y colores (T05).
+- **Las consultas que cuentan prendas y variantes (T03 a T05) se escribieron en SQL nativo y después de la T06 se pasaron a JPQL**, con una proyección por interfaz (`CategoriaConCantidad`, etc.).
+  *Motivo:* mientras no existían las entidades `Prenda` y `Variante`, JPQL no podía consultarlas. En JPQL Hibernate revisa las consultas al arrancar y no hacen falta alias entre comillas.
+- **Variantes y fotos de una prenda van en un `Set` con `@OrderBy`, no en un `List`** (T06).
+  *Motivo:* el detalle las trae juntas en una consulta (`@EntityGraph`), y Hibernate no puede traer dos `List` a la vez (`MultipleBagFetchException`). `Variante` y `FotoPrenda` no redefinen `equals`/`hashCode`: alcanza la identidad dentro de la transacción.
 
 ## 2026-12-14: Planificación de la 002 (gestión de catálogo)
 
