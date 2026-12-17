@@ -32,6 +32,14 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void datosInvalidosDa400ConElMensaje() throws Exception {
+        mvc.perform(get("/datos-invalidos"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("El archivo no es una imagen JPEG o PNG."));
+    }
+
+    @Test
     void recursoNoEncontradoDa404ConElMensaje() throws Exception {
         mvc.perform(get("/no-encontrado"))
                 .andExpect(status().isNotFound())
@@ -66,6 +74,11 @@ class GlobalExceptionHandlerTest {
 
     @RestController
     static class ControllerDePrueba {
+
+        @GetMapping("/datos-invalidos")
+        void datosInvalidos() {
+            throw new DatosInvalidosException("El archivo no es una imagen JPEG o PNG.");
+        }
 
         @GetMapping("/no-encontrado")
         void noEncontrado() {

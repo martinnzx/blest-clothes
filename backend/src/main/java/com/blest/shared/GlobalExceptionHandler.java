@@ -53,6 +53,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(ex, problema, headers, status, request);
     }
 
+    /** Lo que se mandó no sirve (ej. un archivo que no es una imagen) → 400, con el mensaje del service. */
+    @ExceptionHandler(DatosInvalidosException.class)
+    ProblemDetail datosInvalidos(DatosInvalidosException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
     /** Lo pedido no existe → 404, con el mensaje del service. */
     @ExceptionHandler(RecursoNoEncontradoException.class)
     ProblemDetail recursoNoEncontrado(RecursoNoEncontradoException ex) {

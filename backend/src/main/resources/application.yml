@@ -25,6 +25,9 @@ blest:
     secret: ${JWT_SECRET}
     # Cuánto dura la sesión de la admin (spec 001, CA-5)
     expiracion: 8h
+  fotos:
+    # Carpeta donde se guardan las fotos de las prendas. Sin default: en prod es obligatoria.
+    carpeta: ${FOTOS_CARPETA}
   admin:
     # Cuenta de la dueña: se crea al arrancar si todavía no existe (vacío = no se crea)
     email: ${ADMIN_EMAIL:}
