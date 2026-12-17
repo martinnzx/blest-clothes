@@ -4,6 +4,8 @@ import java.net.URI;
 
 import jakarta.validation.Valid;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -13,20 +15,24 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.blest.catalogo.dto.ActivaRequest;
 import com.blest.catalogo.dto.PrendaDetalleResponse;
 import com.blest.catalogo.dto.PrendaRequest;
+import com.blest.catalogo.dto.PrendaTarjetaResponse;
 import com.blest.catalogo.dto.StockRequest;
 import com.blest.catalogo.dto.VarianteRequest;
 import com.blest.catalogo.dto.VarianteResponse;
+import com.blest.catalogo.service.PrendaListadoService;
 import com.blest.catalogo.service.PrendaService;
+import com.blest.shared.PaginaResponse;
 
 /**
- * Las prendas del panel: sus datos (HU-002.4), sus variantes (HU-002.5), activar (HU-002.7) y borrar
- * (HU-002.8). El listado llega en la T12; las fotos tienen su propio controller (FotoController).
+ * Las prendas del panel: el listado (HU-002.9), sus datos (HU-002.4), sus variantes (HU-002.5),
+ * activar (HU-002.7) y borrar (HU-002.8). Las fotos tienen su propio controller (FotoController).
  * Errores: 400 con "errores" por campo si los datos no son válidos · 404 si la prenda no existe ·
  * 409 si la categoría, el talle o el color elegido ya no existe, o por las reglas de las variantes.
  */
@@ -35,9 +41,25 @@ import com.blest.catalogo.service.PrendaService;
 public class PrendaController {
 
     private final PrendaService service;
+    private final PrendaListadoService listado;
 
-    public PrendaController(PrendaService service) {
+    public PrendaController(PrendaService service, PrendaListadoService listado) {
         this.service = service;
+        this.listado = listado;
+    }
+
+    /**
+     * GET ?q=&categoriaId=&activa=&page=&size= → una página de tarjetas (CA-28 a CA-31).
+     * Todos los parámetros son opcionales y se combinan. page empieza en 0; size es 20 por defecto y
+     * como mucho 50 (spring.data.web.pageable.max-page-size). El orden es fijo: no se acepta "sort".
+     */
+    @GetMapping
+    public PaginaResponse<PrendaTarjetaResponse> listar(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) Long categoriaId,
+            @RequestParam(required = false) Boolean activa,
+            @PageableDefault(size = 20) Pageable pageable) {
+        return listado.listar(q, categoriaId, activa, pageable);
     }
 
     /**

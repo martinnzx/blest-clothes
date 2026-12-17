@@ -21,6 +21,11 @@ spring:
       # Si se pasa, GlobalExceptionHandler responde 413.
       max-file-size: 10MB
       max-request-size: 11MB
+  data:
+    web:
+      pageable:
+        # El listado de prendas pide de a 20; nadie puede pedir más de 50 por página (la base no sufre).
+        max-page-size: 50
   flyway:
     enabled: true
 

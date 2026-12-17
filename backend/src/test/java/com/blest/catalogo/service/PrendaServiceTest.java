@@ -317,7 +317,7 @@ class PrendaServiceTest {
         assertThatThrownBy(() -> service.borrar(7L))
                 .isInstanceOf(ConflictoException.class)
                 .hasMessage("Desactivala antes de borrarla");
-        verify(prendaRepository, never()).delete(any());
+        verify(prendaRepository, never()).delete(any(Prenda.class));
     }
 
     @Test

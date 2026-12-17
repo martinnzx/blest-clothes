@@ -18,6 +18,20 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 - **En `PrendaRequest` el precio es `BigDecimal` con `@Digits(integer = 9, fraction = 0)` y `@Positive`**; en la entidad sigue siendo `int` (T07).
   *Motivo:* con `Integer`, Jackson convierte `1500.5` en `1500` sin avisar. Así un precio con decimales da 400 con `errores.precio` (CA-10).
 - **Si la categoría elegida para una prenda ya no existe, la respuesta es 409, no 404 ni 400** (T07). Mismo criterio que la lista de talles desactualizada (T04): la pantalla quedó vieja.
+- **El backend acepta solo JPEG y PNG, no WebP** (T09). Diferencia con la spec (CA-18 dice JPEG, PNG o WebP).
+  *Motivo:* ImageIO (lo que trae Java) no lee WebP y no queremos sumar una librería. No afecta a la dueña: el navegador convierte toda foto a JPEG antes de subirla (T18). Si un celular no pudiera convertirla, el 400 dice "El archivo no es una imagen JPEG o PNG.".
+- **`ProcesadorImagen` rechaza imágenes de más de 250 millones de píxeles y las lee con subsampling** (T09).
+  *Motivo:* las medidas se leen del encabezado antes de cargar la imagen, así una "bomba" (un PNG chico que dice medir 100.000 × 100.000) no se come la memoria. El subsampling lee solo 1 de cada N píxeles cuando la foto es mucho más grande que 1600 px.
+- **La orientación EXIF no se aplica en el backend** (T09).
+  *Motivo:* el canvas del navegador ya dibuja la foto derecha al achicarla (T18). Si alguna vez se sube sin pasar por el navegador, la foto podría quedar girada: anotado como limitación.
+- **Las respuestas de fotos traen `url` y `urlMiniatura`, no la `clave`** (T10). `FotoUrls` arma las rutas `/api/public/fotos/<clave>.jpg` y `<clave>-min.jpg`.
+  *Motivo:* el frontend no tiene que saber cómo se nombran los archivos. Cuando las fotos pasen a la nube, cambia solo `FotoUrls`.
+- **Los archivos se sincronizan con la transacción mediante `DespuesDeTransaccion`** (T10, T11): al subir, si la transacción falla se borran los archivos recién guardados (`alDeshacer`); al borrar una foto o una prenda, los archivos se borran recién después del commit (`alConfirmar`).
+  *Motivo:* el disco no participa de la transacción de la base. Así nunca queda una foto en la base sin archivo; en el peor caso queda un archivo huérfano, que no rompe nada.
+- **Las fotos públicas se sirven con `Cache-Control: max-age=1 año, immutable`** (T10).
+  *Motivo:* el nombre de cada archivo es un UUID nuevo, así que su contenido nunca cambia: el celular la descarga una sola vez.
+- **El listado de prendas usa un orden fijo (`actualizadoEn` desc, `id` desc) e ignora `sort`** (T12), con tamaño 20 y máximo 50 (`spring.data.web.pageable.max-page-size`). Se resuelve siempre en 3 consultas (la página con la categoría, el stock y las portadas), y un test lo verifica.
+  *Motivo:* evita una lista blanca de campos ordenables y el problema N+1. Las colecciones no van en el `@EntityGraph` del listado porque Hibernate no puede paginar en la base con un JOIN a colecciones.
 
 ## 2026-12-14: Planificación de la 002 (gestión de catálogo)
 
