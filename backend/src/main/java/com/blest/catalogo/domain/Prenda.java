@@ -97,6 +97,14 @@ public class Prenda {
         this.actualizadoEn = ahora;
     }
 
+    /**
+     * Cambiar una variante o una foto también es modificar la prenda: el listado muestra primero
+     * las modificadas más recientemente (CA-28).
+     */
+    public void registrarCambio(Instant ahora) {
+        this.actualizadoEn = ahora;
+    }
+
     // ---- Métodos ayudantes: mantienen los dos lados de la relación sincronizados ----
     // La base solo mira variante.prenda_id (el lado "dueño"), pero en memoria también está el Set
     // de la prenda. Si se cambia uno solo, Java y la base quedan diciendo cosas distintas.

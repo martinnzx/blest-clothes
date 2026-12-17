@@ -1,27 +1,35 @@
 package com.blest.catalogo.service;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.blest.catalogo.domain.Categoria;
+import com.blest.catalogo.domain.Color;
 import com.blest.catalogo.domain.Prenda;
+import com.blest.catalogo.domain.Talle;
 import com.blest.catalogo.domain.Variante;
 import com.blest.catalogo.dto.FotoResponse;
 import com.blest.catalogo.dto.PrendaDetalleResponse;
 import com.blest.catalogo.dto.PrendaRequest;
+import com.blest.catalogo.dto.StockRequest;
+import com.blest.catalogo.dto.VarianteRequest;
 import com.blest.catalogo.dto.VarianteResponse;
 import com.blest.catalogo.repository.CategoriaRepository;
+import com.blest.catalogo.repository.ColorRepository;
 import com.blest.catalogo.repository.PrendaRepository;
+import com.blest.catalogo.repository.TalleRepository;
 import com.blest.shared.ConflictoException;
 import com.blest.shared.RecursoNoEncontradoException;
 
 /**
- * Las prendas (HU-002.4): alta, detalle y edición de sus datos. Variantes, fotos, activar y el listado
- * se suman en las tareas siguientes.
+ * Las prendas: alta, detalle y edición de sus datos (HU-002.4) y sus variantes (HU-002.5).
+ * Las fotos tienen su propio service (FotoService).
  *
  * Los DTOs se arman ACÁ, adentro de la transacción: las relaciones son LAZY y open-in-view está apagado,
  * así que si el controller tocara prenda.getCategoria() ya fuera de la transacción, saltaría
@@ -31,6 +39,10 @@ import com.blest.shared.RecursoNoEncontradoException;
 public class PrendaService {
 
     static final String CATEGORIA_INEXISTENTE = "La categoría elegida ya no existe. Recargá la pantalla y elegí otra.";
+    static final String TALLE_INEXISTENTE = "El talle elegido ya no existe. Recargá la pantalla y elegí otro.";
+    static final String COLOR_INEXISTENTE = "El color elegido ya no existe. Recargá la pantalla y elegí otro.";
+    static final String COMBINACION_REPETIDA = "Esa combinación de talle y color ya existe";
+    static final String ULTIMA_VARIANTE = "Es la última variante de una prenda activa. Desactivá la prenda primero.";
 
     /** Cómo se muestran las variantes: S, M, L... (orden del talle) y dentro de cada talle, por color. */
     private static final Comparator<Variante> ORDEN_VARIANTES = Comparator
@@ -39,13 +51,20 @@ public class PrendaService {
 
     private final PrendaRepository prendaRepository;
     private final CategoriaRepository categoriaRepository;
+    private final TalleRepository talleRepository;
+    private final ColorRepository colorRepository;
     private final Clock clock;
 
-    public PrendaService(PrendaRepository prendaRepository, CategoriaRepository categoriaRepository, Clock clock) {
+    public PrendaService(PrendaRepository prendaRepository, CategoriaRepository categoriaRepository,
+            TalleRepository talleRepository, ColorRepository colorRepository, Clock clock) {
         this.prendaRepository = prendaRepository;
         this.categoriaRepository = categoriaRepository;
+        this.talleRepository = talleRepository;
+        this.colorRepository = colorRepository;
         this.clock = clock;
     }
+
+    // ---- Datos de la prenda (HU-002.4) ----
 
     /** Una prenda nueva nace inactiva (RN-5) y con las dos fechas en "ahora" (CA-9). */
     @Transactional
@@ -69,11 +88,69 @@ public class PrendaService {
         return aDetalle(prenda);
     }
 
+    // ---- Variantes (HU-002.5) ----
+
+    /** Agrega una variante (CA-12). La combinación talle + color no se repite en la prenda (RN-4, CA-13). */
+    @Transactional
+    public VarianteResponse agregarVariante(Long prendaId, VarianteRequest request) {
+        Prenda prenda = buscarDetalle(prendaId);
+        Talle talle = talleRepository.findById(request.talleId())
+                .orElseThrow(() -> new ConflictoException(TALLE_INEXISTENTE));
+        Color color = colorRepository.findById(request.colorId())
+                .orElseThrow(() -> new ConflictoException(COLOR_INEXISTENTE));
+
+        boolean repetida = prenda.getVariantes().stream()
+                .anyMatch(v -> Objects.equals(v.getTalle().getId(), talle.getId())
+                        && Objects.equals(v.getColor().getId(), color.getId()));
+        if (repetida) {
+            throw new ConflictoException(COMBINACION_REPETIDA);
+        }
+
+        Variante variante = new Variante(talle, color, entero(request.stock()));
+        prenda.agregarVariante(variante);
+        prenda.registrarCambio(clock.instant());
+        prendaRepository.flush(); // manda el INSERT ahora, para devolver la variante con su id
+        return aVariante(variante);
+    }
+
+    /** Cambia el stock de una variante (CA-14). */
+    @Transactional
+    public VarianteResponse cambiarStock(Long prendaId, Long varianteId, StockRequest request) {
+        Prenda prenda = buscarDetalle(prendaId);
+        Variante variante = buscarVariante(prenda, varianteId);
+        variante.cambiarStock(entero(request.stock()));
+        prenda.registrarCambio(clock.instant());
+        return aVariante(variante);
+    }
+
+    /**
+     * Quita una variante (CA-16): sacarla de la prenda alcanza para que se borre (orphanRemoval).
+     * Una prenda activa necesita al menos 1 variante, así que la última no se puede quitar (CA-25).
+     */
+    @Transactional
+    public void quitarVariante(Long prendaId, Long varianteId) {
+        Prenda prenda = buscarDetalle(prendaId);
+        Variante variante = buscarVariante(prenda, varianteId);
+        if (prenda.isActiva() && prenda.getVariantes().size() == 1) {
+            throw new ConflictoException(ULTIMA_VARIANTE);
+        }
+        prenda.quitarVariante(variante);
+        prenda.registrarCambio(clock.instant());
+    }
+
     // ---- Ayudantes ----
 
     private Prenda buscarDetalle(Long id) {
         return prendaRepository.findDetalleById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe la prenda"));
+    }
+
+    /** Ruta anidada: la variante tiene que ser de ESTA prenda, si no es un 404 (aunque exista en otra). */
+    private static Variante buscarVariante(Prenda prenda, Long varianteId) {
+        return prenda.getVariantes().stream()
+                .filter(v -> v.getId().equals(varianteId))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la variante"));
     }
 
     /**
@@ -97,14 +174,22 @@ public class PrendaService {
         return request.descripcion().trim();
     }
 
+    /** Ya validado como entero de hasta 9 dígitos (@Digits), así que entra en un int. */
+    private static int entero(BigDecimal numero) {
+        return numero.intValueExact();
+    }
+
+    static VarianteResponse aVariante(Variante v) {
+        return new VarianteResponse(v.getId(),
+                new VarianteResponse.TalleRef(v.getTalle().getId(), v.getTalle().getNombre()),
+                new VarianteResponse.ColorRef(v.getColor().getId(), v.getColor().getNombre(), v.getColor().getHex()),
+                v.getStock());
+    }
+
     private static PrendaDetalleResponse aDetalle(Prenda prenda) {
         List<VarianteResponse> variantes = prenda.getVariantes().stream()
                 .sorted(ORDEN_VARIANTES)
-                .map(v -> new VarianteResponse(v.getId(),
-                        new VarianteResponse.TalleRef(v.getTalle().getId(), v.getTalle().getNombre()),
-                        new VarianteResponse.ColorRef(v.getColor().getId(), v.getColor().getNombre(),
-                                v.getColor().getHex()),
-                        v.getStock()))
+                .map(PrendaService::aVariante)
                 .toList();
         List<FotoResponse> fotos = prenda.getFotos().stream() // ya vienen ordenadas (@OrderBy)
                 .map(f -> new FotoResponse(f.getId(), f.getClave(), f.getOrden()))
