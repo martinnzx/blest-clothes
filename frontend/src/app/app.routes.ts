@@ -26,6 +26,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/panel/panel').then((m) => m.Panel),
       },
       {
+        path: 'prendas',
+        title: 'Prendas · Blest Clothes',
+        loadComponent: () => import('./features/admin/prendas/lista/lista').then((m) => m.Lista),
+      },
+      {
         path: 'listas',
         title: 'Listas · Blest Clothes',
         loadComponent: () => import('./features/admin/listas/listas').then((m) => m.Listas),
