@@ -173,7 +173,7 @@ Los errores 400 y 409 del backend se muestran en el campo o la fila que correspo
 - borrar.
 
 ## Conceptos nuevos que no cubren los apuntes 14 a 20
-**Decisión del usuario (2026-12-14):** se explican en el chat cuando aparezcan en las tareas; por ahora no hay apuntes nuevos.
+**Decisión del usuario (2026-12-14, precisada el 2026-12-17):** se explican en el chat antes de implementar cada tarea. Primero se le pregunta al usuario cuáles no conoce, y se explican cuando él da el sí. El subagente `profesor` se usa solo si el concepto lo requiere o si el usuario lo pide.
 
 1. **Specifications de Spring Data** (filtros dinámicos con la Criteria API).
 2. **Extensiones de Postgres** (`unaccent`) e índices sobre expresiones (`lower(nombre)`).

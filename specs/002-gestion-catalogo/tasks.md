@@ -1,6 +1,6 @@
 # Tasks 002: Gestión de catálogo
 
-**Estado:** ✅ aprobado (2026-12-14) · **Plan:** [`plan.md`](plan.md) · Se hace **una tarea por vez**: se explica (los conceptos nuevos, en el chat), se implementa, el usuario la revisa, se corren los tests y se tilda.
+**Estado:** ✅ aprobado (2026-12-14) · **Plan:** [`plan.md`](plan.md) · Se hace **una tarea por vez**: se le pregunta al usuario qué conceptos nuevos de la tarea no conoce, se explican en el chat cuando él da el sí, se implementa, el usuario la revisa, se corren los tests y se tilda.
 
 Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto nuevo para explicar en el chat
 

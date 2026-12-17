@@ -16,7 +16,7 @@ La **planificación de la 002 (gestión de catálogo) está terminada y aprobada
 
 ### ⭐ Lo primero de la próxima sesión
 **Empezar la T01 (migraciones del catálogo).** Seguir el ciclo de `tasks.md`:
-1. Explicar en el chat el concepto nuevo de la tarea (💡). En la T01 son las extensiones de Postgres (`unaccent`) y los índices sobre expresiones (`lower(nombre)`). El usuario decidió que los 6 conceptos nuevos del plan se explican en el chat y no con apuntes nuevos.
+1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí. Los de la T01 (`unaccent` e índices sobre `lower(nombre)`) ya se explicaron el 2026-12-17.
 2. Implementar, que el usuario revise, correr `./mvnw verify` (con Docker abierto) y tildar.
 3. Una tarea por vez, y commit solo cuando el usuario lo pida.
 

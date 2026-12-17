@@ -4,6 +4,11 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-17: Cómo se explican los conceptos nuevos
+
+- **Los conceptos nuevos se explican en el chat, antes de implementar.** Antes de cada tarea se le pregunta al usuario qué es lo nuevo que no conoce, y se explica cuando él da el sí. El subagente `profesor` (apuntes en `docs/learning/`) queda solo para cuando el concepto lo requiere o el usuario lo pide. Está en `CLAUDE.md`.
+  *Motivo:* decisión del usuario. Las explicaciones en el chat son más ágiles y quedan pegadas a la tarea.
+
 ## 2026-12-14: Planificación de la 002 (gestión de catálogo)
 
 Detalle en `specs/002-gestion-catalogo/spec.md`.
