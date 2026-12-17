@@ -98,6 +98,15 @@ public class Prenda {
     }
 
     /**
+     * Activa o desactiva la prenda. Las reglas (para activarla hace falta 1 foto y 1 variante) las
+     * controla PrendaService; desactivarla conserva todo: datos, variantes y fotos (CA-26).
+     */
+    public void cambiarActiva(boolean activa, Instant ahora) {
+        this.activa = activa;
+        this.actualizadoEn = ahora;
+    }
+
+    /**
      * Cambiar una variante o una foto también es modificar la prenda: el listado muestra primero
      * las modificadas más recientemente (CA-28).
      */

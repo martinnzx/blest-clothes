@@ -2,6 +2,7 @@ package com.blest.catalogo.service;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -15,6 +16,7 @@ import com.blest.catalogo.domain.FotoPrenda;
 import com.blest.catalogo.domain.Prenda;
 import com.blest.catalogo.domain.Talle;
 import com.blest.catalogo.domain.Variante;
+import com.blest.catalogo.dto.ActivaRequest;
 import com.blest.catalogo.dto.FotoResponse;
 import com.blest.catalogo.dto.PrendaDetalleResponse;
 import com.blest.catalogo.dto.PrendaRequest;
@@ -26,10 +28,12 @@ import com.blest.catalogo.repository.ColorRepository;
 import com.blest.catalogo.repository.PrendaRepository;
 import com.blest.catalogo.repository.TalleRepository;
 import com.blest.shared.ConflictoException;
+import com.blest.shared.DespuesDeTransaccion;
 import com.blest.shared.RecursoNoEncontradoException;
 
 /**
- * Las prendas: alta, detalle y edición de sus datos (HU-002.4) y sus variantes (HU-002.5).
+ * Las prendas: alta, detalle y edición de sus datos (HU-002.4), sus variantes (HU-002.5), activar y
+ * desactivar (HU-002.7) y borrar (HU-002.8).
  * Las fotos tienen su propio service (FotoService).
  *
  * Los DTOs se arman ACÁ, adentro de la transacción: las relaciones son LAZY y open-in-view está apagado,
@@ -44,6 +48,7 @@ public class PrendaService {
     static final String COLOR_INEXISTENTE = "El color elegido ya no existe. Recargá la pantalla y elegí otro.";
     static final String COMBINACION_REPETIDA = "Esa combinación de talle y color ya existe";
     static final String ULTIMA_VARIANTE = "Es la última variante de una prenda activa. Desactivá la prenda primero.";
+    static final String BORRAR_ACTIVA = "Desactivala antes de borrarla";
 
     /** Cómo se muestran las variantes: S, M, L... (orden del talle) y dentro de cada talle, por color. */
     private static final Comparator<Variante> ORDEN_VARIANTES = Comparator
@@ -54,14 +59,19 @@ public class PrendaService {
     private final CategoriaRepository categoriaRepository;
     private final TalleRepository talleRepository;
     private final ColorRepository colorRepository;
+    private final FotoService fotoService;
+    private final DespuesDeTransaccion despues;
     private final Clock clock;
 
     public PrendaService(PrendaRepository prendaRepository, CategoriaRepository categoriaRepository,
-            TalleRepository talleRepository, ColorRepository colorRepository, Clock clock) {
+            TalleRepository talleRepository, ColorRepository colorRepository, FotoService fotoService,
+            DespuesDeTransaccion despues, Clock clock) {
         this.prendaRepository = prendaRepository;
         this.categoriaRepository = categoriaRepository;
         this.talleRepository = talleRepository;
         this.colorRepository = colorRepository;
+        this.fotoService = fotoService;
+        this.despues = despues;
         this.clock = clock;
     }
 
@@ -87,6 +97,50 @@ public class PrendaService {
         prenda.editar(nombre(request), descripcion(request), request.precio().intValueExact(),
                 categoria(request), clock.instant());
         return aDetalle(prenda);
+    }
+
+    // ---- Activar, desactivar y borrar (HU-002.7 y HU-002.8) ----
+
+    /**
+     * Activa o desactiva la prenda. Para activarla necesita al menos 1 foto y 1 variante (RN-5); si le
+     * falta algo, el 409 dice qué (CA-24). Desactivarla conserva todo (CA-26).
+     */
+    @Transactional
+    public PrendaDetalleResponse cambiarActiva(Long id, ActivaRequest request) {
+        Prenda prenda = buscarDetalle(id);
+        boolean activa = request.activa();
+        if (activa) {
+            List<String> faltan = new ArrayList<>();
+            if (prenda.getFotos().isEmpty()) {
+                faltan.add("al menos 1 foto");
+            }
+            if (prenda.getVariantes().isEmpty()) {
+                faltan.add("al menos 1 variante");
+            }
+            if (!faltan.isEmpty()) {
+                throw new ConflictoException("Para activarla le falta " + String.join(" y ", faltan) + ".");
+            }
+        }
+        if (prenda.isActiva() != activa) { // activar una prenda ya activa no la cuenta como modificada
+            prenda.cambiarActiva(activa, clock.instant());
+        }
+        return aDetalle(prenda);
+    }
+
+    /**
+     * Borrado físico (CA-27): la prenda, sus variantes y sus fotos se van de la base (cascade), y los
+     * archivos de las fotos se borran recién después del commit. Solo se borran las inactivas: así un
+     * toque accidental no borra algo que está a la venta.
+     */
+    @Transactional
+    public void borrar(Long id) {
+        Prenda prenda = buscarDetalle(id);
+        if (prenda.isActiva()) {
+            throw new ConflictoException(BORRAR_ACTIVA);
+        }
+        List<String> claves = prenda.getFotos().stream().map(FotoPrenda::getClave).toList();
+        prendaRepository.delete(prenda);
+        despues.alConfirmar(() -> claves.forEach(fotoService::borrarArchivos));
     }
 
     // ---- Variantes (HU-002.5) ----

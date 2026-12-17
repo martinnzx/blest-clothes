@@ -16,13 +16,16 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.blest.catalogo.domain.Categoria;
 import com.blest.catalogo.domain.Color;
+import com.blest.catalogo.domain.FotoPrenda;
 import com.blest.catalogo.domain.Prenda;
 import com.blest.catalogo.domain.Talle;
 import com.blest.catalogo.domain.Variante;
+import com.blest.catalogo.dto.ActivaRequest;
 import com.blest.catalogo.dto.PrendaDetalleResponse;
 import com.blest.catalogo.dto.PrendaRequest;
 import com.blest.catalogo.dto.StockRequest;
@@ -33,6 +36,7 @@ import com.blest.catalogo.repository.ColorRepository;
 import com.blest.catalogo.repository.PrendaRepository;
 import com.blest.catalogo.repository.TalleRepository;
 import com.blest.shared.ConflictoException;
+import com.blest.shared.DespuesDeTransaccion;
 import com.blest.shared.RecursoNoEncontradoException;
 
 /**
@@ -48,6 +52,8 @@ class PrendaServiceTest {
     private CategoriaRepository categoriaRepository;
     private TalleRepository talleRepository;
     private ColorRepository colorRepository;
+    private FotoService fotoService;
+    private DespuesDeTransaccion despues;
     private PrendaService service;
 
     private final Categoria tops = new Categoria("Tops");
@@ -59,7 +65,10 @@ class PrendaServiceTest {
         categoriaRepository = mock(CategoriaRepository.class);
         talleRepository = mock(TalleRepository.class);
         colorRepository = mock(ColorRepository.class);
+        fotoService = mock(FotoService.class);
+        despues = mock(DespuesDeTransaccion.class);
         service = new PrendaService(prendaRepository, categoriaRepository, talleRepository, colorRepository,
+                fotoService, despues,
                 Clock.fixed(HOY, ZoneOffset.UTC));
         when(categoriaRepository.findById(1L)).thenReturn(Optional.of(tops));
         when(categoriaRepository.findById(2L)).thenReturn(Optional.of(bodys));
@@ -251,5 +260,82 @@ class PrendaServiceTest {
                 .isInstanceOf(ConflictoException.class)
                 .hasMessage(PrendaService.ULTIMA_VARIANTE);
         assertThat(top.getVariantes()).hasSize(1);
+    }
+
+    // ---- Activar y desactivar (CA-23 a CA-26) ----
+
+    @Test
+    void sinFotosNiVariantesNoSeActivaYDiceLoQueFalta() { // CA-24
+        Prenda top = new Prenda("Top", null, 1000, tops, AYER);
+        when(prendaRepository.findDetalleById(7L)).thenReturn(Optional.of(top));
+
+        assertThatThrownBy(() -> service.cambiarActiva(7L, new ActivaRequest(true)))
+                .isInstanceOf(ConflictoException.class)
+                .hasMessage("Para activarla le falta al menos 1 foto y al menos 1 variante.");
+        assertThat(top.isActiva()).isFalse();
+    }
+
+    @Test
+    void conVarianteYSinFotoDiceQueLeFaltaLaFoto() { // CA-24
+        topConUnaVariante();
+
+        assertThatThrownBy(() -> service.cambiarActiva(7L, new ActivaRequest(true)))
+                .hasMessage("Para activarla le falta al menos 1 foto.");
+    }
+
+    @Test
+    void conFotoYVarianteSeActiva() { // CA-23
+        Prenda top = topConUnaVariante();
+        top.agregarFoto(new FotoPrenda("portada", 1));
+
+        PrendaDetalleResponse activa = service.cambiarActiva(7L, new ActivaRequest(true));
+
+        assertThat(activa.activa()).isTrue();
+        assertThat(activa.actualizadoEn()).isEqualTo(HOY);
+    }
+
+    @Test
+    void desactivarConservaTodo() { // CA-26
+        Prenda top = topConUnaVariante();
+        top.agregarFoto(new FotoPrenda("portada", 1));
+        ReflectionTestUtils.setField(top, "activa", true);
+
+        PrendaDetalleResponse inactiva = service.cambiarActiva(7L, new ActivaRequest(false));
+
+        assertThat(inactiva.activa()).isFalse();
+        assertThat(inactiva.variantes()).hasSize(1);
+        assertThat(inactiva.fotos()).hasSize(1);
+    }
+
+    // ---- Borrar (CA-27) ----
+
+    @Test
+    void noBorraUnaPrendaActiva() {
+        Prenda top = topConUnaVariante();
+        ReflectionTestUtils.setField(top, "activa", true);
+
+        assertThatThrownBy(() -> service.borrar(7L))
+                .isInstanceOf(ConflictoException.class)
+                .hasMessage("Desactivala antes de borrarla");
+        verify(prendaRepository, never()).delete(any());
+    }
+
+    @Test
+    void borraUnaPrendaInactivaYSusArchivosDespuesDelCommit() {
+        Prenda top = topConUnaVariante();
+        top.agregarFoto(new FotoPrenda("foto-1", 1));
+        top.agregarFoto(new FotoPrenda("foto-2", 2));
+
+        service.borrar(7L);
+
+        verify(prendaRepository).delete(top);
+        verify(fotoService, never()).borrarArchivos(any()); // todavía no: recién después del commit
+        ArgumentCaptor<Runnable> accion = ArgumentCaptor.forClass(Runnable.class);
+        verify(despues).alConfirmar(accion.capture());
+
+        accion.getValue().run(); // lo que haría Spring al confirmar
+
+        verify(fotoService).borrarArchivos("foto-1");
+        verify(fotoService).borrarArchivos("foto-2");
     }
 }

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.blest.catalogo.dto.ActivaRequest;
 import com.blest.catalogo.dto.PrendaDetalleResponse;
 import com.blest.catalogo.dto.PrendaRequest;
 import com.blest.catalogo.dto.StockRequest;
@@ -24,8 +25,8 @@ import com.blest.catalogo.dto.VarianteResponse;
 import com.blest.catalogo.service.PrendaService;
 
 /**
- * Las prendas del panel: sus datos (HU-002.4) y sus variantes (HU-002.5). El listado, activar y el
- * borrado llegan en las tareas siguientes; las fotos tienen su propio controller (FotoController).
+ * Las prendas del panel: sus datos (HU-002.4), sus variantes (HU-002.5), activar (HU-002.7) y borrar
+ * (HU-002.8). El listado llega en la T12; las fotos tienen su propio controller (FotoController).
  * Errores: 400 con "errores" por campo si los datos no son válidos · 404 si la prenda no existe ·
  * 409 si la categoría, el talle o el color elegido ya no existe, o por las reglas de las variantes.
  */
@@ -59,6 +60,19 @@ public class PrendaController {
     @PutMapping("/{id}")
     public PrendaDetalleResponse editar(@PathVariable Long id, @Valid @RequestBody PrendaRequest request) {
         return service.editar(id, request);
+    }
+
+    /** PUT /{id}/activa {"activa": true|false} → 200 con el detalle (CA-23, CA-26). 409 con lo que falta (CA-24). */
+    @PutMapping("/{id}/activa")
+    public PrendaDetalleResponse cambiarActiva(@PathVariable Long id, @Valid @RequestBody ActivaRequest request) {
+        return service.cambiarActiva(id, request);
+    }
+
+    /** DELETE /{id} → 204 si estaba inactiva (CA-27). 409 "Desactivala antes de borrarla" si está activa. */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void borrar(@PathVariable Long id) {
+        service.borrar(id);
     }
 
     // ---- Variantes (HU-002.5): cada cambio se guarda en el momento, con su propio pedido ----
