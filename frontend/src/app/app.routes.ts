@@ -2,6 +2,9 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/auth/auth-guard';
 
+const listaEditable = () =>
+  import('./features/admin/listas/lista-editable/lista-editable').then((m) => m.ListaEditable);
+
 export const routes: Routes = [
   // Rutas lazy: el código de cada pantalla se descarga recién cuando alguien entra (bundle inicial chico).
   {
@@ -21,6 +24,30 @@ export const routes: Routes = [
         path: '',
         title: 'Panel · Blest Clothes',
         loadComponent: () => import('./features/admin/panel/panel').then((m) => m.Panel),
+      },
+      {
+        path: 'listas',
+        title: 'Listas · Blest Clothes',
+        loadComponent: () => import('./features/admin/listas/listas').then((m) => m.Listas),
+      },
+      // Las tres listas son la misma pantalla: data.tipo le dice cuál mostrar.
+      {
+        path: 'listas/categorias',
+        title: 'Categorías · Blest Clothes',
+        data: { tipo: 'categorias' },
+        loadComponent: listaEditable,
+      },
+      {
+        path: 'listas/talles',
+        title: 'Talles · Blest Clothes',
+        data: { tipo: 'talles' },
+        loadComponent: listaEditable,
+      },
+      {
+        path: 'listas/colores',
+        title: 'Colores · Blest Clothes',
+        data: { tipo: 'colores' },
+        loadComponent: listaEditable,
       },
       // Cualquier /admin/<algo> que no exista vuelve al inicio del panel (y antes pasa por el guard).
       { path: '**', redirectTo: '' },

@@ -1,0 +1,172 @@
+<section class="flex flex-col gap-5 pt-2">
+  <div>
+    <a routerLink="/admin/listas" class="inline-flex min-h-11 items-center text-sm text-neutral-600">← Listas</a>
+    <h2 class="text-2xl font-semibold text-neutral-900">{{ config.titulo }}</h2>
+  </div>
+
+  <!-- Agregar: arriba, de ancho completo -->
+  <form (submit)="agregar($event)" novalidate class="flex flex-col gap-2">
+    <label for="nuevo-nombre" class="text-sm font-medium text-neutral-800">{{ config.nuevo }}</label>
+    <div class="flex gap-2">
+      @if (config.conMuestra) {
+        <input
+          type="color"
+          aria-label="Muestra del color nuevo"
+          [value]="nuevoHex()"
+          (input)="nuevoHex.set(leerValor($event))"
+          class="h-12 w-14 shrink-0 cursor-pointer rounded-lg border border-neutral-300 bg-white p-1"
+        />
+      }
+      <input
+        id="nuevo-nombre"
+        type="text"
+        autocomplete="off"
+        [value]="nuevoNombre()"
+        (input)="nuevoNombre.set(leerValor($event))"
+        [attr.aria-invalid]="!!erroresNuevo()['nombre']"
+        class="min-w-0 flex-1 rounded-lg border border-neutral-300 px-4 py-3 outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+        [class.border-red-500]="!!erroresNuevo()['nombre']"
+      />
+    </div>
+    @for (error of [erroresNuevo()['nombre'], erroresNuevo()['hex'], erroresNuevo()['_']]; track $index) {
+      @if (error) {
+        <p role="alert" class="text-sm text-red-600">{{ error }}</p>
+      }
+    }
+    <button
+      type="submit"
+      [disabled]="ocupado()"
+      class="min-h-12 w-full rounded-lg bg-marca-700 px-4 py-3 text-base font-semibold text-white active:bg-marca-900 disabled:opacity-60"
+    >
+      Agregar
+    </button>
+  </form>
+
+  @if (aviso()) {
+    <p role="alert" class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ aviso() }}</p>
+  }
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <p class="text-neutral-600" role="status">Cargando…</p>
+    }
+    @case ('error') {
+      <div role="alert" class="flex flex-col gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p>No pudimos cargar la lista. Revisá la conexión y probá de nuevo.</p>
+        <button
+          type="button"
+          (click)="cargar()"
+          class="min-h-11 self-start rounded-lg border border-red-300 bg-white px-4 font-semibold active:bg-red-100"
+        >
+          Reintentar
+        </button>
+      </div>
+    }
+    @case ('listo') {
+      @if (elementos().length === 0) {
+        <p class="text-neutral-600">Todavía no hay ninguno. Agregá el primero arriba.</p>
+      }
+      <ul class="flex flex-col gap-3">
+        @for (elemento of elementos(); track elemento.id; let i = $index, primero = $first, ultimo = $last) {
+          <li class="rounded-lg border border-neutral-200 p-3">
+            @if (editandoId() === elemento.id) {
+              <!-- Modo edición de la fila -->
+              <form (submit)="guardarEdicion($event, elemento)" novalidate class="flex flex-col gap-2">
+                <div class="flex gap-2">
+                  @if (config.conMuestra) {
+                    <input
+                      type="color"
+                      aria-label="Muestra"
+                      [value]="editHex()"
+                      (input)="editHex.set(leerValor($event))"
+                      class="h-12 w-14 shrink-0 cursor-pointer rounded-lg border border-neutral-300 bg-white p-1"
+                    />
+                  }
+                  <input
+                    type="text"
+                    aria-label="Nombre"
+                    autocomplete="off"
+                    [value]="editNombre()"
+                    (input)="editNombre.set(leerValor($event))"
+                    class="min-w-0 flex-1 rounded-lg border border-neutral-300 px-4 py-3 outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+                  />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    (click)="cancelarEdicion()"
+                    class="min-h-11 rounded-lg border border-neutral-300 px-4 font-semibold text-neutral-800 active:bg-neutral-100"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    [disabled]="ocupado()"
+                    class="min-h-11 rounded-lg bg-marca-700 px-4 font-semibold text-white active:bg-marca-900 disabled:opacity-60"
+                  >
+                    Guardar
+                  </button>
+                </div>
+              </form>
+            } @else {
+              <div class="flex items-center gap-3">
+                @if (config.conMuestra) {
+                  <!-- El círculo con el color (CA-7). El borde hace que el blanco se vea -->
+                  <span
+                    class="size-8 shrink-0 rounded-full border border-neutral-300"
+                    [style.background-color]="elemento.hex"
+                    aria-hidden="true"
+                  ></span>
+                }
+                <div class="min-w-0 flex-1">
+                  <p class="truncate font-medium text-neutral-900">{{ elemento.nombre }}</p>
+                  <p class="text-sm text-neutral-600">{{ config.usos(elemento.usos) }}</p>
+                </div>
+              </div>
+              <div class="mt-3 flex flex-wrap gap-2">
+                @if (config.conOrden) {
+                  <button
+                    type="button"
+                    [disabled]="primero || ocupado()"
+                    (click)="mover(i, -1)"
+                    [attr.aria-label]="'Subir ' + elemento.nombre"
+                    class="min-h-11 min-w-11 rounded-lg border border-neutral-300 text-lg active:bg-neutral-100 disabled:opacity-40"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    [disabled]="ultimo || ocupado()"
+                    (click)="mover(i, 1)"
+                    [attr.aria-label]="'Bajar ' + elemento.nombre"
+                    class="min-h-11 min-w-11 rounded-lg border border-neutral-300 text-lg active:bg-neutral-100 disabled:opacity-40"
+                  >
+                    ↓
+                  </button>
+                }
+                <button
+                  type="button"
+                  (click)="empezarEdicion(elemento)"
+                  class="min-h-11 flex-1 rounded-lg border border-neutral-300 px-4 font-semibold text-neutral-800 active:bg-neutral-100"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  [disabled]="ocupado()"
+                  (click)="borrar(elemento)"
+                  class="min-h-11 flex-1 rounded-lg border border-red-300 px-4 font-semibold text-red-700 active:bg-red-50 disabled:opacity-60"
+                >
+                  Borrar
+                </button>
+              </div>
+            }
+            @if (erroresFila()[elemento.id]; as error) {
+              <p role="alert" class="mt-2 text-sm text-red-600">{{ error }}</p>
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

@@ -22,7 +22,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 ## Frontend
 
 - [x] **T13: Layout del panel y arreglo del panel.** 💡 `features/admin/layout/` con el header y la barra de abajo (Prendas · Listas · Salir), y las rutas hijas dentro del layout. `AdminApi` y el estado de error del panel. 🧪 📱 (CA-32).
-- [ ] **T14: Pantallas de listas.** `listas-api.ts` y las pantallas de Categorías, Talles (reordenar con flechas) y Colores (`<input type="color">`). Confirmación antes de borrar y mensajes de los 409. 🧪 📱 (CA-1 a CA-8).
+- [x] **T14: Pantallas de listas.** `listas-api.ts` y las pantallas de Categorías, Talles (reordenar con flechas) y Colores (`<input type="color">`). Confirmación antes de borrar y mensajes de los 409. 🧪 📱 (CA-1 a CA-8).
 - [ ] **T15: Listado de prendas.** 💡 `prendas-api.ts` y `prendas/lista/`: tarjetas, buscador con debounce, filtros, "Ver más" y los estados cargando, error y vacío. 🧪 📱 (CA-28 a CA-31).
 - [ ] **T16: Edición de prendas, datos.** `prendas/editar/`: un solo componente para crear y editar según la ruta, formulario reactivo con `inputmode="numeric"` en el precio y errores del backend en cada campo. 🧪 📱 (CA-9 a CA-11).
 - [ ] **T17: Variantes en la pantalla.** `editar/variantes/`: las filas con el stock editable, quitar con confirmación y el selector de talle y color con "Agregar nuevo". 🧪 📱 (CA-12 a CA-16).
