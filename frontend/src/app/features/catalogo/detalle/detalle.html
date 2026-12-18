@@ -93,6 +93,60 @@
             <p class="whitespace-pre-line text-tinta-suave">{{ prenda.descripcion }}</p>
           }
 
+          @if (colores().length > 0) {
+            <fieldset class="flex flex-col gap-2">
+              <legend class="mb-2 text-sm font-medium text-tinta-suave">
+                Color
+                @if (colorElegido(); as nombre) {
+                  : <span class="text-tinta">{{ nombre }}</span>
+                }
+              </legend>
+              <div class="flex flex-wrap gap-2">
+                @for (color of colores(); track color.id) {
+                  <button
+                    appCirculoColor
+                    type="button"
+                    [nombre]="color.nombre"
+                    [muestra]="color.muestra"
+                    [seleccionado]="colorId() === color.id"
+                    [tachado]="!color.elegible"
+                    (click)="elegirColor(color.id)"
+                  ></button>
+                }
+              </div>
+            </fieldset>
+          }
+
+          @if (talles().length > 0) {
+            <fieldset class="flex flex-col gap-2">
+              <legend class="mb-2 text-sm font-medium text-tinta-suave">Talle</legend>
+              <div class="flex flex-wrap gap-2">
+                @for (talle of talles(); track talle.id) {
+                  <button
+                    appChip
+                    type="button"
+                    [seleccionado]="talleId() === talle.id"
+                    [tachado]="!talle.elegible"
+                    [attr.aria-label]="talle.elegible ? null : talle.nombre + ' (sin stock)'"
+                    (click)="elegirTalle(talle.id)"
+                  >
+                    {{ talle.nombre }}
+                  </button>
+                }
+              </div>
+            </fieldset>
+          }
+
+          <!-- CA-20: solo con talle y color elegidos -->
+          @if (quedanPocas()) {
+            <p
+              role="status"
+              class="self-start rounded-full bg-alerta-suave px-3 py-1 text-sm font-medium text-alerta"
+            >
+              ¡Últimas unidades!
+            </p>
+          }
+
           <!-- CA-16: acá va el botón "Consultar por WhatsApp" de la 004 -->
           <div class="min-h-11" data-lugar="whatsapp"></div>
         </div>

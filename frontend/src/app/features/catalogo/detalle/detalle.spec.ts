@@ -6,7 +6,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { PrendaCatalogo } from '../catalogo-api';
-import { prendaCatalogo } from '../../../../testing/prenda-catalogo-de-prueba';
+import { prendaCatalogo, variante } from '../../../../testing/prenda-catalogo-de-prueba';
 import { Detalle } from './detalle';
 
 describe('Detalle de una prenda', () => {
@@ -98,5 +98,79 @@ describe('Detalle de una prenda', () => {
     await estable();
 
     expect(texto()).toContain('Top morley');
+  });
+
+  describe('talle y color', () => {
+    const conVariantes = () =>
+      prendaCatalogo({
+        variantes: [
+          variante('L', 'Negro', true),
+          variante('M', 'Negro', false),
+          variante('M', 'Blanco', true, true),
+          variante('S', 'Blanco', false),
+        ],
+      });
+    const chipTalle = (nombre: string) =>
+      [...pantalla().querySelectorAll<HTMLButtonElement>('button[aria-pressed]')].find(
+        (b) => b.textContent?.trim() === nombre,
+      )!;
+    const circulo = (nombre: string) =>
+      pantalla().querySelector<HTMLButtonElement>(`button[title="${nombre}"]`)!;
+
+    it('los talles van en su orden y el que no tiene stock está tachado', async () => {
+      await abrir(conVariantes());
+
+      const talles = [...pantalla().querySelectorAll('fieldset')]
+        .find((f) => f.textContent?.includes('Talle'))!
+        .querySelectorAll('button');
+      expect([...talles].map((b) => b.textContent?.trim())).toEqual(['S', 'M', 'L']);
+      expect(chipTalle('S').disabled).toBe(true);
+      expect(chipTalle('S').getAttribute('aria-label')).toBe('S (sin stock)');
+      expect(chipTalle('M').disabled).toBe(false);
+    });
+
+    it('elegir un color tacha los talles que no tienen stock en ese color', async () => {
+      await abrir(conVariantes());
+
+      circulo('Negro').click();
+      await estable();
+
+      expect(circulo('Negro').getAttribute('aria-pressed')).toBe('true');
+      expect(texto()).toContain('Color: Negro');
+      expect(chipTalle('M').disabled).toBe(true); // M negro agotado
+      expect(chipTalle('L').disabled).toBe(false);
+
+      // Tocarlo de nuevo lo suelta
+      circulo('Negro').click();
+      await estable();
+      expect(chipTalle('M').disabled).toBe(false);
+    });
+
+    it('con talle y color de pocas unidades avisa "¡Últimas unidades!"', async () => {
+      await abrir(conVariantes());
+
+      chipTalle('M').click();
+      await estable();
+      expect(circulo('Negro').disabled).toBe(true); // M negro agotado
+      expect(texto()).not.toContain('Últimas unidades');
+
+      circulo('Blanco').click();
+      await estable();
+      expect(texto()).toContain('¡Últimas unidades!');
+    });
+
+    it('una prenda sin stock tiene todos los talles y colores tachados', async () => {
+      await abrir(
+        prendaCatalogo({
+          sinStock: true,
+          variantes: [variante('M', 'Negro', false), variante('L', 'Blanco', false)],
+        }),
+      );
+
+      expect(chipTalle('M').disabled).toBe(true);
+      expect(chipTalle('L').disabled).toBe(true);
+      expect(circulo('Negro').disabled).toBe(true);
+      expect(circulo('Blanco').disabled).toBe(true);
+    });
   });
 });

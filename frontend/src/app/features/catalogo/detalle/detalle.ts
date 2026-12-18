@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -7,7 +7,10 @@ import { catchError, combineLatest, map, of, switchMap, tap } from 'rxjs';
 
 import { formatearPrecio } from '../../../shared/precio';
 import { Boton } from '../../../shared/ui/boton';
+import { Chip } from '../../../shared/ui/chip';
 import { CatalogoApi, PrendaCatalogo } from '../catalogo-api';
+import { CirculoColor } from '../circulo-color';
+import { coloresDe, quedanPocas, tallesDe } from './variantes';
 
 type Estado = 'cargando' | 'listo' | 'no-disponible' | 'error';
 
@@ -21,7 +24,7 @@ type Estado = 'cargando' | 'listo' | 'no-disponible' | 'error';
  */
 @Component({
   selector: 'app-detalle',
-  imports: [Boton, RouterLink],
+  imports: [Boton, Chip, CirculoColor, RouterLink],
   templateUrl: './detalle.html',
 })
 export class Detalle {
@@ -33,6 +36,19 @@ export class Detalle {
   protected readonly estado = signal<Estado>('cargando');
   /** La foto que se está viendo (0 = la portada). */
   protected readonly fotoActual = signal(0);
+
+  // ---- Talle y color (HU-003.5): la lógica vive en variantes.ts ----
+  protected readonly talleId = signal<number | null>(null);
+  protected readonly colorId = signal<number | null>(null);
+  private readonly variantes = computed(() => this.prenda()?.variantes ?? []);
+  protected readonly talles = computed(() => tallesDe(this.variantes(), this.colorId()));
+  protected readonly colores = computed(() => coloresDe(this.variantes(), this.talleId()));
+  protected readonly quedanPocas = computed(() =>
+    quedanPocas(this.variantes(), this.talleId(), this.colorId()),
+  );
+  protected readonly colorElegido = computed(
+    () => this.colores().find((c) => c.id === this.colorId())?.nombre ?? null,
+  );
   private readonly recargas = signal(0);
   protected readonly formatearPrecio = formatearPrecio;
 
@@ -44,6 +60,8 @@ export class Detalle {
         tap(() => {
           this.estado.set('cargando');
           this.fotoActual.set(0);
+          this.talleId.set(null);
+          this.colorId.set(null);
         }),
         switchMap((id) =>
           this.api.detalle(id).pipe(
@@ -72,6 +90,15 @@ export class Detalle {
 
   protected reintentar(): void {
     this.recargas.update((n) => n + 1);
+  }
+
+  /** Tocar el elegido lo suelta; los tachados no se pueden tocar (están deshabilitados). */
+  protected elegirTalle(id: number): void {
+    this.talleId.update((actual) => (actual === id ? null : id));
+  }
+
+  protected elegirColor(id: number): void {
+    this.colorId.update((actual) => (actual === id ? null : id));
   }
 
   /** Al deslizar: qué foto quedó a la vista (cada una ocupa todo el ancho de la fila). */
