@@ -4,6 +4,19 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-18: Implementación de la 003 (catálogo público)
+
+- **El aviso de stock bajo dice siempre "¡Últimas unidades!"**, también con 1 unidad. El CA-20 pedía "Última unidad" con 1.
+  *Motivo:* el backend solo manda `pocasUnidades` (sí o no) para no exponer el número exacto (RN-2). Distinguir 1 de 2 sería mostrar el stock.
+- **`appChip` suma la variante `tachado`** (deshabilitado, tachado y apagado) para los talles sin stock. Los colores usan un componente propio del catálogo, `appCirculoColor` (`features/catalogo/circulo-color.ts`), que comparten el panel de filtros y el detalle.
+  *Motivo:* la regla de `frontend/CLAUDE.md`: a un componente base no se le pisan clases, se le agrega una variante.
+- **`formatearPrecio` pasó a `shared/precio.ts`.** `prendas-api.ts` lo reexporta, así el panel no cambió.
+  *Motivo:* el catálogo público no tiene que importar código del admin.
+- **El carrusel de fotos usa `scroll-snap` y calcula la foto actual en el evento `scroll`** (`scrollLeft / ancho`), en vez del `IntersectionObserver` del plan.
+  *Motivo:* hace lo mismo con una línea y sin observadores que limpiar, y se puede probar en jsdom.
+- **"Volver al catálogo" del detalle es el Atrás del navegador si la clienta pasó por la grilla, y un enlace a `/` si entró directo por un link.** Lo decide `CatalogoEstado.vinoDeLaGrilla()`.
+  *Motivo:* el Atrás devuelve la misma grilla y el mismo scroll (CA-15). Con un link compartido no hay grilla atrás, y el Atrás sacaría a la clienta de la página.
+
 ## 2026-12-18: Spec de la 003 (catálogo público)
 
 - **El catálogo nunca muestra el número de stock.** Los endpoints públicos dicen solo si una variante tiene stock y si le quedan pocas unidades (1 o 2: "Última unidad" o "Últimas unidades").

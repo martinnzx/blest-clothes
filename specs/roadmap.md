@@ -15,7 +15,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
   - todo el panel ya la usa.
   
   El detalle está en `specs/identidad-visual/`, y las decisiones en `MEMORY.md` (2026-12-17).
-- **Tests:** 218 de backend (con el backend de la 003) y 123 de frontend, en verde.
+- **Tests:** 218 de backend y 161 de frontend (con la 003 implementada), en verde.
 - `develop` todavía no se pasó a `main`.
 
 ### ⭐ Lo primero de la próxima sesión: la 003 (catálogo público con filtros)
@@ -38,7 +38,7 @@ Lo que ya existe y la 003 aprovecha:
   - el botón "Consultar por WhatsApp", que es de la 004 pero conviene dejarle el lugar.
 - **Rendimiento (constitution §7):** las fotos van con `loading="lazy"`, `width` y `height`, y la meta es Lighthouse mobile ≥ 90 en Performance y Accessibility.
 
-**En curso (2026-12-18):** rama `feature/003-catalogo-publico` creada y `spec.md` **aprobada** (decisiones en `MEMORY.md`, 2026-12-18). `plan.md` **aprobado**. `tasks.md` (13 tareas) **aprobado**. **El backend de la 003 está terminado** (T01 a T04, 2026-12-18, un commit por tarea): `GET /api/public/prendas`, `/prendas/{id}` y `/filtros`, sin el número de stock. 218 tests de backend en verde. Sigue la T05 (rutas, layout público y `CatalogoApi`, primera del frontend). La prueba a 360 px de la identidad visual se postergó (el usuario no la ve necesaria ahora): queda en los pendientes chicos.
+**En curso (2026-12-18):** rama `feature/003-catalogo-publico` creada y `spec.md` **aprobada** (decisiones en `MEMORY.md`, 2026-12-18). `plan.md` **aprobado**. `tasks.md` (13 tareas) **aprobado**. **El backend y el frontend de la 003 están implementados** (T01 a T11, 2026-12-18, un commit por tarea). Backend: `GET /api/public/prendas`, `/prendas/{id}` y `/filtros`, sin el número de stock. Frontend: la grilla en `/` (filtros en la URL, panel de talles y colores, "Ver más") y el detalle en `/prendas/:id` (fotos deslizables, talles y colores tachados, "¡Últimas unidades!"). 218 tests de backend y 161 de frontend en verde. **Sigue la T12:** prueba a mano a 360 px con el backend y el frontend corriendo, y Lighthouse mobile. Después la T13 (`/code-review`, documentación y PR). La rama todavía no está subida. La prueba a 360 px de la identidad visual se postergó (el usuario no la ve necesaria ahora): queda en los pendientes chicos.
 
 Para cada tarea, seguir el ciclo de `tasks.md`:
 1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí. Si dice "no expliques", se implementa directo.

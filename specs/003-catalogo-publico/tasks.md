@@ -22,6 +22,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 - [x] **T10: Elegir talle y color.** `detalle/variantes.ts` con las funciones puras: qué talles y colores se pueden elegir según lo elegido, y si queda poco. Su uso en el detalle: tachados que no se pueden elegir, "Última unidad" o "Últimas unidades", y la prenda sin stock. 🧪 Unitario de `variantes.ts` + componente. 📱 (CA-17 a CA-22).
   - **Diferencia con la spec (2026-12-18):** el aviso dice siempre "¡Últimas unidades!". El CA-20 pedía "Última unidad" con 1, pero el backend solo manda `pocasUnidades` (sí o no), justamente para no revelar el número exacto (RN-2). Distinguir 1 de 2 mostraría el stock. `appChip` suma la variante `tachado` (deshabilitado y tachado), según la regla de `frontend/CLAUDE.md`.
 - [x] **T11: Volver del detalle sin perder la grilla.** 💡 `catalogo-estado.ts` (la clave de los filtros, las prendas cargadas y la página) y `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })` en `app.config.ts`. 🧪 Al volver con la misma clave, no se pide de nuevo. 📱 (CA-15).
+  - **Resultado del frontend (2026-12-18):** T05 a T11 con un commit cada una, 161 tests de frontend (38 nuevos) y el build sin errores. Detalles: el carrusel calcula la foto actual en el evento `scroll` en vez de `IntersectionObserver` (MEMORY.md). "Volver al catálogo" es el Atrás del navegador solo si la clienta pasó por la grilla. En la T11 también se corrigió el texto "Color: Negro" del detalle (T10), que Prettier había partido en dos líneas.
 
 ## Cierre
 
