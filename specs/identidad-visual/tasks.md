@@ -39,7 +39,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - `input[appEntrada]`, `select[appEntrada]` y `textarea[appEntrada]`, con el borde de error cuando tienen `aria-invalid="true"`.
   - `<app-campo>`, con `etiqueta`, `para`, `error` y `ayuda`.
   - 🧪 El label queda asociado por `for` y el error aparece con `id="{para}-error"`, solo cuando hay error.
-- [ ] **T05: Chip y aviso.**
+- [x] **T05: Chip y aviso.** Hecho. El chip mide 44 px (el plan decía 40 más separación; se prefirió cumplir los 44 de la constitution sin depender del espacio).
   - `button[appChip]`, con `seleccionado` y `aria-pressed`.
   - El aviso (`aviso.ts`) pasa a los tokens.
   - 🧪 El chip cambia `aria-pressed` y su estilo de seleccionado. Los tests del aviso siguen en verde.
