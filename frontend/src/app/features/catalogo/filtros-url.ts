@@ -21,7 +21,7 @@ export function desdeUrl(params: ParamMap): FiltrosCatalogo {
   const orden = params.get('orden');
   return {
     q: params.get('q')?.trim() ?? '',
-    categoriaId: id(params.get('categoriaId')),
+    categoriaId: idDeUrl(params.get('categoriaId')),
     talleIds: ids(params.getAll('talleId')),
     colorIds: ids(params.getAll('colorId')),
     orden: ORDENES.includes(orden as Orden) ? (orden as Orden) : 'nuevas',
@@ -64,11 +64,17 @@ export function hayFiltros(filtros: FiltrosCatalogo): boolean {
   return filtros.q !== '' || filtros.categoriaId !== null || cantidadDeFiltros(filtros) > 0;
 }
 
-function id(valor: string | null): number | null {
+/**
+ * Un id de la URL: solo un entero positivo que entre sin redondeos en un número de JavaScript (y en
+ * el Long del backend). Cualquier otra cosa ("12abc", "0", 20 dígitos) es null: el backend la
+ * rechazaría con un 400, y la pantalla quedaría en un error que "Reintentar" no arregla.
+ */
+export function idDeUrl(valor: string | null): number | null {
   if (valor === null || !/^\d+$/.test(valor)) return null;
-  return Number(valor);
+  const numero = Number(valor);
+  return Number.isSafeInteger(numero) && numero > 0 ? numero : null;
 }
 
 function ids(valores: string[]): number[] {
-  return [...new Set(valores.map(id).filter((v): v is number => v !== null))];
+  return [...new Set(valores.map(idDeUrl).filter((v): v is number => v !== null))];
 }

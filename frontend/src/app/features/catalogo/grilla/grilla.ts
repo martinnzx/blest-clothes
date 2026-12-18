@@ -90,6 +90,8 @@ export class Grilla {
   protected readonly ultima = signal(true);
   protected readonly cargandoMas = signal(false);
   protected readonly errorMas = signal(false);
+  /** Cuenta las cargas desde la página 0. No es una signal: no se muestra, solo identifica la grilla actual. */
+  private carga = 0;
 
   /** Las tarjetas grises mientras carga (CA-27). */
   protected readonly esqueletos = Array.from({ length: 6 }, (_, i) => i);
@@ -129,7 +131,13 @@ export class Grilla {
       .pipe(
         // El primer pedido sobra si lo guardado ya está en pantalla. "Reintentar" (vez > 0) pide siempre.
         filter(({ filtros, vez }) => !(guardada && vez === 0 && clave(filtros) === guardada.clave)),
-        tap(() => this.estado.set('cargando')),
+        tap(() => {
+          this.estado.set('cargando');
+          this.carga++;
+          // Lo de "Ver más" era de la grilla anterior: su error o su "Cargando…" no siguen en la nueva
+          this.cargandoMas.set(false);
+          this.errorMas.set(false);
+        }),
         switchMap(({ filtros }) => this.api.listar(filtros, 0).pipe(catchError(() => of(null)))),
         takeUntilDestroyed(),
       )
@@ -160,14 +168,19 @@ export class Grilla {
     const filtros = this.filtros();
     this.cargandoMas.set(true);
     this.errorMas.set(false);
+    // Si mientras tanto se cargó otra grilla (aunque sea con los mismos filtros), la respuesta, buena
+    // o mala, es de la anterior: se ignora
+    const carga = this.carga;
+    const sigueIgual = () => carga === this.carga;
     this.api.listar(filtros, this.pagina() + 1).subscribe({
       next: (pagina) => {
+        if (!sigueIgual()) return;
         this.cargandoMas.set(false);
-        if (clave(filtros) !== clave(this.filtros())) return; // mientras tanto cambiaron los filtros
         this.tarjetas.update((anteriores) => [...anteriores, ...pagina.contenido]);
         this.mostrarPagina(pagina);
       },
       error: () => {
+        if (!sigueIgual()) return;
         this.cargandoMas.set(false);
         this.errorMas.set(true);
       },

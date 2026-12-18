@@ -158,6 +158,40 @@ describe('Grilla del catálogo', () => {
     expect(nombres()).toEqual(['Prenda 1']);
   });
 
+  it('al cambiar los filtros no queda el error ni el "Cargando…" de "Ver más"', async () => {
+    await abrir('/', pagina([tarjeta(1)], 0, false));
+
+    // "Ver más" falla, y la clienta toca otra categoría
+    boton('Ver más')!.click();
+    await estable();
+    pedidoListado().flush(null, { status: 500, statusText: 'Error' });
+    await estable();
+    expect(texto()).toContain('No pudimos cargar más prendas');
+
+    chipCategoria('Tops').click();
+    await estable();
+    pedidoListado().flush(pagina([tarjeta(3)], 0, false));
+    await estable();
+    expect(texto()).not.toContain('No pudimos cargar más prendas');
+
+    // "Ver más" queda cargando, la clienta toca otra categoría, y el pedido viejo falla tarde
+    boton('Ver más')!.click();
+    await estable();
+    const viejo = pedidoListado();
+    chipCategoria('Jeans').click();
+    await estable();
+    const nuevo = backend.match((r) => r.url === '/api/public/prendas').at(-1)!;
+    nuevo.flush(pagina([tarjeta(4)], 0, false));
+    await estable();
+    expect(boton('Ver más')?.disabled).toBe(false);
+
+    viejo.flush(null, { status: 500, statusText: 'Error' });
+    await estable();
+    expect(nombres()).toEqual(['Prenda 4']);
+    expect(texto()).not.toContain('No pudimos cargar más prendas');
+    expect(boton('Ver más')?.disabled).toBe(false);
+  });
+
   it('lee los filtros de la URL y los manda al backend', async () => {
     harness = await RouterTestingHarness.create(
       '/?categoriaId=2&talleId=10&talleId=11&orden=precio-asc&q=top',

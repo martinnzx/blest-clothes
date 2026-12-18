@@ -1,6 +1,14 @@
 import { convertToParamMap } from '@angular/router';
 
-import { SIN_FILTROS, aUrl, cantidadDeFiltros, clave, desdeUrl, hayFiltros } from './filtros-url';
+import {
+  SIN_FILTROS,
+  aUrl,
+  cantidadDeFiltros,
+  clave,
+  desdeUrl,
+  hayFiltros,
+  idDeUrl,
+} from './filtros-url';
 
 describe('Filtros en la URL', () => {
   it('lee todos los filtros de la URL', () => {
@@ -29,6 +37,20 @@ describe('Filtros en la URL', () => {
     );
 
     expect(filtros).toEqual({ ...SIN_FILTROS, talleIds: [2] });
+  });
+
+  it('un id solo vale si es un entero positivo que el backend acepta', () => {
+    expect(idDeUrl('7')).toBe(7);
+    expect(idDeUrl('12abc')).toBeNull();
+    expect(idDeUrl('0')).toBeNull();
+    expect(idDeUrl('-3')).toBeNull();
+    expect(idDeUrl('99999999999999999999')).toBeNull(); // no entra en un Long
+    expect(idDeUrl(null)).toBeNull();
+
+    const filtros = desdeUrl(
+      convertToParamMap({ categoriaId: '99999999999999999999', colorId: ['0', '5'] }),
+    );
+    expect(filtros).toEqual({ ...SIN_FILTROS, colorIds: [5] });
   });
 
   it('escribe solo lo que tiene valor y es reversible', () => {

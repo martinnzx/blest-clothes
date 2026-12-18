@@ -84,6 +84,18 @@ describe('Detalle de una prenda', () => {
     expect(volver?.getAttribute('href')).toBe('/');
   });
 
+  it('un link mal copiado dice que no está disponible, sin preguntarle al backend', async () => {
+    harness = await RouterTestingHarness.create();
+    for (const direccion of ['/prendas/12abc', '/prendas/99999999999999999999']) {
+      await harness.navigateByUrl(direccion);
+      await estable();
+
+      backend.expectNone(() => true); // ningún pedido: el backend contestaría 400, no 404
+      expect(texto()).toContain('Esta prenda ya no está disponible');
+      expect(texto()).not.toContain('Reintentar');
+    }
+  });
+
   it('otro error muestra "Reintentar", que vuelve a pedir', async () => {
     harness = await RouterTestingHarness.create('/prendas/7');
     await estable();

@@ -12,6 +12,7 @@ import { Chip } from '../../../shared/ui/chip';
 import { CatalogoApi, PrendaCatalogo } from '../catalogo-api';
 import { CatalogoEstado } from '../catalogo-estado';
 import { CirculoColor } from '../circulo-color';
+import { idDeUrl } from '../filtros-url';
 import { avisoDe, coloresDe, tallesDe } from './variantes';
 
 type Estado = 'cargando' | 'listo' | 'no-disponible' | 'error';
@@ -61,7 +62,7 @@ export class Detalle {
     // El id de la URL, y otra vez el mismo cada vez que se toca "Reintentar"
     combineLatest([this.route.paramMap, toObservable(this.recargas)])
       .pipe(
-        map(([params]) => Number(params.get('id'))),
+        map(([params]) => idDeUrl(params.get('id'))),
         tap(() => {
           this.estado.set('cargando');
           this.fotoActual.set(0);
@@ -69,16 +70,19 @@ export class Detalle {
           this.colorId.set(null);
         }),
         switchMap((id) =>
-          this.api.detalle(id).pipe(
-            map((prenda): PrendaCatalogo | Estado => prenda),
-            catchError((error: unknown) =>
-              of<Estado>(
-                error instanceof HttpErrorResponse && error.status === 404
-                  ? 'no-disponible'
-                  : 'error',
+          // Un link mal copiado ("/prendas/12abc") no se le pregunta al backend: no existe (CA-25)
+          id === null
+            ? of<Estado>('no-disponible')
+            : this.api.detalle(id).pipe(
+                map((prenda): PrendaCatalogo | Estado => prenda),
+                catchError((error: unknown) =>
+                  of<Estado>(
+                    error instanceof HttpErrorResponse && error.status === 404
+                      ? 'no-disponible'
+                      : 'error',
+                  ),
+                ),
               ),
-            ),
-          ),
         ),
         takeUntilDestroyed(),
       )
