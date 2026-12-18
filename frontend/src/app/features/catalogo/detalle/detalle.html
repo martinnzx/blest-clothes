@@ -1,0 +1,102 @@
+<a appBoton variante="texto" routerLink="/" class="-ml-3 mb-2">← Volver al catálogo</a>
+
+@switch (estado()) {
+  @case ('cargando') {
+    <div
+      class="flex animate-pulse flex-col gap-4 md:grid md:grid-cols-2 md:gap-8"
+      aria-hidden="true"
+    >
+      <div class="aspect-[3/4] w-full rounded-lg bg-marca-suave"></div>
+      <div class="flex flex-col gap-3">
+        <div class="h-8 w-3/4 rounded bg-borde"></div>
+        <div class="h-6 w-1/3 rounded bg-borde"></div>
+        <div class="h-20 w-full rounded bg-borde"></div>
+      </div>
+    </div>
+    <p class="sr-only" role="status">Cargando la prenda…</p>
+  }
+  @case ('no-disponible') {
+    <!-- CA-25: un link viejo o de una prenda que ya no está -->
+    <div class="flex flex-col items-center gap-4 py-12 text-center">
+      <h2 class="font-serif text-2xl font-medium text-tinta">Esta prenda ya no está disponible</h2>
+      <p class="text-tinta-suave">Pero hay muchas más esperándote en el catálogo.</p>
+      <a appBoton routerLink="/">Ver el catálogo</a>
+    </div>
+  }
+  @case ('error') {
+    <div
+      role="alert"
+      class="flex flex-col gap-3 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
+    >
+      <p>No pudimos cargar la prenda. Revisá la conexión y probá de nuevo.</p>
+      <button appBoton variante="peligro" type="button" (click)="reintentar()" class="self-start">
+        Reintentar
+      </button>
+    </div>
+  }
+  @case ('listo') {
+    @if (prenda(); as prenda) {
+      <article class="flex flex-col gap-5 md:grid md:grid-cols-2 md:items-start md:gap-8">
+        <!-- Fotos: se deslizan con el dedo (scroll-snap). -mx-4: llegan al borde de la pantalla en el celular -->
+        <div class="-mx-4 flex flex-col gap-2 md:mx-0">
+          <ul
+            class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] md:rounded-lg"
+            aria-label="Fotos de la prenda"
+            (scroll)="alDeslizar($event)"
+          >
+            @for (foto of prenda.fotos; track foto.id; let i = $index) {
+              <li class="w-full shrink-0 snap-center">
+                <!-- La primera carga ya (es lo primero que se ve); las demás, cuando se acercan -->
+                <img
+                  [src]="foto.url"
+                  [alt]="prenda.nombre + ', foto ' + (i + 1) + ' de ' + prenda.fotos.length"
+                  width="600"
+                  height="800"
+                  [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+                  [attr.fetchpriority]="i === 0 ? 'high' : null"
+                  class="aspect-[3/4] w-full bg-marca-suave object-cover"
+                />
+              </li>
+            }
+          </ul>
+          @if (prenda.fotos.length > 1) {
+            <div class="flex justify-center gap-1.5" aria-hidden="true">
+              @for (foto of prenda.fotos; track foto.id; let i = $index) {
+                <span
+                  class="size-2 rounded-full"
+                  [class.bg-marca]="i === fotoActual()"
+                  [class.bg-borde-fuerte]="i !== fotoActual()"
+                ></span>
+              }
+            </div>
+            <p class="sr-only" aria-live="polite">
+              Foto {{ fotoActual() + 1 }} de {{ prenda.fotos.length }}
+            </p>
+          }
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-1">
+            <p class="text-sm tracking-wide text-tinta-suave uppercase">{{ prenda.categoria }}</p>
+            <h2 class="font-serif text-3xl font-medium text-tinta">{{ prenda.nombre }}</h2>
+            <p class="font-serif text-2xl text-tinta">{{ formatearPrecio(prenda.precio) }}</p>
+            @if (prenda.sinStock) {
+              <p
+                class="self-start rounded-full bg-alerta-suave px-3 py-1 text-sm font-medium text-alerta"
+              >
+                Sin stock
+              </p>
+            }
+          </div>
+
+          @if (prenda.descripcion) {
+            <p class="whitespace-pre-line text-tinta-suave">{{ prenda.descripcion }}</p>
+          }
+
+          <!-- CA-16: acá va el botón "Consultar por WhatsApp" de la 004 -->
+          <div class="min-h-11" data-lugar="whatsapp"></div>
+        </div>
+      </article>
+    }
+  }
+}
