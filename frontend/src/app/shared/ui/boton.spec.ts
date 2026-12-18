@@ -60,6 +60,11 @@ describe('Boton', () => {
     host.variante.set('secundario');
     fixture.detectChanges();
     expect(boton.classList).toContain('border-borde-fuerte');
+
+    host.variante.set('icono');
+    fixture.detectChanges();
+    expect(boton.classList).toContain('min-w-11');
+    expect(boton.classList).not.toContain('px-5');
   });
 
   it('el ancho completo ocupa toda la fila', () => {

@@ -1,20 +1,26 @@
 import { Directive, computed, input } from '@angular/core';
 
-/** principal: la acción más importante de la pantalla (una sola). peligro: borrar. texto: una acción menor, como "Volver". */
-export type VarianteBoton = 'principal' | 'secundario' | 'peligro' | 'texto';
+/**
+ * principal: la acción más importante de la pantalla (una sola). peligro: borrar.
+ * texto: una acción menor, como "Volver". icono: un botón cuadrado de 44 px con un símbolo (↑ ↓); lleva aria-label.
+ */
+export type VarianteBoton = 'principal' | 'secundario' | 'peligro' | 'texto' | 'icono';
 export type AnchoBoton = 'normal' | 'completo';
 
 // Las clases van escritas enteras para que Tailwind las encuentre (frontend/CLAUDE.md)
 const BASE =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full text-base font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+// El tamaño de letra y el padding van en cada variante, no en BASE: así ninguna pisa a otra clase del mismo tipo
 
 const VARIANTES: Record<VarianteBoton, string> = {
-  principal: 'bg-marca px-5 text-blanco hover:bg-marca-oscura active:bg-marca-oscura',
+  principal: 'bg-marca px-5 text-base text-blanco hover:bg-marca-oscura active:bg-marca-oscura',
   secundario:
-    'border border-borde-fuerte bg-superficie px-5 text-tinta hover:bg-fondo active:bg-marca-suave',
+    'border border-borde-fuerte bg-superficie px-5 text-base text-tinta hover:bg-fondo active:bg-marca-suave',
   peligro:
-    'border border-error bg-superficie px-5 text-error hover:bg-error-suave active:bg-error-suave',
-  texto: 'px-3 text-marca underline-offset-4 hover:underline',
+    'border border-error bg-superficie px-5 text-base text-error hover:bg-error-suave active:bg-error-suave',
+  texto: 'px-3 text-base text-marca underline-offset-4 hover:underline',
+  icono:
+    'min-w-11 border border-borde-fuerte bg-superficie text-lg text-tinta hover:bg-fondo active:bg-marca-suave',
 };
 
 /**

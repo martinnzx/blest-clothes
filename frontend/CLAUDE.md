@@ -41,3 +41,12 @@ src/app/
 - Primero se escriben las clases sin prefijo (celular) y después las mejoras con `sm:`, `md:`, `lg:`.
 - Nunca armar nombres de clase concatenando strings: Tailwind no los detecta.
 - Si un bloque de clases se repite, se extrae un componente en `shared/ui/` (no usar `@apply`).
+- **Componentes base de `shared/ui/`:** van como atributos sobre los elementos nativos, para que sigan siendo botones, inputs y enlaces de verdad:
+  - `<button appBoton>` y `<a appBoton>`, con `variante` (`principal`, `secundario`, `peligro`, `texto` o `icono`) y `ancho`;
+  - `<input appEntrada>`, que también sirve para `select` y `textarea`;
+  - `<button appChip [seleccionado]>`;
+  - `<app-campo etiqueta para [error]>`, que envuelve al control;
+  - `<app-logo>`.
+  
+  Una pantalla nueva los usa, no repite las clases.
+- **A un componente base solo se le suman clases de ubicación** (`self-start`, `flex-1`, `mt-4`, `w-full`), nunca clases que compitan con las suyas (`px-*`, `min-h-*`, `text-*`, `bg-*`). Cuando dos clases tocan la misma propiedad, gana la que Tailwind generó después en el CSS, y ese orden no es confiable. Si hace falta otro aspecto, se agrega una variante al componente, como pasó con `icono`.

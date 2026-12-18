@@ -54,7 +54,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - Todo usando `Campo`, `Entrada` y `Boton`.
   - 🧪 Los specs existentes siguen en verde.
   - `grep` de clases viejas en estas pantallas: tiene que dar cero.
-- [ ] **T07: Listas.** 📱
+- [x] **T07: Listas.** 📱 Hecho. Hallazgo: sumarle a un botón base clases que compiten con las suyas (`px-0`, `text-lg`, `min-h-14`) no es confiable, porque gana la que Tailwind generó después. Se agregó la variante `icono` (las flechas ↑↓), se sacó el `min-h-14` del inicio y quedó la regla en `frontend/CLAUDE.md`.
   - `ListaEditable`, que es una sola para las tres listas, con los componentes base.
   - El selector de color nativo se mantiene.
   - 🧪 Los specs existentes siguen en verde.

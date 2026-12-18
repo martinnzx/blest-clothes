@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { Boton } from '../../../../shared/ui/boton';
+import { Entrada } from '../../../../shared/ui/entrada';
 import { erroresPorCampo, mensajeDeError } from '../../../../core/api/errores';
 import { ListasApi } from '../listas-api';
 import { ConfigLista, Elemento, TipoLista, configDe } from './config';
@@ -14,7 +16,7 @@ import { ConfigLista, Elemento, TipoLista, configDe } from './config';
  */
 @Component({
   selector: 'app-lista-editable',
-  imports: [RouterLink],
+  imports: [RouterLink, Boton, Entrada],
   templateUrl: './lista-editable.html',
 })
 export class ListaEditable {
