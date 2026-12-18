@@ -1,6 +1,64 @@
 <section class="flex flex-col gap-4">
   <h2 class="font-serif text-3xl font-medium text-tinta italic">Nuestras prendas</h2>
 
+  <!-- Chips de categoría que se deslizan de costado (CA-6). -mx-4 px-4: el deslizado llega al borde de la pantalla -->
+  @if (disponibles().categorias.length > 0) {
+    <div
+      role="group"
+      aria-label="Categoría"
+      class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
+    >
+      <button
+        appChip
+        type="button"
+        [seleccionado]="filtros().categoriaId === null"
+        (click)="elegirCategoria(null)"
+      >
+        Todo
+      </button>
+      @for (categoria of disponibles().categorias; track categoria.id) {
+        <button
+          appChip
+          type="button"
+          [seleccionado]="filtros().categoriaId === categoria.id"
+          (click)="elegirCategoria(categoria.id)"
+        >
+          {{ categoria.nombre }}
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Buscador y orden: una columna en el celular, una fila desde sm -->
+  <div class="flex flex-col gap-2 sm:flex-row">
+    <input
+      appEntrada
+      type="search"
+      enterkeyhint="search"
+      autocomplete="off"
+      aria-label="Buscar por nombre"
+      placeholder="Buscar por nombre"
+      class="sm:flex-1"
+      [value]="texto()"
+      (input)="escribir($event)"
+    />
+    <div class="flex gap-2">
+      <select appEntrada aria-label="Ordenar" class="flex-1 sm:w-48" (change)="ordenar($event)">
+        @for (orden of ordenes; track orden.valor) {
+          <option [value]="orden.valor" [selected]="filtros().orden === orden.valor">
+            {{ orden.nombre }}
+          </option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (hayFiltros()) {
+    <button appBoton variante="texto" type="button" class="self-start" (click)="limpiar()">
+      Limpiar filtros
+    </button>
+  }
+
   @switch (estado()) {
     @case ('cargando') {
       <!-- Tarjetas grises con la forma de las de verdad: la grilla no salta al cargar (CA-27) -->
@@ -28,7 +86,17 @@
     }
     @case ('listo') {
       @if (tarjetas().length === 0) {
-        <p class="py-6 text-center text-tinta-suave">Todavía no hay prendas para mostrar.</p>
+        @if (hayFiltros()) {
+          <!-- Nunca una pantalla vacía: el mensaje y la salida (CA-11) -->
+          <div class="flex flex-col items-center gap-3 py-8 text-center">
+            <p class="text-tinta-suave">No encontramos prendas con estos filtros.</p>
+            <button appBoton variante="secundario" type="button" (click)="limpiar()">
+              Limpiar filtros
+            </button>
+          </div>
+        } @else {
+          <p class="py-6 text-center text-tinta-suave">Todavía no hay prendas para mostrar.</p>
+        }
       }
 
       <!-- 2 columnas desde el celular (excepción de la constitution §7), más en pantallas grandes -->

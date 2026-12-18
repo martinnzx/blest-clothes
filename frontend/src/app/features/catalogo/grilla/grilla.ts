@@ -1,30 +1,74 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, of, switchMap, tap } from 'rxjs';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  map,
+  of,
+  skip,
+  switchMap,
+  tap,
+} from 'rxjs';
 
 import { Pagina } from '../../../core/api/pagina';
 import { Boton } from '../../../shared/ui/boton';
-import { CatalogoApi, FiltrosCatalogo, TarjetaCatalogo } from '../catalogo-api';
-import { SIN_FILTROS } from '../filtros-url';
+import { Chip } from '../../../shared/ui/chip';
+import { Entrada } from '../../../shared/ui/entrada';
+import {
+  CatalogoApi,
+  FiltrosCatalogo,
+  FiltrosDisponibles,
+  Orden,
+  TarjetaCatalogo,
+} from '../catalogo-api';
+import { SIN_FILTROS, aUrl, clave, desdeUrl, hayFiltros } from '../filtros-url';
 import { Tarjeta } from './tarjeta';
 
 /**
- * La grilla del catálogo (HU-003.1): 2 columnas en el celular (excepción de la constitution §7,
- * MEMORY.md 2026-12-18), de a 12 prendas con "Ver más".
+ * La grilla del catálogo (HU-003.1 a HU-003.3): 2 columnas en el celular (excepción de la
+ * constitution §7, MEMORY.md 2026-12-18), de a 12 prendas con "Ver más".
  *
- * Cómo viajan los cambios: filtros ──switchMap──▶ GET /api/public/prendas?...&page=0.
- * switchMap descarta la respuesta vieja si los filtros cambian mientras viaja.
+ * La URL es la fuente de verdad (CA-24): la pantalla LEE los filtros de los query params y, cuando
+ * la clienta toca algo, no cambia un signal propio sino la URL. Así, lo que se ve es siempre lo que
+ * dice la URL, y compartirla muestra lo mismo en otro celular.
+ *
+ *   toque ──router.navigate(queryParams, replaceUrl)──▶ URL ──queryParamMap──▶ filtros ──switchMap──▶ GET
+ *
+ * replaceUrl: cada toque de chip reemplaza la entrada del historial en vez de sumar una, así el
+ * botón Atrás del celular sale del catálogo en vez de deshacer filtro por filtro.
  */
 @Component({
   selector: 'app-grilla',
-  imports: [Boton, Tarjeta],
+  imports: [Boton, Chip, Entrada, Tarjeta],
   templateUrl: './grilla.html',
 })
 export class Grilla {
   private readonly api = inject(CatalogoApi);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
-  /** Lo que eligió la clienta. */
-  protected readonly filtros = signal<FiltrosCatalogo>(SIN_FILTROS);
+  /** Lo que dice la URL. Solo cambia si cambian los filtros (no por otros cambios de la URL). */
+  protected readonly filtros = toSignal(
+    this.route.queryParamMap.pipe(
+      map(desdeUrl),
+      distinctUntilChanged((a, b) => clave(a) === clave(b)),
+    ),
+    { initialValue: SIN_FILTROS },
+  );
+  protected readonly hayFiltros = computed(() => hayFiltros(this.filtros()));
+
+  /** Lo que está escrito en el buscador, letra por letra. Va a la URL 300 ms después de la última tecla. */
+  protected readonly texto = signal(desdeUrl(this.route.snapshot.queryParamMap).q);
+
+  /** Las opciones de filtro. Si no cargan, los chips no se muestran y la grilla anda igual. */
+  protected readonly disponibles = signal<FiltrosDisponibles>({
+    categorias: [],
+    talles: [],
+    colores: [],
+  });
+
   /** Se incrementa con "Reintentar" para volver a pedir con los mismos filtros. */
   private readonly recargas = signal(0);
   /** Un objeto nuevo en cada recarga: si fuera el mismo filtros(), el computed no avisaría el cambio. */
@@ -37,10 +81,21 @@ export class Grilla {
   protected readonly cargandoMas = signal(false);
   protected readonly errorMas = signal(false);
 
-  /** Las tarjetas grises mientras carga (CA-27): tantas como entran en una página. */
+  /** Las tarjetas grises mientras carga (CA-27). */
   protected readonly esqueletos = Array.from({ length: 6 }, (_, i) => i);
 
+  protected readonly ordenes: { valor: Orden; nombre: string }[] = [
+    { valor: 'nuevas', nombre: 'Más nuevas' },
+    { valor: 'precio-asc', nombre: 'Menor precio' },
+    { valor: 'precio-desc', nombre: 'Mayor precio' },
+  ];
+
   constructor() {
+    this.api.filtros().subscribe({
+      next: (disponibles) => this.disponibles.set(disponibles),
+      error: () => {}, // sin opciones de filtro la grilla igual se puede usar
+    });
+
     toObservable(this.pedido)
       .pipe(
         tap(() => this.estado.set('cargando')),
@@ -56,6 +111,17 @@ export class Grilla {
         this.mostrarPagina(pagina);
         this.estado.set('listo');
       });
+
+    // El buscador: espera a que la clienta deje de escribir (CA-9). skip(1): el valor inicial ya está en la URL.
+    toObservable(this.texto)
+      .pipe(
+        skip(1),
+        debounceTime(300),
+        map((t) => t.trim()),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe((q) => this.cambiar({ q }));
   }
 
   /** Trae las 12 siguientes y las suma abajo, sin perder las que ya se ven (CA-3). */
@@ -66,7 +132,7 @@ export class Grilla {
     this.api.listar(filtros, this.pagina() + 1).subscribe({
       next: (pagina) => {
         this.cargandoMas.set(false);
-        if (filtros !== this.filtros()) return; // mientras tanto cambiaron los filtros
+        if (clave(filtros) !== clave(this.filtros())) return; // mientras tanto cambiaron los filtros
         this.tarjetas.update((anteriores) => [...anteriores, ...pagina.contenido]);
         this.mostrarPagina(pagina);
       },
@@ -79,6 +145,34 @@ export class Grilla {
 
   protected reintentar(): void {
     this.recargas.update((n) => n + 1);
+  }
+
+  /** null es "Todo" (CA-6). */
+  protected elegirCategoria(categoriaId: number | null): void {
+    this.cambiar({ categoriaId });
+  }
+
+  protected escribir(evento: Event): void {
+    this.texto.set((evento.target as HTMLInputElement).value);
+  }
+
+  protected ordenar(evento: Event): void {
+    this.cambiar({ orden: (evento.target as HTMLSelectElement).value as Orden });
+  }
+
+  /** Vuelve a todo el catálogo, manteniendo el orden elegido (CA-10, CA-11). */
+  protected limpiar(): void {
+    this.texto.set('');
+    this.cambiar({ ...SIN_FILTROS, orden: this.filtros().orden });
+  }
+
+  /** Cambia la URL; la grilla se actualiza sola porque lee de ahí. */
+  protected cambiar(cambios: Partial<FiltrosCatalogo>): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: aUrl({ ...this.filtros(), ...cambios }),
+      replaceUrl: true,
+    });
   }
 
   private mostrarPagina(pagina: Pagina<TarjetaCatalogo>): void {
