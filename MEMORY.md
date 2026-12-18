@@ -6,6 +6,9 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ## 2026-12-18: Implementación de la 003 (catálogo público)
 
+- **Los ids de la URL del catálogo se validan en el frontend con `idDeUrl`** (`filtros-url.ts`): solo un entero positivo que entre sin redondeos en un número de JavaScript. Un id inválido en `/prendas/:id` muestra "Esta prenda ya no está disponible" sin llamar al backend, y en los filtros de la grilla se ignora. Salió del code review de la T13.
+  *Motivo:* el backend contesta 400 a un id que no es un `Long`, y la pantalla quedaba en un error con "Reintentar" que nunca funcionaba. Para la clienta, un link roto es una prenda que no existe (CA-25).
+
 - **El aviso de stock bajo es un enum, `AvisoStock`: `ULTIMA_UNIDAD` (queda 1), `ULTIMAS_UNIDADES` (quedan 2) o `null`**, en lugar del booleano `pocasUnidades` del plan. El detalle muestra "¡Última unidad!" o "¡Últimas unidades!", como pide el CA-20. Primero se implementó con el booleano y un solo texto; el usuario eligió corregirlo el mismo día.
   *Motivo:* la spec aprobada ya aceptaba "Última unidad". Avisar que queda 1 no revela nada sensible: lo que se protege es el inventario completo (RN-2), y con 3 unidades o más no sale ningún aviso.
 - **`appChip` suma la variante `tachado`** (deshabilitado, tachado y apagado) para los talles sin stock. Los colores usan un componente propio del catálogo, `appCirculoColor` (`features/catalogo/circulo-color.ts`), que comparten el panel de filtros y el detalle.

@@ -15,30 +15,21 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
   - todo el panel ya la usa.
   
   El detalle está en `specs/identidad-visual/`, y las decisiones en `MEMORY.md` (2026-12-17).
-- **Tests:** 218 de backend y 162 de frontend (con la 003 implementada), en verde.
-- `develop` todavía no se pasó a `main`.
+- **La 003 (catálogo público con filtros) está implementada y probada** en la rama `feature/003-catalogo-publico` (T01 a T12, 2026-12-18, un commit por tarea más un `fix(003)`):
+  - backend: `GET /api/public/prendas` (filtros combinables, orden con las prendas sin stock al final, de a 12), `/prendas/{id}` y `/filtros`, sin el número de stock;
+  - frontend: la grilla en `/` (filtros, búsqueda y orden en la URL, panel de talles y colores, "Ver más") y el detalle en `/prendas/:id` (fotos deslizables, talles y colores tachados, "¡Última unidad!" o "¡Últimas unidades!", volver con el mismo scroll);
+  - prueba manual a 360 px OK. Lighthouse con `npm start`: Accessibility 100 y Performance 60, a repetir con el build de producción (pendientes chicos).
 
-### ⭐ Lo primero de la próxima sesión: la 003 (catálogo público con filtros)
-**Rama nueva desde `develop`:** `feature/003-catalogo-publico`. Primero `spec.md`, después `plan.md` y `tasks.md`, cada uno aprobado por el usuario antes de pasar al siguiente. No se escribe código sin la spec y el plan aprobados.
+  El detalle está en `specs/003-catalogo-publico/`, y las decisiones en `MEMORY.md` (2026-12-18).
+- **Tests:** 218 de backend y 165 de frontend, en verde.
+- **Git:** la rama de la 003 todavía no está subida ni tiene PR. `develop` todavía no se pasó a `main`.
+- En la base local hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva).
 
-Lo que ya existe y la 003 aprovecha:
-- **Datos:**
-  - las prendas con `activa`: solo las activas se muestran;
-  - las variantes con su stock;
-  - las fotos, con URL pública en `/api/public/fotos/**` y caché de 1 año;
-  - la búsqueda sin tildes (`unaccent`) del listado admin (`PrendaSpecs`).
-- **Falta en el backend:** endpoints públicos, sin token, para listar las prendas activas con filtros (por ejemplo, categoría, talle y color) y para ver el detalle de una. La spec decide qué se muestra:
-  - ¿el stock exacto o solo "hay" o "no hay"?
-  - ¿los talles y colores sin stock?
-- **Diseño:** la propuesta "A. Bordó satinado" del lienzo (https://claude.ai/artifact/1sHsvct7sGqSGBNNgw9AzF) ya muestra la grilla del catálogo y el detalle de una prenda a 360 px:
-  - el logo `grande`;
-  - un título en cursiva de Bodoni (falta importar `@fontsource-variable/bodoni-moda/opsz-italic.css`);
-  - chips para filtrar y para elegir el talle;
-  - círculos para los colores;
-  - el botón "Consultar por WhatsApp", que es de la 004 pero conviene dejarle el lugar.
-- **Rendimiento (constitution §7):** las fotos van con `loading="lazy"`, `width` y `height`, y la meta es Lighthouse mobile ≥ 90 en Performance y Accessibility.
-
-**En curso (2026-12-18):** rama `feature/003-catalogo-publico` creada y `spec.md` **aprobada** (decisiones en `MEMORY.md`, 2026-12-18). `plan.md` **aprobado**. `tasks.md` (13 tareas) **aprobado**. **El backend y el frontend de la 003 están implementados** (T01 a T11, 2026-12-18, un commit por tarea). Backend: `GET /api/public/prendas`, `/prendas/{id}` y `/filtros`, sin el número de stock. Frontend: la grilla en `/` (filtros en la URL, panel de talles y colores, "Ver más") y el detalle en `/prendas/:id` (fotos deslizables, talles y colores tachados, "¡Últimas unidades!"). 218 tests de backend y 162 de frontend en verde. **T12 hecha** (prueba a mano a 360 px OK; Lighthouse con `npm start`: Accessibility 100, Performance 60, a repetir con el build de producción). **Sigue la T13:** `/code-review`, documentación y PR a `develop`. La rama todavía no está subida. La prueba a 360 px de la identidad visual se postergó (el usuario no la ve necesaria ahora): queda en los pendientes chicos.
+### ⭐ Lo primero de la próxima sesión: la T13 de la 003 (revisión y PR)
+1. ~~Correr `/code-review` y resolver los hallazgos~~ → hecho el 2026-12-18: 2 hallazgos, corregidos (ver `tasks.md`).
+2. Repasar toda la documentación y la memoria (`tasks.md`, este roadmap, `MEMORY.md`, la constitution y los `CLAUDE.md`).
+3. Con el visto bueno del usuario: push de la rama, PR a `develop` y esperar el CI en verde.
+4. Al mergear: la 003 pasa a ✅ en la tabla del MVP y sigue la **004 (botón de WhatsApp)**, con rama nueva desde `develop` y el ciclo spec → plan → tasks. El detalle ya le dejó el lugar al botón.
 
 Para cada tarea, seguir el ciclo de `tasks.md`:
 1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí. Si dice "no expliques", se implementa directo.
@@ -103,7 +94,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 001 | Auth admin | `specs/001-auth-admin/` | ✅ |
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ✅ (PR #8, 2026-12-18) |
 | — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | ✅ (PR #10, 2026-12-18) |
-| 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ⬜ |
+| 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | 🔨 (T01-T12 hechas, falta la T13: PR) |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |
 | 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ⬜ |
