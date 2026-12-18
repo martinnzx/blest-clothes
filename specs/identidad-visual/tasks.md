@@ -35,7 +35,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 - [x] **T03: Botón.** 💡 Hecho como `@Directive` (no necesita plantilla: solo pone clases). Comprobado que Tailwind genera las clases escritas en el `.ts`.
   - `button[appBoton]` y `a[appBoton]`, con `variante` (`principal`, `secundario`, `peligro` o `texto`) y `ancho` (`normal` o `completo`), que pone las clases desde `host`.
   - 🧪 Cada variante pone sus clases, y un botón deshabilitado no dispara el click.
-- [ ] **T04: Entrada y Campo.** 💡
+- [x] **T04: Entrada y Campo.** 💡 Hecho. `Campo` suma `opcional` (el "(opcional)" que ya usaba la descripción). Comprobado que Tailwind genera la variante `aria-invalid:` como `[aria-invalid=true]`.
   - `input[appEntrada]`, `select[appEntrada]` y `textarea[appEntrada]`, con el borde de error cuando tienen `aria-invalid="true"`.
   - `<app-campo>`, con `etiqueta`, `para`, `error` y `ayuda`.
   - 🧪 El label queda asociado por `for` y el error aparece con `id="{para}-error"`, solo cuando hay error.
