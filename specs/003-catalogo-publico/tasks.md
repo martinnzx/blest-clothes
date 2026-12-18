@@ -14,7 +14,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ## Frontend
 
-- [ ] **T05: Rutas, layout público y API.** `features/catalogo/layout/` con `app-logo`; las rutas lazy `''`, `prendas/:id` y `**` en `app.routes.ts`; `catalogo-api.ts`; el import de Bodoni en cursiva en `styles.css`. 🧪 `catalogo-api`: las URLs y los parámetros repetidos. 📱
+- [x] **T05: Rutas, layout público y API.** `features/catalogo/layout/` con `app-logo`; las rutas lazy `''`, `prendas/:id` y `**` en `app.routes.ts`; `catalogo-api.ts`; el import de Bodoni en cursiva en `styles.css`. 🧪 `catalogo-api`: las URLs y los parámetros repetidos. 📱
 - [ ] **T06: Grilla, tarjeta y "Ver más".** `grilla/` y `grilla/tarjeta/`: 2 columnas en el celular, miniatura con `loading="lazy"`, `width`, `height` y `alt`, la etiqueta "Sin stock", "Ver más", tarjetas grises mientras carga y el error con "Reintentar". 🧪 📱 (CA-1 a CA-5, CA-26, CA-27).
 - [ ] **T07: Filtros, búsqueda y orden en la URL.** 💡 Los query params como fuente de verdad (`toSignal` de `queryParamMap`, `queryParamsHandling: 'merge'` y `replaceUrl`): los chips de categoría que se deslizan, el buscador con espera de 300 ms, el selector de orden, el contador de filtros, "Limpiar filtros" y el estado vacío. 🧪 📱 Lee los filtros de la URL y los escribe al cambiar (CA-6, CA-9 a CA-13, CA-24).
 - [ ] **T08: Panel de filtros.** 💡 `grilla/filtros/` con `<dialog>` y `showModal()` pegado abajo: los chips de talle y los círculos de color (borde y tilde al elegir), "Aplicar" y "Limpiar". 🧪 📱 (CA-7, CA-8, CA-22).

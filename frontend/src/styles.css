@@ -6,6 +6,8 @@
  */
 @import '@fontsource-variable/jost';
 @import '@fontsource-variable/bodoni-moda/opsz.css';
+/* La cursiva de Bodoni: el título del catálogo (lienzo "Bordó satinado"). Se descarga solo si se usa. */
+@import '@fontsource-variable/bodoni-moda/opsz-italic.css';
 @import 'tailwindcss';
 
 /*
