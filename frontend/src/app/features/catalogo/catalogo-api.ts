@@ -4,6 +4,9 @@ import { Observable } from 'rxjs';
 
 import { Pagina } from '../../core/api/pagina';
 
+/** El aviso de stock bajo de una variante (CA-20). El número exacto nunca llega (RN-2). */
+export type AvisoStock = 'ULTIMA_UNIDAD' | 'ULTIMAS_UNIDADES';
+
 /** Los órdenes de la grilla, como se escriben en la URL (HU-003.3). */
 export type Orden = 'nuevas' | 'precio-asc' | 'precio-desc';
 export const ORDENES: readonly Orden[] = ['nuevas', 'precio-asc', 'precio-desc'];
@@ -36,7 +39,8 @@ export interface VarianteCatalogo {
   /** El hex del color, para el circulito. */
   muestra: string;
   disponible: boolean;
-  pocasUnidades: boolean;
+  /** Si queda poco (RN-4): 1 = la última, 2 = las últimas. null = no hay que avisar. */
+  aviso: AvisoStock | null;
 }
 
 export interface PrendaCatalogo {

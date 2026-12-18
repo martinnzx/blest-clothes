@@ -1,12 +1,12 @@
 import { variante } from '../../../../testing/prenda-catalogo-de-prueba';
-import { coloresDe, quedanPocas, tallesDe } from './variantes';
+import { avisoDe, coloresDe, tallesDe } from './variantes';
 
 describe('Elegir talle y color', () => {
-  // M negro agotado, L negro con stock, M blanco con pocas, S blanco agotado
+  // M negro agotado, L negro con 2, M blanco con 1, S blanco agotado
   const variantes = [
-    variante('L', 'Negro', true),
+    variante('L', 'Negro', true, 'ULTIMAS_UNIDADES'),
     variante('M', 'Negro', false),
-    variante('M', 'Blanco', true, true),
+    variante('M', 'Blanco', true, 'ULTIMA_UNIDAD'),
     variante('S', 'Blanco', false),
   ];
 
@@ -43,10 +43,15 @@ describe('Elegir talle y color', () => {
     expect(coloresDe(agotada, null).every((c) => !c.elegible)).toBe(true);
   });
 
-  it('avisa que quedan pocas solo con talle y color elegidos', () => {
-    expect(quedanPocas(variantes, 2, 21)).toBe(true); // M blanco
-    expect(quedanPocas(variantes, 3, 20)).toBe(false); // L negro tiene bastantes
-    expect(quedanPocas(variantes, 2, null)).toBe(false);
-    expect(quedanPocas(variantes, null, 21)).toBe(false);
+  it('avisa con talle y color elegidos: "Última unidad" con 1, "Últimas unidades" con 2', () => {
+    expect(avisoDe(variantes, 2, 21)).toBe('¡Última unidad!'); // M blanco
+    expect(avisoDe(variantes, 3, 20)).toBe('¡Últimas unidades!'); // L negro
+    expect(avisoDe(variantes, 2, 20)).toBeNull(); // M negro: agotado, no hay nada que avisar
+    expect(avisoDe(variantes, 2, null)).toBeNull();
+    expect(avisoDe(variantes, null, 21)).toBeNull();
+  });
+
+  it('sin aviso del backend no avisa nada', () => {
+    expect(avisoDe([variante('M', 'Negro', true)], 2, 20)).toBeNull();
   });
 });

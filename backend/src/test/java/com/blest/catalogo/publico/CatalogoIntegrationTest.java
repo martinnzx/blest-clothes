@@ -2,6 +2,7 @@ package com.blest.catalogo.publico;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -74,7 +75,9 @@ class CatalogoIntegrationTest {
                 .andExpect(jsonPath("$.variantes[*].color").value(contains("Blanco", "Negro", "Negro")))
                 .andExpect(jsonPath("$.variantes[0].muestra").isNotEmpty())
                 .andExpect(jsonPath("$.variantes[*].disponible").value(contains(true, false, true)))
-                .andExpect(jsonPath("$.variantes[*].pocasUnidades").value(contains(true, false, false)));
+                .andExpect(jsonPath("$.variantes[0].aviso").value("ULTIMAS_UNIDADES")) // S blanco: 2
+                .andExpect(jsonPath("$.variantes[1].aviso").value(nullValue()))       // S negro: 0
+                .andExpect(jsonPath("$.variantes[2].aviso").value(nullValue()));      // M negro: 5
     }
 
     @Test

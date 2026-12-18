@@ -6,7 +6,7 @@ package com.blest.catalogo.publico;
  * @param talleOrden    para mostrar los talles en su orden (S &lt; M &lt; L…)
  * @param muestra       el hex del color, para dibujar el circulito
  * @param disponible    true si tiene stock; si no, el talle y el color se muestran tachados (CA-18)
- * @param pocasUnidades true si quedan entre 1 y {@link CatalogoService#POCAS_UNIDADES} (RN-4)
+ * @param aviso         "Última unidad" o "Últimas unidades" si queda poco, o null (RN-4, CA-20)
  */
 public record VariantePublica(
         Long talleId,
@@ -16,5 +16,5 @@ public record VariantePublica(
         String color,
         String muestra,
         boolean disponible,
-        boolean pocasUnidades) {
+        AvisoStock aviso) {
 }

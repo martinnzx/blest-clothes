@@ -6,8 +6,8 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ## 2026-12-18: Implementación de la 003 (catálogo público)
 
-- **El aviso de stock bajo dice siempre "¡Últimas unidades!"**, también con 1 unidad. El CA-20 pedía "Última unidad" con 1.
-  *Motivo:* el backend solo manda `pocasUnidades` (sí o no) para no exponer el número exacto (RN-2). Distinguir 1 de 2 sería mostrar el stock.
+- **El aviso de stock bajo es un enum, `AvisoStock`: `ULTIMA_UNIDAD` (queda 1), `ULTIMAS_UNIDADES` (quedan 2) o `null`**, en lugar del booleano `pocasUnidades` del plan. El detalle muestra "¡Última unidad!" o "¡Últimas unidades!", como pide el CA-20. Primero se implementó con el booleano y un solo texto; el usuario eligió corregirlo el mismo día.
+  *Motivo:* la spec aprobada ya aceptaba "Última unidad". Avisar que queda 1 no revela nada sensible: lo que se protege es el inventario completo (RN-2), y con 3 unidades o más no sale ningún aviso.
 - **`appChip` suma la variante `tachado`** (deshabilitado, tachado y apagado) para los talles sin stock. Los colores usan un componente propio del catálogo, `appCirculoColor` (`features/catalogo/circulo-color.ts`), que comparten el panel de filtros y el detalle.
   *Motivo:* la regla de `frontend/CLAUDE.md`: a un componente base no se le pisan clases, se le agrega una variante.
 - **`formatearPrecio` pasó a `shared/precio.ts`.** `prendas-api.ts` lo reexporta, así el panel no cambió.

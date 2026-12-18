@@ -28,7 +28,7 @@ Celular de la clienta                          Backend (com.blest.catalogo.publi
 | Tema | Decisión | Por qué |
 |---|---|---|
 | Separación del admin | Paquete `com.blest.catalogo.publico` con su controller, service y DTOs propios. Reusa las entidades y `PrendaRepository` de la 002 | Lo público y lo del admin muestran datos distintos (RN-2). Con DTOs propios es imposible que el stock se filtre por accidente al tocar un DTO del admin. |
-| No exponer el stock | Los DTOs públicos no tienen el campo `stock`. Cada variante lleva `disponible` (stock > 0) y `pocasUnidades` (1 ≤ stock ≤ `POCAS_UNIDADES`, que vale 2). La tarjeta lleva `sinStock` | Cumple RN-2 y RN-4. Un test de integración revisa el JSON crudo y falla si aparece "stock". |
+| No exponer el stock | Los DTOs públicos no tienen el campo `stock`. Cada variante lleva `disponible` (stock > 0) y `aviso` (`ULTIMA_UNIDAD` con 1, `ULTIMAS_UNIDADES` hasta `POCAS_UNIDADES`, que vale 2, o `null`; cambió del booleano pocasUnidades al implementar, ver MEMORY.md). La tarjeta lleva `sinStock` | Cumple RN-2 y RN-4. Un test de integración revisa el JSON crudo y falla si aparece "stock". |
 | Filtros | Se reusan `nombreContiene` y `deCategoria` de `PrendaSpecs`, siempre con `activa = true` (RN-1). Para talle y color, una Specification nueva con un **subquery `EXISTS`**: "existe una variante de esta prenda con stock > 0, con el talle en la lista elegida y el color en la lista elegida" | Con talle y color juntos, los dos tienen que estar en la **misma** variante (CA-8). Un `JOIN` a variantes duplicaría prendas. El `EXISTS` no, y deja paginar en la base. |
 | Varios talles o colores | `?talleId=1&talleId=3` llega como `List<Long>`. Dentro de un mismo filtro se combinan con "o" (M **o** L) y entre filtros con "y" | Es lo que espera una clienta: "M o L, en negro". |
 | Orden con "sin stock al final" | La Specification de orden agrega `ORDER BY` con un `CASE WHEN EXISTS(variante con stock) THEN 0 ELSE 1 END` primero, y después el criterio elegido. El `Pageable` va **sin** `Sort` y en la consulta del total (`count`) no se agrega orden | Spring Data no sabe ordenar por una expresión, solo por campos. Desde la Specification sí se puede (`query.orderBy(...)`), y así RN-3 vale en cualquier orden. |
@@ -51,10 +51,10 @@ Celular de la clienta                          Backend (com.blest.catalogo.publi
 | Pieza | Qué hace |
 |---|---|
 | `CatalogoController` | `GET /api/public/prendas`, `GET /api/public/prendas/{id}` y `GET /api/public/filtros`. Solo `GET`. |
-| `CatalogoService` | Arma los filtros y el orden, convierte a los DTOs públicos y calcula `disponible`, `pocasUnidades` y `sinStock`. Tiene la constante `POCAS_UNIDADES = 2`. `@Transactional(readOnly = true)`. |
+| `CatalogoService` | Arma los filtros y el orden, convierte a los DTOs públicos y calcula `disponible`, `aviso` y `sinStock`. Tiene la constante `POCAS_UNIDADES = 2`. `@Transactional(readOnly = true)`. |
 | `CatalogoSpecs` | `activas()`, `conStockEn(talleIds, colorIds)` y `ordenar(Orden)`, que es la del `CASE` sobre el `EXISTS`. Usa `nombreContiene` y `deCategoria` de `PrendaSpecs`, que pasan a ser `public`. |
 | `Orden` | Un enum `NUEVAS`, `PRECIO_ASC`, `PRECIO_DESC`, con un conversor de `nuevas`, `precio-asc` y `precio-desc`. |
-| DTOs | `PrendaPublicaTarjeta(id, nombre, precio, portadaUrl, sinStock)`; `PrendaPublicaDetalle(id, nombre, descripcion, categoria, precio, fotos[], variantes[], sinStock)`; `VariantePublica(talleId, talle, talleOrden, colorId, color, muestra, disponible, pocasUnidades)`; `FiltrosPublicos(categorias[], talles[], colores[])`. |
+| DTOs | `PrendaPublicaTarjeta(id, nombre, precio, portadaUrl, sinStock)`; `PrendaPublicaDetalle(id, nombre, descripcion, categoria, precio, fotos[], variantes[], sinStock)`; `VariantePublica(talleId, talle, talleOrden, colorId, color, muestra, disponible, aviso)`; `FiltrosPublicos(categorias[], talles[], colores[])`. |
 | Consultas nuevas | En los repositorios de categorías, talles y colores: las que están en uso por prendas activas (para `FiltrosPublicos`), una consulta JPQL cada una. |
 
 ### Endpoints
@@ -86,7 +86,7 @@ Precio con el pipe de moneda en pesos y sin decimales, como en el admin. Los col
 
 ## Tests
 **Backend**
-- **Unitarios:** `CatalogoService` calcula `disponible`, `pocasUnidades` (0, 1, 2 y 3 unidades) y `sinStock`. `Orden` convierte los textos y rechaza uno desconocido.
+- **Unitarios:** `CatalogoService` calcula `disponible`, `aviso` (0, 1, 2 y 3 unidades) y `sinStock`. `Orden` convierte los textos y rechaza uno desconocido.
 - **Integración con MockMvc y Testcontainers** (`CatalogoIntegrationTest`), sin token:
   - solo salen las activas (RN-1);
   - el JSON nunca trae `stock` (RN-2), ni en la tarjeta ni en el detalle;

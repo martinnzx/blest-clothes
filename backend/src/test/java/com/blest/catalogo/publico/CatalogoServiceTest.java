@@ -45,18 +45,17 @@ class CatalogoServiceTest {
     }
 
     @Test
-    void disponibleYPocasUnidadesSegunElStock() { // RN-4: el umbral es 2
+    void disponibleYAvisoSegunElStock() { // RN-4: 1 es la última, hasta 2 son las últimas
         assertThat(CatalogoService.disponible(0)).isFalse();
-        assertThat(CatalogoService.pocasUnidades(0)).isFalse();
+        assertThat(AvisoStock.de(0)).isNull();
 
         assertThat(CatalogoService.disponible(1)).isTrue();
-        assertThat(CatalogoService.pocasUnidades(1)).isTrue();
+        assertThat(AvisoStock.de(1)).isEqualTo(AvisoStock.ULTIMA_UNIDAD);
 
-        assertThat(CatalogoService.disponible(2)).isTrue();
-        assertThat(CatalogoService.pocasUnidades(2)).isTrue();
+        assertThat(AvisoStock.de(2)).isEqualTo(AvisoStock.ULTIMAS_UNIDADES);
 
         assertThat(CatalogoService.disponible(3)).isTrue();
-        assertThat(CatalogoService.pocasUnidades(3)).isFalse();
+        assertThat(AvisoStock.de(3)).isNull();
     }
 
     @Test
@@ -73,11 +72,11 @@ class CatalogoServiceTest {
         assertThat(detalle.sinStock()).isFalse();
         assertThat(detalle.variantes())
                 .extracting(VariantePublica::talle, VariantePublica::color,
-                        VariantePublica::disponible, VariantePublica::pocasUnidades)
+                        VariantePublica::disponible, VariantePublica::aviso)
                 .containsExactly(
-                        tuple("S", "Blanco", true, true),
-                        tuple("S", "Negro", false, false),
-                        tuple("M", "Negro", true, false));
+                        tuple("S", "Blanco", true, AvisoStock.ULTIMA_UNIDAD),
+                        tuple("S", "Negro", false, null),
+                        tuple("M", "Negro", true, null));
     }
 
     @Test

@@ -131,14 +131,11 @@ public class CatalogoService {
         return new VariantePublica(
                 v.getTalle().getId(), v.getTalle().getNombre(), v.getTalle().getOrden(),
                 v.getColor().getId(), v.getColor().getNombre(), v.getColor().getHex(),
-                disponible(v.getStock()), pocasUnidades(v.getStock()));
+                disponible(v.getStock()), AvisoStock.de(v.getStock()));
     }
 
     static boolean disponible(int stock) {
         return stock > 0;
     }
 
-    static boolean pocasUnidades(int stock) {
-        return stock > 0 && stock <= POCAS_UNIDADES;
-    }
 }

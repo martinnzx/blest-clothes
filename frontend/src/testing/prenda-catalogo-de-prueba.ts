@@ -1,4 +1,8 @@
-import { PrendaCatalogo, VarianteCatalogo } from '../app/features/catalogo/catalogo-api';
+import {
+  AvisoStock,
+  PrendaCatalogo,
+  VarianteCatalogo,
+} from '../app/features/catalogo/catalogo-api';
 
 /** Una prenda del catálogo para los tests, con lo que se le cambie. */
 export function prendaCatalogo(cambios: Partial<PrendaCatalogo> = {}): PrendaCatalogo {
@@ -33,7 +37,7 @@ export function variante(
   talle: string,
   color: string,
   disponible: boolean,
-  pocasUnidades = false,
+  aviso: AvisoStock | null = null,
 ): VarianteCatalogo {
   const talles: Record<string, number> = { S: 1, M: 2, L: 3 };
   const colores: Record<string, number> = { Negro: 20, Blanco: 21 };
@@ -45,6 +49,6 @@ export function variante(
     color,
     muestra: color === 'Negro' ? '#000000' : '#FFFFFF',
     disponible,
-    pocasUnidades,
+    aviso,
   };
 }

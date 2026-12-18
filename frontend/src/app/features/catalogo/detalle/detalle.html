@@ -142,12 +142,12 @@
           }
 
           <!-- CA-20: solo con talle y color elegidos -->
-          @if (quedanPocas()) {
+          @if (aviso(); as aviso) {
             <p
               role="status"
               class="self-start rounded-full bg-alerta-suave px-3 py-1 text-sm font-medium text-alerta"
             >
-              ¡Últimas unidades!
+              {{ aviso }}
             </p>
           }
 

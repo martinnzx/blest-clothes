@@ -126,9 +126,9 @@ describe('Detalle de una prenda', () => {
     const conVariantes = () =>
       prendaCatalogo({
         variantes: [
-          variante('L', 'Negro', true),
+          variante('L', 'Negro', true, 'ULTIMAS_UNIDADES'),
           variante('M', 'Negro', false),
-          variante('M', 'Blanco', true, true),
+          variante('M', 'Blanco', true, 'ULTIMA_UNIDAD'),
           variante('S', 'Blanco', false),
         ],
       });
@@ -168,17 +168,25 @@ describe('Detalle de una prenda', () => {
       expect(chipTalle('M').disabled).toBe(false);
     });
 
-    it('con talle y color de pocas unidades avisa "¡Últimas unidades!"', async () => {
+    it('con talle y color elegidos avisa "¡Última unidad!" o "¡Últimas unidades!"', async () => {
       await abrir(conVariantes());
 
       chipTalle('M').click();
       await estable();
       expect(circulo('Negro').disabled).toBe(true); // M negro agotado
-      expect(texto()).not.toContain('Últimas unidades');
+      expect(texto()).not.toContain('¡Últim');
 
       circulo('Blanco').click();
       await estable();
-      expect(texto()).toContain('¡Últimas unidades!');
+      expect(texto()).toContain('¡Última unidad!'); // M blanco: queda 1
+
+      circulo('Blanco').click(); // se suelta el color, para poder elegir L
+      await estable();
+      chipTalle('L').click();
+      await estable();
+      circulo('Negro').click();
+      await estable();
+      expect(texto()).toContain('¡Últimas unidades!'); // L negro: quedan 2
     });
 
     it('una prenda sin stock tiene todos los talles y colores tachados', async () => {

@@ -12,7 +12,7 @@ import { Chip } from '../../../shared/ui/chip';
 import { CatalogoApi, PrendaCatalogo } from '../catalogo-api';
 import { CatalogoEstado } from '../catalogo-estado';
 import { CirculoColor } from '../circulo-color';
-import { coloresDe, quedanPocas, tallesDe } from './variantes';
+import { avisoDe, coloresDe, tallesDe } from './variantes';
 
 type Estado = 'cargando' | 'listo' | 'no-disponible' | 'error';
 
@@ -47,8 +47,9 @@ export class Detalle {
   private readonly variantes = computed(() => this.prenda()?.variantes ?? []);
   protected readonly talles = computed(() => tallesDe(this.variantes(), this.colorId()));
   protected readonly colores = computed(() => coloresDe(this.variantes(), this.talleId()));
-  protected readonly quedanPocas = computed(() =>
-    quedanPocas(this.variantes(), this.talleId(), this.colorId()),
+  /** "¡Última unidad!", "¡Últimas unidades!" o null (CA-20). */
+  protected readonly aviso = computed(() =>
+    avisoDe(this.variantes(), this.talleId(), this.colorId()),
   );
   protected readonly colorElegido = computed(
     () => this.colores().find((c) => c.id === this.colorId())?.nombre ?? null,

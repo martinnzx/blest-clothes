@@ -55,16 +55,24 @@ export function coloresDe(variantes: VarianteCatalogo[], talleId: number | null)
 }
 
 /**
- * Si la combinación elegida tiene pocas unidades (CA-20). Solo con talle Y color elegidos: antes no
- * hay una variante concreta de la que hablar.
+ * El aviso de stock bajo de la combinación elegida (CA-20), o null. Solo con talle Y color elegidos:
+ * antes no hay una variante concreta de la que hablar.
  */
-export function quedanPocas(
+export function avisoDe(
   variantes: VarianteCatalogo[],
   talleId: number | null,
   colorId: number | null,
-): boolean {
-  if (talleId === null || colorId === null) return false;
-  return variantes.some(
-    (v) => v.talleId === talleId && v.colorId === colorId && v.disponible && v.pocasUnidades,
+): string | null {
+  if (talleId === null || colorId === null) return null;
+  const elegida = variantes.find(
+    (v) => v.talleId === talleId && v.colorId === colorId && v.disponible,
   );
+  switch (elegida?.aviso) {
+    case 'ULTIMA_UNIDAD':
+      return '¡Última unidad!';
+    case 'ULTIMAS_UNIDADES':
+      return '¡Últimas unidades!';
+    default:
+      return null;
+  }
 }
