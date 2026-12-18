@@ -4,45 +4,57 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
 ## ▶️ Próxima sesión (actualizado 2026-12-18)
 ### Dónde quedamos
-- **La 002 (gestión de catálogo) está terminada** (PR #8 y #9). La dueña ya puede cargar desde el celular:
-  - las categorías, los talles y los colores;
-  - las prendas, con su precio, variantes (talle, color y stock) y hasta 8 fotos;
-  - el activar, desactivar y borrar de las prendas.
-- **La identidad visual está terminada** (PR #10, 2026-12-18). Dirección "Bordó satinado":
-  - bordó `#6B1530`, Bodoni Moda y Jost;
-  - tokens por función en el `@theme`, con la paleta de Tailwind borrada;
-  - componentes base en `shared/ui/`: `appBoton`, `appEntrada`, `app-campo`, `appChip` y `app-logo`;
-  - todo el panel ya la usa.
-  
-  El detalle está en `specs/identidad-visual/`, y las decisiones en `MEMORY.md` (2026-12-17).
-- **La 003 (catálogo público con filtros) está implementada y probada** en la rama `feature/003-catalogo-publico` (T01 a T12, 2026-12-18, un commit por tarea más un `fix(003)`):
-  - backend: `GET /api/public/prendas` (filtros combinables, orden con las prendas sin stock al final, de a 12), `/prendas/{id}` y `/filtros`, sin el número de stock;
-  - frontend: la grilla en `/` (filtros, búsqueda y orden en la URL, panel de talles y colores, "Ver más") y el detalle en `/prendas/:id` (fotos deslizables, talles y colores tachados, "¡Última unidad!" o "¡Últimas unidades!", volver con el mismo scroll);
-  - prueba manual a 360 px OK. Lighthouse con `npm start`: Accessibility 100 y Performance 60, a repetir con el build de producción (pendientes chicos).
+Ya están en `develop`, con el CI en verde:
+- **Fase 0 y 001, auth admin** (PR #1 y #4).
+- **002, gestión de catálogo** (PR #8 y #9). Desde el celular, la dueña carga categorías, talles, colores y prendas con precio, variantes (talle, color y stock) y hasta 8 fotos.
+- **Identidad visual "Bordó satinado"** (PR #10 y #11):
+  - bordó `#6B1530`, Bodoni Moda y Jost, con tokens por función en el `@theme`;
+  - los componentes base de `shared/ui/` (`appBoton`, `appEntrada`, `app-campo`, `appChip` y `app-logo`).
+- **003, catálogo público con filtros** (PR #12, mergeado el 2026-12-18):
+  - la grilla en `/`: filtros, búsqueda y orden en la URL, y "Ver más";
+  - el detalle en `/prendas/:id`: fotos deslizables, talles y colores tachados, y el aviso de "Última unidad" o "Últimas unidades";
+  - el backend en `/api/public/prendas`, `/prendas/{id}` y `/filtros`, sin el número de stock.
 
   El detalle está en `specs/003-catalogo-publico/`, y las decisiones en `MEMORY.md` (2026-12-18).
-- **Tests:** 218 de backend y 165 de frontend, en verde.
-- **Git:** la rama de la 003 está subida y tiene el **PR #12 a `develop`**, con el CI en verde. Falta mergearlo. `develop` todavía no se pasó a `main`.
-- En la base local hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva).
 
-### ⭐ Lo primero de la próxima sesión: mergear el PR #12 de la 003 y arrancar la 004
-1. ~~Correr `/code-review` y resolver los hallazgos~~ → hecho el 2026-12-18: 2 hallazgos, corregidos (ver `tasks.md`).
-2. ~~Repasar la documentación y la memoria~~ → hecho.
-3. ~~Push, PR a `develop` y CI en verde~~ → PR #12, CI en verde. **Falta: que el usuario lo mergee.**
-4. Al mergear: la 003 pasa a ✅ en la tabla del MVP y sigue la **004 (botón de WhatsApp)**, con rama nueva desde `develop` y el ciclo spec → plan → tasks. El detalle ya le dejó el lugar al botón.
+Además:
+- **Tests:** 218 de backend y 165 de frontend, en verde.
+- **Git:** no queda ninguna feature en curso. Este cierre va en la rama `docs/cierre-003`, con su PR a `develop`. `develop` todavía no se pasó a `main`.
+- **Base local:** hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva), útiles para probar la 004.
+
+### ⭐ Lo primero de la próxima sesión: la 004 (botón de WhatsApp)
+**Rama nueva desde `develop`:** `feature/004-whatsapp`.
+
+Primero `specs/004-whatsapp/spec.md`, después `plan.md` y `tasks.md`, cada uno aprobado por el usuario antes de pasar al siguiente. No se escribe código sin la spec y el plan aprobados.
+
+**Lo que ya existe y la 004 aprovecha:**
+- **El lugar del botón:** en el detalle (`features/catalogo/detalle/detalle.html`) ya está el `<div data-lugar="whatsapp">` (CA-16 de la 003), y un test que lo busca.
+- **Lo que el mensaje puede usar:**
+  - en el detalle: el nombre, el precio (`formatearPrecio`, en `shared/precio.ts`) y la URL de la prenda;
+  - el talle y el color elegidos (`talleId`, `colorId` y sus nombres);
+  - el aviso de stock y si la prenda está sin stock.
+- **El botón:** `appBoton` con la variante `principal`, que es un `<a>` de verdad, así que puede ser un link a `https://wa.me/<número>?text=...`.
+
+**Preguntas que tiene que contestar la spec:**
+- **El número de WhatsApp de Blest:** ¿dónde se configura? Puede ir fijo en el frontend (`environment`), en una variable de entorno que el backend expone, o editarse desde el panel. Hoy no existe en ningún lado.
+- **El texto del mensaje prearmado:** ¿qué datos lleva? Por ejemplo: nombre, talle, color, precio y link. ¿Qué dice si la clienta no eligió talle o color?
+- **Si la prenda está sin stock o la combinación elegida no tiene:** ¿el botón se muestra igual (para encargarla) o cambia de texto?
+- **¿Hace falta un botón general de WhatsApp** en la grilla o en el layout, para consultas que no son de una prenda?
+- **Probar el link en un celular de verdad:** `wa.me` abre la app en el celular y WhatsApp Web en la compu.
 
 Para cada tarea, seguir el ciclo de `tasks.md`:
 1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí. Si dice "no expliques", se implementa directo.
 2. Implementar, que el usuario revise, correr los tests y tildar.
 3. Una tarea por vez, y commit solo cuando el usuario lo pida.
-4. Al terminar cada tarea o hito, actualizar toda la documentación y la memoria (ver `CLAUDE.md`).
+4. Al terminar cada tarea o hito, actualizar toda la documentación y la memoria (`CLAUDE.md` y constitution §6).
 
 ### Después
-- **004: botón de WhatsApp** con el mensaje prearmado. Al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
-- Cuando se quiera publicar: PR de `develop` a `main`.
-- Los pendientes chicos de abajo, por ejemplo Prettier.
+- Al terminar la 004, **la app ya se puede usar con clientas reales**. Antes de publicar hay que ver el deploy (Fase 6) y el límite de intentos de login (backlog).
+- Cuando se quiera publicar: PR de `develop` a `main`, con su etiqueta (`v0.1.0`).
+- Siguen la 005 (registro de ventas) y la 006 (dashboard).
+- Los pendientes chicos de abajo, por ejemplo Lighthouse con el build de producción y Prettier.
 
-### Notas técnicas de la 002 (algunas siguen vigentes para la 003 y la 005)
+### Notas técnicas de la 002 (algunas siguen vigentes para la 005)
 Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 - **Variantes y ventas:** cuando las ventas (005) apunten a las variantes, borrar una variante va a chocar con la clave foránea. En la 002 la variante se borra del todo; la 005 revisa si conviene desactivarla en vez de borrarla.
 - **Paginación:**
@@ -94,7 +106,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 001 | Auth admin | `specs/001-auth-admin/` | ✅ |
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ✅ (PR #8, 2026-12-18) |
 | — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | ✅ (PR #10, 2026-12-18) |
-| 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | 🔨 (PR #12 abierto, CI en verde, falta mergear) |
+| 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ✅ (PR #12, 2026-12-18) |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |
 | 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ⬜ |
