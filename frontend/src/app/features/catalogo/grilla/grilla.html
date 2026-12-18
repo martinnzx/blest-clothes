@@ -50,6 +50,11 @@
           </option>
         }
       </select>
+      @if (hayPanel()) {
+        <button appBoton variante="secundario" type="button" (click)="panel.abrir()">
+          Filtros{{ cantidadDeFiltros() > 0 ? ' (' + cantidadDeFiltros() + ')' : '' }}
+        </button>
+      }
     </div>
   </div>
 
@@ -58,6 +63,15 @@
       Limpiar filtros
     </button>
   }
+
+  <app-panel-filtros
+    #panel
+    [talles]="disponibles().talles"
+    [colores]="disponibles().colores"
+    [talleIds]="filtros().talleIds"
+    [colorIds]="filtros().colorIds"
+    (aplicar)="cambiar($event)"
+  />
 
   @switch (estado()) {
     @case ('cargando') {

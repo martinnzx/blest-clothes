@@ -23,7 +23,8 @@ import {
   Orden,
   TarjetaCatalogo,
 } from '../catalogo-api';
-import { SIN_FILTROS, aUrl, clave, desdeUrl, hayFiltros } from '../filtros-url';
+import { SIN_FILTROS, aUrl, cantidadDeFiltros, clave, desdeUrl, hayFiltros } from '../filtros-url';
+import { PanelFiltros } from './panel-filtros';
 import { Tarjeta } from './tarjeta';
 
 /**
@@ -41,7 +42,7 @@ import { Tarjeta } from './tarjeta';
  */
 @Component({
   selector: 'app-grilla',
-  imports: [Boton, Chip, Entrada, Tarjeta],
+  imports: [Boton, Chip, Entrada, PanelFiltros, Tarjeta],
   templateUrl: './grilla.html',
 })
 export class Grilla {
@@ -58,6 +59,12 @@ export class Grilla {
     { initialValue: SIN_FILTROS },
   );
   protected readonly hayFiltros = computed(() => hayFiltros(this.filtros()));
+  /** El número del botón "Filtros (2)" (CA-10). */
+  protected readonly cantidadDeFiltros = computed(() => cantidadDeFiltros(this.filtros()));
+  /** El botón "Filtros" aparece solo si hay talles o colores para elegir. */
+  protected readonly hayPanel = computed(
+    () => this.disponibles().talles.length > 0 || this.disponibles().colores.length > 0,
+  );
 
   /** Lo que está escrito en el buscador, letra por letra. Va a la URL 300 ms después de la última tecla. */
   protected readonly texto = signal(desdeUrl(this.route.snapshot.queryParamMap).q);

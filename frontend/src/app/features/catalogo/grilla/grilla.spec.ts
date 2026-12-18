@@ -63,6 +63,18 @@ describe('Grilla del catálogo', () => {
   const estable = () => harness.fixture.whenStable();
   const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+  beforeAll(() => {
+    // jsdom (el navegador de los tests) no implementa showModal ni close del <dialog>; los navegadores
+    // de verdad sí. Este reemplazo mínimo solo abre y cierra, que es lo que miran los tests.
+    const proto = HTMLDialogElement.prototype as Partial<HTMLDialogElement>;
+    proto.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    proto.close ??= function (this: HTMLDialogElement) {
+      this.open = false;
+    };
+  });
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -206,5 +218,46 @@ describe('Grilla del catálogo', () => {
 
     expect(url()).toBe('/?orden=precio-asc');
     pedidoListado().flush(pagina([tarjeta(1)]));
+  });
+
+  it('el panel de filtros elige talles y colores, y Aplicar los escribe en la URL', async () => {
+    await abrir('/?talleId=10', pagina([tarjeta(1)]));
+
+    const abrirPanel = boton('Filtros (1)')!;
+    abrirPanel.click();
+    await estable();
+    const dialogo = pantalla().querySelector('dialog')!;
+    expect(dialogo.open).toBe(true);
+    // Lo que ya estaba aplicado viene elegido
+    expect(boton('S', dialogo)!.getAttribute('aria-pressed')).toBe('true');
+
+    boton('M', dialogo)!.click();
+    dialogo.querySelector<HTMLButtonElement>('button[aria-label="Negro"]')!.click();
+    await estable();
+    boton('Aplicar', dialogo)!.click();
+    await estable();
+
+    expect(dialogo.open).toBe(false);
+    expect(url()).toBe('/?talleId=10&talleId=11&colorId=20');
+    const pedido = pedidoListado();
+    expect(pedido.request.params.getAll('talleId')).toEqual(['10', '11']);
+    expect(pedido.request.params.getAll('colorId')).toEqual(['20']);
+    pedido.flush(pagina([tarjeta(1)]));
+    await estable();
+    expect(boton('Filtros (3)')).toBeTruthy();
+  });
+
+  it('cerrar el panel sin aplicar no cambia nada', async () => {
+    await abrir('/', pagina([tarjeta(1)]));
+
+    boton('Filtros')!.click();
+    await estable();
+    const dialogo = pantalla().querySelector('dialog')!;
+    boton('M', dialogo)!.click();
+    dialogo.querySelector<HTMLButtonElement>('button[aria-label="Cerrar"]')!.click();
+    await estable();
+
+    expect(dialogo.open).toBe(false);
+    expect(url()).toBe('/');
   });
 });
