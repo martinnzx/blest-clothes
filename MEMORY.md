@@ -4,6 +4,21 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-18: Spec de la 003 (catálogo público)
+
+- **El catálogo nunca muestra el número de stock.** Los endpoints públicos dicen solo si una variante tiene stock y si le quedan pocas unidades (1 o 2: "Última unidad" o "Últimas unidades").
+  *Motivo:* es lo habitual en las tiendas chicas de ropa. A la clienta le alcanza con saber si hay, el aviso de pocas unidades apura la compra, y el inventario no queda a la vista de la competencia.
+- **Las prendas sin stock siguen visibles,** con la etiqueta "Sin stock" y al final del listado, en cualquier orden. Sus talles y colores aparecen tachados.
+  *Motivo:* los links compartidos en Instagram no se rompen y la clienta puede preguntar si vuelve a entrar. Para ocultar una prenda, la dueña la desactiva.
+- **Los filtros de talle y color cuentan solo las variantes con stock.** Las categorías sin prendas activas no aparecen en los chips. La búsqueda es solo por nombre.
+  *Motivo:* evitar filtros que no devuelven nada útil, y que la búsqueda dé los mismos resultados que en el panel admin.
+- **Paginación con el botón "Ver más", de a 12 prendas.**
+  *Motivo:* en el celular es más cómodo que el scroll infinito, que no deja llegar al pie y pierde la posición al volver del detalle, y que las páginas numeradas, de botones chicos.
+- **Cada prenda tiene su URL (`/prendas/:id`) y los filtros viven en la URL.** Las URLs con el nombre de la prenda (slug) van al backlog.
+  *Motivo:* la venta pasa por Instagram y WhatsApp, y poder mandar el link de una prenda o de una búsqueda vale mucho.
+- **El inicio es la grilla directo, en 2 columnas en el celular.** Es una excepción a la regla "una columna por defecto" de la constitution §7, solo para la grilla del catálogo.
+  *Motivo:* es el patrón de casi todas las tiendas de ropa. Con una columna, cada prenda ocupa toda la pantalla y se ven muy pocas.
+
 ## 2026-12-17: Identidad visual
 
 - **Dirección elegida: "A. Bordó satinado"** (lienzo con las tres propuestas: https://claude.ai/artifact/1sHsvct7sGqSGBNNgw9AzF). Sujeta a cambios más adelante.

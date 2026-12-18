@@ -83,7 +83,7 @@ Aplican a **todas** las pantallas, públicas y del admin.
 **Diseño**
 - Se diseña primero para **360 px de ancho**. En Tailwind, las clases sin prefijo son para el celular, y `sm:`, `md:` y `lg:` solo agregan mejoras para pantallas más grandes.
 - No hay scroll horizontal en ningún ancho a partir de 320 px.
-- Una columna por defecto. Las grillas de varias columnas empiezan recién en `sm:` o `md:`.
+- Una columna por defecto. Las grillas de varias columnas empiezan recién en `sm:` o `md:`. **Excepción:** la grilla de prendas del catálogo público va en 2 columnas desde el celular (`MEMORY.md`, 2026-12-18).
 
 **Interacción táctil**
 - Botones y elementos tocables de **44×44 px como mínimo**, con separación suficiente entre ellos.

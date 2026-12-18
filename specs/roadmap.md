@@ -38,7 +38,7 @@ Lo que ya existe y la 003 aprovecha:
   - el botón "Consultar por WhatsApp", que es de la 004 pero conviene dejarle el lugar.
 - **Rendimiento (constitution §7):** las fotos van con `loading="lazy"`, `width` y `height`, y la meta es Lighthouse mobile ≥ 90 en Performance y Accessibility.
 
-**Al arrancar:** terminar la prueba a 360 px que quedó pendiente de la identidad visual (ver los pendientes chicos). Tarda unos minutos y sirve de base para la 003.
+**En curso (2026-12-18):** rama `feature/003-catalogo-publico` creada y `spec.md` **aprobada** (decisiones en `MEMORY.md`, 2026-12-18). Sigue el `plan.md`. La prueba a 360 px de la identidad visual se postergó (el usuario no la ve necesaria ahora): queda en los pendientes chicos.
 
 Para cada tarea, seguir el ciclo de `tasks.md`:
 1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí. Si dice "no expliques", se implementa directo.
@@ -75,7 +75,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 - [ ] `backend/CLAUDE.md`: avisar que si se cambia `DB_PASSWORD` en el `.env`, Spring sigue usando el default `blest` de `application-dev.yml` y no conecta.
 - [ ] `frontend/CLAUDE.md`: aclarar que la regla "no usar `@apply`" es para componentes; en los estilos base de `styles.css` (`body`) está permitido.
 - [ ] Prettier está en el proyecto (`.prettierrc`) pero nadie lo corre: `npx prettier --check "src/**/*.{ts,html}"` marca archivos viejos (`login.html`, `main.ts`, `index.html`). Los archivos de la 002 sí están formateados. Decidir si se suma al CI o un script `npm run format`.
-- [ ] **Identidad visual: terminar la prueba manual a 360 px** (la T09 quedó parcial). Revisar con DevTools a 360 px que ninguna pantalla del panel tenga scroll horizontal, que el foco se vea al recorrer con Tab, y que con "Slow 4G" el texto aparezca con la fuente de respaldo mientras cargan las fuentes. Hacerlo al arrancar la 003, que usa los mismos componentes.
+- [ ] **Identidad visual: terminar la prueba manual a 360 px** (la T09 quedó parcial). Revisar con DevTools a 360 px que ninguna pantalla del panel tenga scroll horizontal, que el foco se vea al recorrer con Tab, y que con "Slow 4G" el texto aparezca con la fuente de respaldo mientras cargan las fuentes. Postergada el 2026-12-18: se puede hacer junto con la prueba a 360 px de la 003.
 - [ ] Reemplazar `public/favicon.ico` (es el de Angular; hoy es solo el respaldo del `favicon.svg`) cuando haya un logo definitivo.
 - Apuntes pendientes, para cuando se usen: signals en detalle, `@if`/`@for` y rutas lazy con guards.
 
