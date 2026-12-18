@@ -76,9 +76,9 @@ class SeguridadIntegrationTest {
 
     @Test
     void lasRutasPublicasNoPidenToken() throws Exception { // CA-9
-        // Todavía no hay endpoints públicos: 404 ("no existe") prueba que el portero lo dejó pasar.
+        // El catálogo público (feature 003) responde sin token: el portero lo deja pasar.
         mockMvc.perform(get("/api/public/prendas"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
     }
 
     @Test

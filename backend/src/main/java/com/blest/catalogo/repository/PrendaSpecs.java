@@ -41,7 +41,7 @@ public final class PrendaSpecs {
      * El nombre contiene el texto, sin importar mayúsculas ni tildes: "camperon" encuentra "Camperón".
      * Arma: unaccent(lower(nombre)) LIKE unaccent(lower('%texto%')), con la extensión unaccent de la V2.
      */
-    static Specification<Prenda> nombreContiene(String texto) {
+    public static Specification<Prenda> nombreContiene(String texto) {
         String patron = "%" + escaparComodines(texto.trim().toLowerCase(Locale.ROOT)) + "%";
         return (root, query, cb) -> {
             Expression<String> nombre = cb.function("unaccent", String.class, cb.lower(root.get("nombre")));
@@ -50,7 +50,7 @@ public final class PrendaSpecs {
         };
     }
 
-    static Specification<Prenda> deCategoria(Long categoriaId) {
+    public static Specification<Prenda> deCategoria(Long categoriaId) {
         return (root, query, cb) -> cb.equal(root.get("categoria").get("id"), categoriaId);
     }
 

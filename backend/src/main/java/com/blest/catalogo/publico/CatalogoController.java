@@ -1,9 +1,14 @@
 package com.blest.catalogo.publico;
 
+import java.util.List;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.blest.shared.PaginaResponse;
 
 /**
  * El catálogo público (feature 003): solo GET y sin token, porque SecurityConfig deja pasar
@@ -17,6 +22,21 @@ public class CatalogoController {
 
     public CatalogoController(CatalogoService service) {
         this.service = service;
+    }
+
+    /**
+     * GET ?q=&categoriaId=&talleId=&colorId=&page= → una página de 12 tarjetas (CA-1 a CA-10).
+     * Todo es opcional y se combina. talleId y colorId se pueden repetir (?talleId=1&talleId=3):
+     * dentro de cada uno es "o", y entre filtros es "y". No se acepta size: la página es fija.
+     */
+    @GetMapping("/prendas")
+    public PaginaResponse<PrendaPublicaTarjeta> listar(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) Long categoriaId,
+            @RequestParam(name = "talleId", required = false) List<Long> talleIds,
+            @RequestParam(name = "colorId", required = false) List<Long> colorIds,
+            @RequestParam(defaultValue = "0") int page) {
+        return service.listar(q, categoriaId, talleIds, colorIds, page);
     }
 
     /** El detalle de una prenda activa, sin el número de stock (CA-14, CA-25, RN-2). */

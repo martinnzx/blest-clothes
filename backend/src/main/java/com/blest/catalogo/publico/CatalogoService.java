@@ -2,7 +2,13 @@ package com.blest.catalogo.publico;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,7 +16,11 @@ import com.blest.catalogo.domain.FotoPrenda;
 import com.blest.catalogo.domain.Prenda;
 import com.blest.catalogo.domain.Variante;
 import com.blest.catalogo.dto.FotoResponse;
+import com.blest.catalogo.foto.FotoUrls;
 import com.blest.catalogo.repository.PrendaRepository;
+import com.blest.catalogo.repository.PrendaRepository.PortadaDePrenda;
+import com.blest.catalogo.repository.PrendaRepository.StockDePrenda;
+import com.blest.shared.PaginaResponse;
 import com.blest.shared.RecursoNoEncontradoException;
 
 /**
@@ -28,10 +38,44 @@ public class CatalogoService {
             .comparingInt((Variante v) -> v.getTalle().getOrden())
             .thenComparing(v -> v.getColor().getNombre(), String.CASE_INSENSITIVE_ORDER);
 
+    /** Fijo (RN-7): un endpoint sin login no deja pedir páginas más grandes. */
+    public static final int TAMANIO_PAGINA = 12;
+
+    /** Las más nuevas primero (CA-12). El id desempata, así una prenda no salta de una página a otra. */
+    static final Sort ORDEN = Sort.by(Sort.Order.desc("creadoEn"), Sort.Order.desc("id"));
+
     private final PrendaRepository prendaRepository;
 
     public CatalogoService(PrendaRepository prendaRepository) {
         this.prendaRepository = prendaRepository;
+    }
+
+    /**
+     * Una página de la grilla (HU-003.1 y HU-003.2). Todos los filtros son opcionales y se combinan.
+     * Siempre son 3 consultas, como en el admin: la página, el stock de esas prendas y sus portadas.
+     *
+     * @param pagina empieza en 0; un número negativo se toma como 0
+     */
+    @Transactional(readOnly = true)
+    public PaginaResponse<PrendaPublicaTarjeta> listar(String texto, Long categoriaId, List<Long> talleIds,
+            List<Long> colorIds, int pagina) {
+        Pageable pageable = PageRequest.of(Math.max(pagina, 0), TAMANIO_PAGINA, ORDEN);
+        Page<Prenda> prendas = prendaRepository.findAll(
+                CatalogoSpecs.filtrar(texto, categoriaId, talleIds, colorIds), pageable);
+
+        List<Long> ids = prendas.map(Prenda::getId).getContent();
+        Map<Long, Long> stock = ids.isEmpty() ? Map.of() : prendaRepository.sumarStock(ids).stream()
+                .collect(Collectors.toMap(StockDePrenda::getPrendaId, StockDePrenda::getStock));
+        Map<Long, String> portadas = ids.isEmpty() ? Map.of() : prendaRepository.buscarPortadas(ids).stream()
+                .collect(Collectors.toMap(PortadaDePrenda::getPrendaId, PortadaDePrenda::getClave,
+                        (primera, otra) -> primera));
+
+        return PaginaResponse.de(prendas.map(p -> new PrendaPublicaTarjeta(
+                p.getId(),
+                p.getNombre(),
+                p.getPrecio(),
+                portadas.containsKey(p.getId()) ? FotoUrls.urlMiniatura(portadas.get(p.getId())) : null,
+                stock.getOrDefault(p.getId(), 0L) == 0)));
     }
 
     /**
