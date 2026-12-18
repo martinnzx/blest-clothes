@@ -1,12 +1,12 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { Logo } from './shared/ui/logo';
+
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, Logo],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App {
-  protected readonly title = signal('Blest Clothes');
-}
+export class App {}

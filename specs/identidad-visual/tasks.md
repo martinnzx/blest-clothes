@@ -24,7 +24,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - Anotar las dependencias en `MEMORY.md`.
   - Al terminar, las pantallas actuales se van a ver sin colores, porque sus clases dejan de existir. Es esperable y se arregla en T06 a T08: se trabaja en la rama, y nada de esto se mergea por la mitad.
   - 🧪 El build compila y el peso del bundle inicial se anota antes y después.
-- [ ] **T02: Logo y favicon.**
+- [x] **T02: Logo y favicon.** Hecho: el logo va en el header general de la app (`app.html`), que se ve en el login y en el panel; el lector de pantalla lee "Blest Clothes". El `favicon.ico` de Angular queda solo como respaldo para navegadores sin SVG (reemplazarlo cuando haya logo definitivo).
   - `<app-logo>` (`chico` o `grande`, con `aria-label`).
   - `public/favicon.svg`: la "B" como trazo, sobre bordó.
   - El `<link rel="icon">` en `index.html`.
