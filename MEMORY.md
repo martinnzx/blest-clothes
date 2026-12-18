@@ -4,6 +4,11 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-18: Cierre de la 002
+
+- **La 002 (gestión de catálogo) se mergeó en `develop` con el PR #8**, con el CI en verde. Se cerró con la prueba manual (T20) y un `/code-review` cuyos 5 hallazgos se resolvieron antes del PR. Las decisiones técnicas de la feature están en las entradas del 2026-12-14 y del 2026-12-17.
+- **Lo próximo es la identidad visual, antes de la 003** (ya decidido el 2026-12-14: la elegimos nosotros). `develop` → `main` queda para cuando el usuario quiera publicar.
+
 ## 2026-12-17: Cómo se explican los conceptos nuevos
 
 - **Los conceptos nuevos se explican en el chat, antes de implementar.** Antes de cada tarea se le pregunta al usuario qué es lo nuevo que no conoce, y se explica cuando él da el sí. El subagente `profesor` (apuntes en `docs/learning/`) queda solo para cuando el concepto lo requiere o el usuario lo pide. Está en `CLAUDE.md`.

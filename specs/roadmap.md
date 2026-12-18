@@ -2,31 +2,32 @@
 
 Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
-## ▶️ Próxima sesión (actualizado 2026-12-17)
+## ▶️ Próxima sesión (actualizado 2026-12-18)
 ### Dónde quedamos
-**La implementación de la 002 (gestión de catálogo) está en curso** en la rama `feature/002-gestion-catalogo`, subida a GitHub con el **PR #8 a `develop`** abierto (2026-12-17). El avance está tildado en `tasks.md`: están hechas la **T01** (migraciones V2 y V3), la **T02** (errores compartidos y `PaginaResponse`), la **T03** (categorías), la **T04** (talles), la **T05** (colores), la **T06** (entidades de la prenda), la **T07** (alta, detalle y edición de prendas), la **T08** (variantes), la **T09** (guardado y procesamiento de fotos), la **T10** (endpoints de fotos y URL pública), la **T11** (activar, desactivar y borrar), la **T12** (listado con filtros) y, en el frontend, de la **T13** a la **T19** (layout del panel, listas, listado, edición, variantes, fotos y activar/borrar). **El backend y el frontend de la 002 están completos** (195 tests de backend y 109 de frontend en verde). Las tareas de la T01 a la T20 están commiteadas, una por commit, más un commit con los 5 arreglos del `/code-review`.
+**La 002 (gestión de catálogo) está terminada y mergeada en `develop`** (PR #8, 2026-12-18). Tiene:
+- backend y frontend completos, con 195 tests de backend y 109 de frontend en verde;
+- la prueba manual a 360 px (T20), con sus ajustes: avisos de guardado y botón "← Volver a Prendas";
+- un `/code-review` con 5 hallazgos, todos resueltos.
 
-La planificación está aprobada:
-- `specs/002-gestion-catalogo/spec.md`: 10 historias y 32 CA. Modelo: `Categoria`, `Talle`, `Color`, `Prenda`, `Variante` y `FotoPrenda`.
-- `plan.md`: las decisiones técnicas, las migraciones en SQL, los endpoints y las pantallas.
-- `tasks.md`: 21 tareas (T01 a T12 backend, T13 a T19 frontend, T20 y T21 cierre).
-- Las decisiones están en `MEMORY.md` (2026-12-14). Las más importantes:
-  - la entidad se llama `Prenda`;
-  - las fotos se guardan en JPEG y la interfaz se llama `FotoStorage`;
-  - el borrado es físico y solo para prendas inactivas;
-  - cada cambio de una variante se guarda en el momento.
+El detalle está en `specs/002-gestion-catalogo/tasks.md`, y las decisiones en `MEMORY.md` (2026-12-14 y 2026-12-17). `develop` todavía no se pasó a `main`.
 
 ### ⭐ Lo primero de la próxima sesión
-**Cerrar la T21: mergear el PR #8** (https://github.com/martinnzx/blest-clothes/pull/8) cuando el CI esté en verde. El merge lo hace el usuario en GitHub. Ya está hecho el resto de la T21: el `/code-review` (5 hallazgos, todos resueltos, ver `tasks.md`), la documentación al día y el PR abierto. Después del merge: tildar la T21, marcar la 002 como ✅ en la tabla del MVP, y arrancar la identidad visual. Para cada tarea nueva, seguir el ciclo de `tasks.md`:
-1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí.
-2. Implementar, que el usuario revise, correr `./mvnw verify` (con Docker abierto) y tildar.
-3. Una tarea por vez, y commit solo cuando el usuario lo pida.
+**Identidad visual** (antes de la 003). Abarca:
+- la paleta de Blest, la tipografía y un logo provisorio en el `@theme` de `styles.css`;
+- los componentes base en `shared/ui/` (botón, input, tarjeta).
 
-Para repasar antes, si hace falta: apuntes 10 (Flyway) y 14 (relaciones JPA).
+La elegimos nosotros, y la dueña pide ajustes después (ver `MEMORY.md`, 2026-12-14). Va en una rama nueva desde `develop`. Como toda tarea, primero se define y aprueba qué se hace (una spec corta) y después se implementa. Conviene arrancar proponiéndole al usuario 2 o 3 paletas para que elija.
+
+Para cada tarea, seguir el ciclo de `tasks.md`:
+1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí.
+2. Implementar, que el usuario revise, correr los tests y tildar.
+3. Una tarea por vez, y commit solo cuando el usuario lo pida.
+4. Al terminar cada tarea o hito, actualizar toda la documentación y la memoria (ver `CLAUDE.md`).
 
 ### Después
+- **003: catálogo público con filtros.** Spec y plan antes de escribir código. Usa las prendas activas y las URLs públicas de las fotos de la 002.
 - Cuando se quiera publicar: PR de `develop` a `main`.
-- **Identidad visual** (antes de la 003): elegimos nosotros la paleta, la tipografía y el logo provisorio.
+- Los pendientes chicos de abajo, por ejemplo Prettier.
 
 ### A tener en cuenta en la spec y el plan de la 002
 Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
@@ -75,7 +76,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | # | Feature | Carpeta | Estado |
 |---|---------|---------|--------|
 | 001 | Auth admin | `specs/001-auth-admin/` | ✅ |
-| 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | 🔨 (PR #8 abierto) |
+| 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ✅ (PR #8, 2026-12-18) |
 | — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | — | ⬜ |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ⬜ |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |
