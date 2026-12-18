@@ -1,6 +1,6 @@
 # Plan: Identidad visual
 
-**Estado:** ✅ aprobado (2026-12-17) · **Spec:** [`spec.md`](spec.md) · **Rama:** `feature/identidad-visual`
+**Estado:** ✅ terminado (PR #10, 2026-12-18) · aprobado el 2026-12-17 · **Spec:** [`spec.md`](spec.md) · **Rama:** `feature/identidad-visual`
 
 Solo toca el frontend. El backend no cambia.
 

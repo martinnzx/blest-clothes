@@ -1,6 +1,6 @@
 # Tasks: Identidad visual
 
-**Estado:** ✅ aprobado (2026-12-17), implementado (T01 a T09) · **Plan:** [`plan.md`](plan.md)
+**Estado:** ✅ terminada (mergeada en `develop` el 2026-12-18, PR #10) · aprobada el 2026-12-17 · **Plan:** [`plan.md`](plan.md)
 
 Se hace **una tarea por vez**:
 1. se le pregunta al usuario qué conceptos nuevos de la tarea no conoce, y se explican en el chat cuando él da el sí;
@@ -75,7 +75,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - la red lenta simulada ("Slow 4G"), para ver la fuente de respaldo mientras cargan las fuentes.
 
   Se anota el resultado acá.
-- [ ] **T10: Revisión y documentación.** `/code-review` (2026-12-17): 1 hallazgo, resuelto. El `favicon.ico` de Angular estaba declarado después del SVG, y Chrome se queda con el último ícono que puede usar, así que la pestaña podía mostrar la "A" de Angular. Ahora el SVG va último. Documentación revisada: `MEMORY.md` (decisiones de los componentes base y de las clases), `frontend/CLAUDE.md` (tokens, componentes y regla de clases), roadmap y memoria.
+- [x] **T10: Revisión y documentación.** PR #10 mergeado en `develop` el 2026-12-18, con el CI en verde. `/code-review` (2026-12-17): 1 hallazgo, resuelto. El `favicon.ico` de Angular estaba declarado después del SVG, y Chrome se queda con el último ícono que puede usar, así que la pestaña podía mostrar la "A" de Angular. Ahora el SVG va último. Documentación revisada: `MEMORY.md` (decisiones de los componentes base y de las clases), `frontend/CLAUDE.md` (tokens, componentes y regla de clases), roadmap y memoria.
   - `/code-review` y resolver sus hallazgos.
   - Actualizar toda la documentación: `MEMORY.md`, el roadmap, `frontend/CLAUDE.md` (los componentes de `shared/ui/` y los tokens) y la memoria.
   - PR a `develop` con el CI en verde.

@@ -1,6 +1,6 @@
 # Spec: Identidad visual
 
-**Estado:** ✅ aprobado (2026-12-17) · **Rama:** `feature/identidad-visual`
+**Estado:** ✅ terminada (PR #10, 2026-12-18) · aprobada el 2026-12-17 · **Rama:** `feature/identidad-visual`
 
 ## Objetivo
 Darle a Blest una identidad visual propia antes de construir el catálogo público (003), y aplicarla al panel que ya existe. Hoy la app usa un rosa provisorio de Tailwind (`marca-*`) y la fuente del sistema, y se ve genérica.

@@ -2,22 +2,43 @@
 
 Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
-## ▶️ Próxima sesión (actualizado 2026-12-17)
+## ▶️ Próxima sesión (actualizado 2026-12-18)
 ### Dónde quedamos
-- **La 002 (gestión de catálogo) está terminada y mergeada en `develop`** (PR #8). Tiene 195 tests de backend y 109 de frontend en verde. El detalle está en `specs/002-gestion-catalogo/tasks.md`.
-- **La identidad visual está implementada**, en la rama `feature/identidad-visual`, con el **PR a `develop` abierto** (2026-12-17).
-  - Dirección **"Bordó satinado"**: bordó `#6B1530`, Bodoni Moda y Jost (lienzo con las propuestas: https://claude.ai/artifact/1sHsvct7sGqSGBNNgw9AzF).
-  - Tokens por función en el `@theme`, con la paleta de Tailwind borrada.
-  - Componentes base en `shared/ui/`: `appBoton`, `appEntrada`, `app-campo`, `appChip` y `app-logo`.
-  - Todo el panel ya usa la identidad nueva.
-  - 123 tests de frontend en verde. `/code-review` con 1 hallazgo (el orden del favicon), resuelto.
-  - Detalle en `specs/identidad-visual/tasks.md`; decisiones en `MEMORY.md` (2026-12-17).
+- **La 002 (gestión de catálogo) está terminada** (PR #8 y #9). La dueña ya puede cargar desde el celular:
+  - las categorías, los talles y los colores;
+  - las prendas, con su precio, variantes (talle, color y stock) y hasta 8 fotos;
+  - el activar, desactivar y borrar de las prendas.
+- **La identidad visual está terminada** (PR #10, 2026-12-18). Dirección "Bordó satinado":
+  - bordó `#6B1530`, Bodoni Moda y Jost;
+  - tokens por función en el `@theme`, con la paleta de Tailwind borrada;
+  - componentes base en `shared/ui/`: `appBoton`, `appEntrada`, `app-campo`, `appChip` y `app-logo`;
+  - todo el panel ya la usa.
+  
+  El detalle está en `specs/identidad-visual/`, y las decisiones en `MEMORY.md` (2026-12-17).
+- **Tests:** 195 de backend y 123 de frontend, en verde.
 - `develop` todavía no se pasó a `main`.
 
-### ⭐ Lo primero de la próxima sesión
-1. **Mergear el PR de la identidad visual** con el CI en verde (lo hace el usuario). Después: tildar la T10 en `specs/identidad-visual/tasks.md` y marcar la identidad visual como ✅ en la tabla del MVP, en una rama nueva desde `develop`.
-2. **Terminar la prueba manual a 360 px** (la T09 quedó parcial, ver los pendientes de abajo).
-3. **Arrancar la 003 (catálogo público)**: spec y plan antes de escribir código. Usa los tokens y componentes de `shared/ui/` (el logo `grande`, los chips para talles y colores, la cursiva de Bodoni para títulos). La propuesta "A" del lienzo ya muestra cómo se ve el catálogo y el detalle de una prenda.
+### ⭐ Lo primero de la próxima sesión: la 003 (catálogo público con filtros)
+**Rama nueva desde `develop`:** `feature/003-catalogo-publico`. Primero `spec.md`, después `plan.md` y `tasks.md`, cada uno aprobado por el usuario antes de pasar al siguiente. No se escribe código sin la spec y el plan aprobados.
+
+Lo que ya existe y la 003 aprovecha:
+- **Datos:**
+  - las prendas con `activa`: solo las activas se muestran;
+  - las variantes con su stock;
+  - las fotos, con URL pública en `/api/public/fotos/**` y caché de 1 año;
+  - la búsqueda sin tildes (`unaccent`) del listado admin (`PrendaSpecs`).
+- **Falta en el backend:** endpoints públicos, sin token, para listar las prendas activas con filtros (por ejemplo, categoría, talle y color) y para ver el detalle de una. La spec decide qué se muestra:
+  - ¿el stock exacto o solo "hay" o "no hay"?
+  - ¿los talles y colores sin stock?
+- **Diseño:** la propuesta "A. Bordó satinado" del lienzo (https://claude.ai/artifact/1sHsvct7sGqSGBNNgw9AzF) ya muestra la grilla del catálogo y el detalle de una prenda a 360 px:
+  - el logo `grande`;
+  - un título en cursiva de Bodoni (falta importar `@fontsource-variable/bodoni-moda/opsz-italic.css`);
+  - chips para filtrar y para elegir el talle;
+  - círculos para los colores;
+  - el botón "Consultar por WhatsApp", que es de la 004 pero conviene dejarle el lugar.
+- **Rendimiento (constitution §7):** las fotos van con `loading="lazy"`, `width` y `height`, y la meta es Lighthouse mobile ≥ 90 en Performance y Accessibility.
+
+**Al arrancar:** terminar la prueba a 360 px que quedó pendiente de la identidad visual (ver los pendientes chicos). Tarda unos minutos y sirve de base para la 003.
 
 Para cada tarea, seguir el ciclo de `tasks.md`:
 1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí. Si dice "no expliques", se implementa directo.
@@ -26,11 +47,11 @@ Para cada tarea, seguir el ciclo de `tasks.md`:
 4. Al terminar cada tarea o hito, actualizar toda la documentación y la memoria (ver `CLAUDE.md`).
 
 ### Después
-- **003: catálogo público con filtros.** Spec y plan antes de escribir código. Usa las prendas activas y las URLs públicas de las fotos de la 002.
+- **004: botón de WhatsApp** con el mensaje prearmado. Al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
 - Cuando se quiera publicar: PR de `develop` a `main`.
 - Los pendientes chicos de abajo, por ejemplo Prettier.
 
-### A tener en cuenta en la spec y el plan de la 002
+### Notas técnicas de la 002 (algunas siguen vigentes para la 003 y la 005)
 Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 - **Variantes y ventas:** cuando las ventas (005) apunten a las variantes, borrar una variante va a chocar con la clave foránea. En la 002 la variante se borra del todo; la 005 revisa si conviene desactivarla en vez de borrarla.
 - **Paginación:**
@@ -80,7 +101,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 |---|---------|---------|--------|
 | 001 | Auth admin | `specs/001-auth-admin/` | ✅ |
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ✅ (PR #8, 2026-12-18) |
-| — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | 🔨 (dirección "Bordó satinado"; implementada, PR a `develop` abierto) |
+| — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | ✅ (PR #10, 2026-12-18) |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ⬜ |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |
 | 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |
