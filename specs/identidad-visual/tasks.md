@@ -1,0 +1,81 @@
+# Tasks: Identidad visual
+
+**Estado:** ✅ aprobado (2026-12-17) · **Plan:** [`plan.md`](plan.md)
+
+Se hace **una tarea por vez**:
+1. se le pregunta al usuario qué conceptos nuevos de la tarea no conoce, y se explican en el chat cuando él da el sí;
+2. se implementa y el usuario la revisa;
+3. se corren `npm test` y `npm run build`, y se tilda;
+4. se hace el commit solo cuando el usuario lo pide.
+
+Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto nuevo para explicar en el chat
+
+## Base
+
+- [ ] **T01: Fuentes y tokens.** 💡
+  - Instalar `@fontsource-variable/bodoni-moda` y `@fontsource-variable/jost`, e importarlas en `styles.css`.
+  - En el `@theme`:
+    - borrar la paleta de Tailwind con `--color-*: initial`;
+    - cargar los tokens de color del plan;
+    - definir `--font-sans` y `--font-serif`;
+    - anotar el contraste en un comentario.
+  - En `@layer base`: el `body` con `fondo` y `tinta`, y el foco con `:focus-visible`.
+  - En `index.html`, el `theme-color` pasa a `#6B1530`.
+  - Anotar las dependencias en `MEMORY.md`.
+  - Al terminar, las pantallas actuales se van a ver sin colores, porque sus clases dejan de existir. Es esperable y se arregla en T06 a T08: se trabaja en la rama, y nada de esto se mergea por la mitad.
+  - 🧪 El build compila y el peso del bundle inicial se anota antes y después.
+- [ ] **T02: Logo y favicon.**
+  - `<app-logo>` (`chico` o `grande`, con `aria-label`).
+  - `public/favicon.svg`: la "B" como trazo, sobre bordó.
+  - El `<link rel="icon">` en `index.html`.
+  - 🧪 El componente muestra "BLEST" y tiene su `aria-label`.
+
+## Componentes base (`shared/ui/`)
+
+- [ ] **T03: Botón.** 💡
+  - `button[appBoton]` y `a[appBoton]`, con `variante` (`principal`, `secundario`, `peligro` o `texto`) y `ancho` (`normal` o `completo`), que pone las clases desde `host`.
+  - 🧪 Cada variante pone sus clases, y un botón deshabilitado no dispara el click.
+- [ ] **T04: Entrada y Campo.** 💡
+  - `input[appEntrada]`, `select[appEntrada]` y `textarea[appEntrada]`, con el borde de error cuando tienen `aria-invalid="true"`.
+  - `<app-campo>`, con `etiqueta`, `para`, `error` y `ayuda`.
+  - 🧪 El label queda asociado por `for` y el error aparece con `id="{para}-error"`, solo cuando hay error.
+- [ ] **T05: Chip y aviso.**
+  - `button[appChip]`, con `seleccionado` y `aria-pressed`.
+  - El aviso (`aviso.ts`) pasa a los tokens.
+  - 🧪 El chip cambia `aria-pressed` y su estilo de seleccionado. Los tests del aviso siguen en verde.
+
+## Aplicar al panel
+
+- [ ] **T06: Login, layout e inicio.** 📱
+  - El logo grande en el login y el chico en la cabecera del layout.
+  - La barra de abajo con los tokens.
+  - El aviso de "sesión expirada" con los colores de alerta.
+  - Los títulos en `font-serif`.
+  - Todo usando `Campo`, `Entrada` y `Boton`.
+  - 🧪 Los specs existentes siguen en verde.
+  - `grep` de clases viejas en estas pantallas: tiene que dar cero.
+- [ ] **T07: Listas.** 📱
+  - `ListaEditable`, que es una sola para las tres listas, con los componentes base.
+  - El selector de color nativo se mantiene.
+  - 🧪 Los specs existentes siguen en verde.
+  - `grep`: cero.
+- [ ] **T08: Prendas.** 📱
+  - Listado: el buscador, los chips de filtro y las tarjetas.
+  - Edición: los campos, el interruptor Activa, "Borrar" como `peligro` y "Volver" como `texto`.
+  - Variantes y fotos.
+  - 🧪 Los specs existentes siguen en verde.
+  - `grep` en todo `src/app`: cero clases de la paleta vieja (`neutral-`, `red-`, `amber-`, `green-`, `white`, `black`, `marca-[0-9]`).
+
+## Cierre
+
+- [ ] **T09: Prueba manual (DoD).** 📱 A 360 px con DevTools, en todas las pantallas del panel:
+  - que no haya scroll horizontal ni textos cortados;
+  - que el foco se vea al recorrer con Tab;
+  - que los errores se distingan;
+  - la red lenta simulada ("Slow 4G"), para ver la fuente de respaldo mientras cargan las fuentes.
+
+  Se anota el resultado acá.
+- [ ] **T10: Revisión y documentación.**
+  - `/code-review` y resolver sus hallazgos.
+  - Actualizar toda la documentación: `MEMORY.md`, el roadmap, `frontend/CLAUDE.md` (los componentes de `shared/ui/` y los tokens) y la memoria.
+  - PR a `develop` con el CI en verde.

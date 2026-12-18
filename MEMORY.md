@@ -4,6 +4,20 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-17: Identidad visual
+
+- **Dirección elegida: "A. Bordó satinado"** (lienzo con las tres propuestas: https://claude.ai/artifact/1sHsvct7sGqSGBNNgw9AzF). Sujeta a cambios más adelante.
+  - Colores: bordó `#6B1530` como color de marca, sobre fondo `#FBF7F5`, con tinta `#1C1215`, chocolate `#4A2C24` y rosa polvo `#EBC9CC`.
+  - Tipografías: Bodoni Moda para el logo, los títulos y los precios; Jost para los textos y el panel.
+
+  *Motivo:* el usuario la eligió entre tres direcciones armadas a partir de dos fuentes.
+  - El Instagram de la marca (@blest_clothess): vestidos de fiesta en negro, bordó, chocolate y marfil, y un logo serif "BLEST".
+  - Su brief: boutique elegante, clientas de 16 a 25 años y precio accesible.
+
+  Las otras dos direcciones eran "Cemento y sombra" (el fondo de sus fotos) y "Noche de gala" (oscura, con champagne).
+- **La identidad visual se trabaja como una mini feature, con spec propia (`specs/identidad-visual/`), en la rama `feature/identidad-visual`.** No lleva número del MVP, porque no es una funcionalidad para la clienta.
+  *Motivo:* mantener el ciclo SDD (spec, plan y tasks) sin correr la numeración de las features del roadmap.
+
 ## 2026-12-18: Cierre de la 002
 
 - **La 002 (gestión de catálogo) se mergeó en `develop` con el PR #8**, con el CI en verde. Se cerró con la prueba manual (T20) y un `/code-review` cuyos 5 hallazgos se resolvieron antes del PR. Las decisiones técnicas de la feature están en las entradas del 2026-12-14 y del 2026-12-17.
