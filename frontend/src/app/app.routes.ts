@@ -2,6 +2,11 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/auth/auth-guard';
 
+const listaEditable = () =>
+  import('./features/admin/listas/lista-editable/lista-editable').then((m) => m.ListaEditable);
+
+const editarPrenda = () => import('./features/admin/prendas/editar/editar').then((m) => m.Editar);
+
 export const routes: Routes = [
   // Rutas lazy: el código de cada pantalla se descarga recién cuando alguien entra (bundle inicial chico).
   {
@@ -10,16 +15,58 @@ export const routes: Routes = [
     loadComponent: () => import('./features/admin/login/login').then((m) => m.Login),
   },
   {
-    // Ruta "padre" de todo el panel: el guard protege cualquier /admin/** (CA-7).
-    // Las pantallas de la feature 002 se suman como hijas acá.
+    // Ruta "padre" de todo el panel: el guard protege cualquier /admin/** (CA-7 de la 001).
+    // El Layout (con la barra de abajo) se dibuja una vez y las hijas se muestran adentro de su <router-outlet>.
     path: 'admin',
     canActivate: [authGuard],
     canActivateChild: [authGuard],
+    loadComponent: () => import('./features/admin/layout/layout').then((m) => m.Layout),
     children: [
       {
         path: '',
         title: 'Panel · Blest Clothes',
         loadComponent: () => import('./features/admin/panel/panel').then((m) => m.Panel),
+      },
+      {
+        path: 'prendas',
+        title: 'Prendas · Blest Clothes',
+        loadComponent: () => import('./features/admin/prendas/lista/lista').then((m) => m.Lista),
+      },
+      // Crear y editar son la misma pantalla: con id edita, sin id crea.
+      // 'prendas/nueva' va antes que 'prendas/:id' para que "nueva" no se tome como un id.
+      {
+        path: 'prendas/nueva',
+        title: 'Nueva prenda · Blest Clothes',
+        loadComponent: editarPrenda,
+      },
+      {
+        path: 'prendas/:id',
+        title: 'Prenda · Blest Clothes',
+        loadComponent: editarPrenda,
+      },
+      {
+        path: 'listas',
+        title: 'Listas · Blest Clothes',
+        loadComponent: () => import('./features/admin/listas/listas').then((m) => m.Listas),
+      },
+      // Las tres listas son la misma pantalla: data.tipo le dice cuál mostrar.
+      {
+        path: 'listas/categorias',
+        title: 'Categorías · Blest Clothes',
+        data: { tipo: 'categorias' },
+        loadComponent: listaEditable,
+      },
+      {
+        path: 'listas/talles',
+        title: 'Talles · Blest Clothes',
+        data: { tipo: 'talles' },
+        loadComponent: listaEditable,
+      },
+      {
+        path: 'listas/colores',
+        title: 'Colores · Blest Clothes',
+        data: { tipo: 'colores' },
+        loadComponent: listaEditable,
       },
       // Cualquier /admin/<algo> que no exista vuelve al inicio del panel (y antes pasa por el guard).
       { path: '**', redirectTo: '' },

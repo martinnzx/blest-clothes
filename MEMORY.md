@@ -4,6 +4,77 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-17: Cómo se explican los conceptos nuevos
+
+- **Los conceptos nuevos se explican en el chat, antes de implementar.** Antes de cada tarea se le pregunta al usuario qué es lo nuevo que no conoce, y se explica cuando él da el sí. El subagente `profesor` (apuntes en `docs/learning/`) queda solo para cuando el concepto lo requiere o el usuario lo pide. Está en `CLAUDE.md`.
+  *Motivo:* decisión del usuario. Las explicaciones en el chat son más ágiles y quedan pegadas a la tarea.
+- **Al terminar una feature, una tarea o un hito importante, se repasa y actualiza toda la documentación y la memoria antes del commit o del PR** (la lista está en el `CLAUDE.md` raíz). El usuario lo marcó como importantísimo.
+  *Motivo:* la documentación es la memoria del proyecto entre sesiones. Al abrir el PR de la 002, el roadmap quedó diciendo "sin push": actualizar solo la línea tocada no alcanza.
+
+## 2026-12-17: Implementación de la 002
+
+- **Las consultas que cuentan prendas y variantes (T03 a T05) se escribieron en SQL nativo y después de la T06 se pasaron a JPQL**, con una proyección por interfaz (`CategoriaConCantidad`, etc.).
+  *Motivo:* mientras no existían las entidades `Prenda` y `Variante`, JPQL no podía consultarlas. En JPQL Hibernate revisa las consultas al arrancar y no hacen falta alias entre comillas.
+- **Variantes y fotos de una prenda van en un `Set` con `@OrderBy`, no en un `List`** (T06).
+  *Motivo:* el detalle las trae juntas en una consulta (`@EntityGraph`), y Hibernate no puede traer dos `List` a la vez (`MultipleBagFetchException`). `Variante` y `FotoPrenda` no redefinen `equals`/`hashCode`: alcanza la identidad dentro de la transacción.
+- **En `PrendaRequest` el precio es `BigDecimal` con `@Digits(integer = 9, fraction = 0)` y `@Positive`**; en la entidad sigue siendo `int` (T07).
+  *Motivo:* con `Integer`, Jackson convierte `1500.5` en `1500` sin avisar. Así un precio con decimales da 400 con `errores.precio` (CA-10).
+- **Si la categoría elegida para una prenda ya no existe, la respuesta es 409, no 404 ni 400** (T07). Mismo criterio que la lista de talles desactualizada (T04): la pantalla quedó vieja.
+- **El backend acepta solo JPEG y PNG, no WebP** (T09). Diferencia con la spec (CA-18 dice JPEG, PNG o WebP).
+  *Motivo:* ImageIO (lo que trae Java) no lee WebP y no queremos sumar una librería. No afecta a la dueña: el navegador convierte toda foto a JPEG antes de subirla (T18). Si un celular no pudiera convertirla, el 400 dice "El archivo no es una imagen JPEG o PNG.".
+- **`ProcesadorImagen` rechaza imágenes de más de 250 millones de píxeles y las lee con subsampling** (T09).
+  *Motivo:* las medidas se leen del encabezado antes de cargar la imagen, así una "bomba" (un PNG chico que dice medir 100.000 × 100.000) no se come la memoria. El subsampling lee solo 1 de cada N píxeles cuando la foto es mucho más grande que 1600 px.
+- **La orientación EXIF no se aplica en el backend** (T09).
+  *Motivo:* el canvas del navegador ya dibuja la foto derecha al achicarla (T18). Si alguna vez se sube sin pasar por el navegador, la foto podría quedar girada: anotado como limitación.
+- **Las respuestas de fotos traen `url` y `urlMiniatura`, no la `clave`** (T10). `FotoUrls` arma las rutas `/api/public/fotos/<clave>.jpg` y `<clave>-min.jpg`.
+  *Motivo:* el frontend no tiene que saber cómo se nombran los archivos. Cuando las fotos pasen a la nube, cambia solo `FotoUrls`.
+- **Los archivos se sincronizan con la transacción mediante `DespuesDeTransaccion`** (T10, T11): al subir, si la transacción falla se borran los archivos recién guardados (`alDeshacer`); al borrar una foto o una prenda, los archivos se borran recién después del commit (`alConfirmar`).
+  *Motivo:* el disco no participa de la transacción de la base. Así nunca queda una foto en la base sin archivo; en el peor caso queda un archivo huérfano, que no rompe nada.
+- **Las fotos públicas se sirven con `Cache-Control: max-age=1 año, immutable`** (T10).
+  *Motivo:* el nombre de cada archivo es un UUID nuevo, así que su contenido nunca cambia: el celular la descarga una sola vez.
+- **Frontend: las tres pantallas de listas (Categorías, Talles, Colores) son un solo componente, `ListaEditable`** (T14). La ruta le dice cuál mostrar (`data.tipo`) y `config.ts` reúne lo que cambia: textos, endpoints, flechas de orden (talles) y muestra de color (colores).
+  *Motivo:* el comportamiento es idéntico (agregar, editar, borrar con confirmación, mensajes de los 409). Tres copias habrían sido tres lugares para corregir cada bug.
+- **Las confirmaciones usan `window.confirm`** (T14, T17 a T19).
+  *Motivo:* en el celular abre el diálogo nativo, que es claro y accesible, sin sumar un componente de diálogo. Si más adelante hace falta algo más lindo, se cambia en un solo tipo de lugar.
+- **La edición de una prenda tiene secciones hijas (`Variantes`, `Fotos`) que reciben la prenda con `input()` y avisan los cambios con `output()`** (T17, T18). El padre (`Editar`) es el único dueño de la prenda.
+  *Motivo:* así el interruptor Activa siempre sabe si ya hay fotos y variantes, sin volver a pedir la prenda al backend.
+- **El achicado de fotos en el navegador (`AchicarImagen`) es un `@Service()`, no una función suelta** (T18). Usa `createImageBitmap` (aplica la orientación EXIF) y un canvas a JPEG de 1600 px con calidad 0,85.
+  *Motivo:* el navegador de los tests (jsdom) no tiene canvas; como servicio, los tests lo reemplazan por uno falso. La cuenta de las medidas (`medidasAchicadas`) es una función pura y sí se prueba.
+- **Las modificaciones de una prenda la bloquean en la base primero (`PrendaRepository.bloquear`: `SELECT id FROM prenda WHERE id = ? FOR UPDATE`)** (hallazgo del `/code-review`, T21). Lo usan todas las escrituras de `PrendaService` y `FotoService`; ver el detalle no bloquea.
+  *Motivo:* las reglas se revisan leyendo y después escribiendo ("¿tiene menos de 8 fotos?", "¿es la última variante?"); dos pedidos a la vez (doble toque, reintento del celular) podían pasar los dos. Se eligió un bloqueo pesimista (y no `@Version`) porque con una sola admin casi nunca hay espera, y la segunda acción simplemente se aplica después en vez de fallar. Va en una consulta aparte porque Postgres no acepta `FOR UPDATE` con los LEFT JOIN del detalle. No se agregó un `UNIQUE(prenda_id, orden)`: reordenar cambia varios órdenes en el mismo flush y chocaría a mitad de camino.
+- **El stock de una variante se guarda al salir del campo (`change`)**, no al escribir cada número ni solo con el botón "Guardar" (hallazgo del `/code-review`, T21).
+  *Motivo:* la pantalla dice "Cada cambio se guarda al instante"; si la dueña cambiaba el número y se iba sin tocar "Guardar", se perdía. Guardar en cada tecla mandaría un pedido por número.
+- **El precio acepta el punto solo como separador de miles ("18.000", "1.500.000")**; cualquier otro punto es un decimal y se rechaza (hallazgo del `/code-review`, T21).
+  *Motivo:* borrar todos los puntos convertía "1500.50" en $150.050 sin ningún error.
+- **Toda acción que se guarda al instante muestra un aviso de confirmación** (`shared/ui/aviso.ts`: el servicio `Avisos` y el componente `<app-aviso>` en el Layout, arriba de la barra de abajo). Hallazgo de la prueba manual (T20).
+  *Motivo:* con las variantes y las fotos guardándose sin botón, la dueña no sabía si el cambio había quedado guardado. El aviso va fijo abajo para verse aunque haya bajado en la pantalla, y dura 3 segundos.
+- **Los errores del backend se leen con `core/api/errores.ts`** (`mensajeDeError` y `erroresPorCampo`), en todas las pantallas (T13).
+  *Motivo:* los 4xx traen en `detail` un mensaje para mostrar tal cual; los 5xx o la falta de conexión muestran un mensaje genérico (nunca el detalle técnico).
+- **El listado de prendas usa un orden fijo (`actualizadoEn` desc, `id` desc) e ignora `sort`** (T12), con tamaño 20 y máximo 50 (`spring.data.web.pageable.max-page-size`). Se resuelve siempre en 3 consultas (la página con la categoría, el stock y las portadas), y un test lo verifica.
+  *Motivo:* evita una lista blanca de campos ordenables y el problema N+1. Las colecciones no van en el `@EntityGraph` del listado porque Hibernate no puede paginar en la base con un JOIN a colecciones.
+
+## 2026-12-14: Planificación de la 002 (gestión de catálogo)
+
+Detalle en `specs/002-gestion-catalogo/spec.md`.
+- **La entidad principal se llama `Prenda`, no `Producto`** (tabla `prenda`, `PrendaService`, `foto_prenda`). Esto reemplaza los ejemplos con `Producto` de la planificación inicial y de la constitution §3, que ya se corrigieron.
+  *Motivo:* decisión del usuario. Es la palabra del negocio: Blest vende prendas.
+- **Modelo:**
+  - `Categoria`, `Talle` (con orden) y `Color` (con hex) son listas que la dueña administra.
+  - Cada `Prenda` tiene una categoría, un precio y un estado activa/inactiva.
+  - Cada `Variante` es una combinación talle + color con su propio stock.
+  - Cada `FotoPrenda` tiene un orden; hasta 8 por prenda, y la primera es la portada.
+  *Motivo:* es el modelo habitual en ropa. El stock por talle + color es lo que se vende de verdad.
+- **Categorías en una lista plana**, sin subcategorías. Se cargan desde el arranque: tops, pantalones, jeans, shorts, minis, vestidos, buzos/camperas y bodys. Talles y colores también arrancan con una lista inicial.
+- **El precio va en la prenda, en pesos enteros** (sin centavos). El precio de costo va al backlog.
+- **Una prenda se desactiva en vez de borrarse.** El borrado es físico y solo para prendas inactivas, con confirmación; desde la 005, además, solo si nunca se vendió (*motivo:* que un toque accidental en el celular no borre una prenda que está a la venta). Para estar activa necesita al menos 1 foto y 1 variante.
+- **Categorías, talles y colores no se pueden borrar si están en uso.** Renombrarlos sí se puede.
+- **El stock se edita directo**, sin historial de movimientos.
+  *Motivo:* simple primero. Si hace falta trazabilidad, se suma con las ventas (005).
+- **Fotos en JPEG comprimido con `ImageIO`** (máximo 1600 px más una miniatura). La constitution §7 ya no pide WebP.
+  *Motivo:* escribir WebP en Java necesita librerías con código nativo, y eso complica el CI y el deploy. En la Fase 6, el proveedor en la nube entrega WebP o AVIF solo, según el navegador.
+- **La interfaz de las fotos se llama `FotoStorage`** (implementación `FotoStorageLocal`). Reemplaza el nombre `ImageStorageService` de la planificación inicial.
+  *Motivo:* sigue la convención de dominio en español con el concepto técnico en inglés, como `PrendaService`.
+
 ## 2026-12-14: Cierre de la 001 y forma de trabajo
 
 - **Las pantallas se prueban con el modo celular del navegador (DevTools, 360 px), no en un celular real.** Se corrigió el DoD de la constitution (§6).

@@ -1,0 +1,219 @@
+<section class="flex flex-col gap-6 pt-2">
+  <div>
+    <a
+      routerLink="/admin/prendas"
+      class="inline-flex min-h-11 items-center text-sm text-neutral-600"
+      >← Prendas</a
+    >
+    <h2 class="text-2xl font-semibold break-words text-neutral-900">
+      {{ id === null ? 'Nueva prenda' : (prenda()?.nombre ?? 'Prenda') }}
+    </h2>
+  </div>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <p class="text-neutral-600" role="status">Cargando…</p>
+    }
+    @case ('no-existe') {
+      <p class="text-neutral-600">No encontramos esta prenda. Puede que la hayan borrado.</p>
+    }
+    @case ('error') {
+      <div
+        role="alert"
+        class="flex flex-col gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+      >
+        <p>No pudimos cargar la prenda. Revisá la conexión y probá de nuevo.</p>
+        <button
+          type="button"
+          (click)="cargar()"
+          class="min-h-11 self-start rounded-lg border border-red-300 bg-white px-4 font-semibold active:bg-red-100"
+        >
+          Reintentar
+        </button>
+      </div>
+    }
+    @case ('listo') {
+      @if (prenda(); as prenda) {
+        <!-- ---- Estado: el interruptor Activa (CA-23 a CA-26) ---- -->
+        <div class="flex flex-col gap-2 rounded-lg border border-neutral-200 p-3">
+          <div class="flex items-center gap-3">
+            <div class="min-w-0 flex-1">
+              <p id="etiqueta-activa" class="font-semibold text-neutral-900">
+                {{ prenda.activa ? 'Activa' : 'Inactiva' }}
+              </p>
+              <p class="text-sm text-neutral-600">
+                {{ prenda.activa ? 'Se muestra en el catálogo.' : 'No se muestra en el catálogo.' }}
+              </p>
+            </div>
+            <!-- Un interruptor accesible: role=switch + aria-checked. Toda la caja mide 48 px de alto -->
+            <button
+              type="button"
+              role="switch"
+              aria-labelledby="etiqueta-activa"
+              [attr.aria-checked]="prenda.activa"
+              [disabled]="cambiandoActiva()"
+              (click)="cambiarActiva()"
+              class="flex h-12 w-16 shrink-0 items-center rounded-full p-1 transition-colors disabled:opacity-60"
+              [class.bg-green-600]="prenda.activa"
+              [class.bg-neutral-300]="!prenda.activa"
+              [class.justify-end]="prenda.activa"
+            >
+              <span class="size-10 rounded-full bg-white shadow"></span>
+            </button>
+          </div>
+          @if (errorActiva()) {
+            <p role="alert" class="text-sm text-red-600">{{ errorActiva() }}</p>
+          }
+        </div>
+      }
+
+      <!-- ---- Datos (CA-9 a CA-11) ---- -->
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate class="flex flex-col gap-5">
+        <h3 class="text-lg font-semibold text-neutral-900">Datos</h3>
+
+        <div>
+          <label for="nombre" class="block text-sm font-medium text-neutral-800">Nombre</label>
+          <input
+            id="nombre"
+            type="text"
+            autocomplete="off"
+            formControlName="nombre"
+            [attr.aria-invalid]="mostrarError('nombre')"
+            [attr.aria-describedby]="mostrarError('nombre') ? 'nombre-error' : null"
+            class="mt-1 block w-full rounded-lg border border-neutral-300 px-4 py-3 outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+            [class.border-red-500]="mostrarError('nombre')"
+          />
+          @if (mostrarError('nombre')) {
+            <p id="nombre-error" class="mt-1 text-sm text-red-600">
+              {{ mensajeDeError('nombre') }}
+            </p>
+          }
+        </div>
+
+        <div>
+          <label for="categoria" class="block text-sm font-medium text-neutral-800"
+            >Categoría</label
+          >
+          <select
+            id="categoria"
+            formControlName="categoriaId"
+            [attr.aria-invalid]="mostrarError('categoriaId')"
+            [attr.aria-describedby]="mostrarError('categoriaId') ? 'categoria-error' : null"
+            class="mt-1 block min-h-12 w-full rounded-lg border border-neutral-300 bg-white px-3"
+            [class.border-red-500]="mostrarError('categoriaId')"
+          >
+            <option [ngValue]="null" disabled>Elegí una categoría</option>
+            @for (categoria of categorias(); track categoria.id) {
+              <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+            }
+          </select>
+          @if (mostrarError('categoriaId')) {
+            <p id="categoria-error" class="mt-1 text-sm text-red-600">
+              {{ mensajeDeError('categoriaId') }}
+            </p>
+          }
+        </div>
+
+        <div>
+          <label for="precio" class="block text-sm font-medium text-neutral-800">Precio</label>
+          <div class="relative mt-1">
+            <span
+              class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-neutral-500"
+              >$</span
+            >
+            <!-- inputmode=numeric: el celular abre el teclado de números (RN-9) -->
+            <input
+              id="precio"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              formControlName="precio"
+              [attr.aria-invalid]="mostrarError('precio')"
+              [attr.aria-describedby]="mostrarError('precio') ? 'precio-error' : null"
+              class="block w-full rounded-lg border border-neutral-300 py-3 pr-4 pl-8 outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+              [class.border-red-500]="mostrarError('precio')"
+            />
+          </div>
+          @if (mostrarError('precio')) {
+            <p id="precio-error" class="mt-1 text-sm text-red-600">
+              {{ mensajeDeError('precio') }}
+            </p>
+          }
+        </div>
+
+        <div>
+          <label for="descripcion" class="block text-sm font-medium text-neutral-800">
+            Descripción <span class="font-normal text-neutral-500">(opcional)</span>
+          </label>
+          <textarea
+            id="descripcion"
+            rows="4"
+            formControlName="descripcion"
+            [attr.aria-invalid]="mostrarError('descripcion')"
+            [attr.aria-describedby]="mostrarError('descripcion') ? 'descripcion-error' : null"
+            class="mt-1 block w-full rounded-lg border border-neutral-300 px-4 py-3 outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+            [class.border-red-500]="mostrarError('descripcion')"
+          ></textarea>
+          @if (mostrarError('descripcion')) {
+            <p id="descripcion-error" class="mt-1 text-sm text-red-600">
+              {{ mensajeDeError('descripcion') }}
+            </p>
+          }
+        </div>
+
+        @if (error()) {
+          <p role="alert" class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            {{ error() }}
+          </p>
+        }
+
+        <button
+          type="submit"
+          [disabled]="guardando()"
+          class="min-h-12 w-full rounded-lg bg-marca-700 px-4 py-3 text-base font-semibold text-white active:bg-marca-900 disabled:opacity-60"
+        >
+          @if (guardando()) {
+            Guardando…
+          } @else {
+            {{ id === null ? 'Crear prenda' : 'Guardar datos' }}
+          }
+        </button>
+        @if (id === null) {
+          <p class="text-sm text-neutral-600">
+            La prenda se crea inactiva. Después le cargás las variantes y las fotos, y la activás.
+          </p>
+        }
+      </form>
+
+      @if (prenda(); as prenda) {
+        <app-variantes [prenda]="prenda" (cambio)="actualizar($event)" />
+        <app-fotos [prenda]="prenda" (cambio)="actualizar($event)" />
+
+        <!-- ---- Borrar (CA-27): solo si está inactiva, así un toque accidental no borra algo a la venta ---- -->
+        @if (!prenda.activa) {
+          <div class="flex flex-col gap-2 border-t border-neutral-200 pt-6">
+            @if (errorBorrar()) {
+              <p role="alert" class="text-sm text-red-600">{{ errorBorrar() }}</p>
+            }
+            <button
+              type="button"
+              [disabled]="borrando()"
+              (click)="borrar()"
+              class="min-h-12 w-full rounded-lg border border-red-300 px-4 text-base font-semibold text-red-700 active:bg-red-50 disabled:opacity-60"
+            >
+              {{ borrando() ? 'Borrando…' : 'Borrar prenda' }}
+            </button>
+          </div>
+        }
+      }
+
+      <!-- Volver, al final y al alcance del pulgar: así no hay que subir hasta la flecha de arriba -->
+      <a
+        routerLink="/admin/prendas"
+        class="mt-4 flex min-h-12 w-full items-center justify-center rounded-lg bg-neutral-100 px-4 text-base font-semibold text-neutral-800 active:bg-neutral-200"
+      >
+        ← Volver a Prendas
+      </a>
+    }
+  }
+</section>

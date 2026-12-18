@@ -22,10 +22,10 @@ Principios y convenciones que valen para **todas** las features. Si algo de acá
 ## 3. Convenciones de código
 
 ### Idioma
-- El **dominio va en español**: entidades, tablas, columnas, DTOs y métodos de negocio (`Producto`, `Variante`, `registrarVenta()`).
-- Los **sufijos y conceptos técnicos quedan en inglés**: `ProductoController`, `ProductoService`, `VarianteRepository`, `ProductoResponse`.
+- El **dominio va en español**: entidades, tablas, columnas, DTOs y métodos de negocio (`Prenda`, `Variante`, `registrarVenta()`).
+- Los **sufijos y conceptos técnicos quedan en inglés**: `PrendaController`, `PrendaService`, `VarianteRepository`, `PrendaResponse`.
 - Los identificadores no llevan tildes ni ñ.
-- Tablas y columnas en `snake_case` y singular (`producto`, `detalle_venta`, `creado_en`).
+- Tablas y columnas en `snake_case` y singular (`prenda`, `detalle_venta`, `creado_en`).
 
 ### Backend
 - Paquetes por feature: `com.blest.<feature>` (`auth`, `catalogo`, `ventas`, `dashboard`, `shared`). Adentro van `controller`, `service`, `repository`, `dto` y `domain`.
@@ -97,6 +97,6 @@ Aplican a **todas** las pantallas, públicas y del admin.
 - La carga de fotos permite **sacar una foto con la cámara** del celular (`accept="image/*"`).
 
 **Rendimiento (datos móviles)**
-- Las imágenes se redimensionan y comprimen en el backend (por ejemplo a WebP), se cargan con `loading="lazy"` y llevan `width` y `height` para que la página no salte.
+- Las imágenes se redimensionan y comprimen en el backend (JPEG con `ImageIO`; en el deploy, el proveedor en la nube entrega WebP o AVIF), se cargan con `loading="lazy"` y llevan `width` y `height` para que la página no salte.
 - Las rutas son lazy, para que el bundle inicial sea chico.
 - Objetivo: Lighthouse **mobile** ≥ 90 en Performance y Accessibility para el catálogo.

@@ -1,36 +1,35 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
-import { Auth } from '../../../core/auth/auth';
-
-/** Lo que devuelve GET /api/admin/me (AdminResponse en el backend). */
-interface Admin {
-  email: string;
-}
+import { AdminApi } from '../admin-api';
 
 /**
- * Panel mínimo de la admin: saluda y permite cerrar sesión (CA-6).
- * La feature 002 lo reemplaza por la gestión real del catálogo.
+ * El inicio del panel: saluda y tiene accesos a lo más usado.
+ * Si el backend falla, muestra un error con "Reintentar" en vez de quedar vacío (CA-32).
+ * Cerrar sesión está en la barra de abajo (Layout).
  */
 @Component({
   selector: 'app-panel',
+  imports: [RouterLink],
   templateUrl: './panel.html',
 })
 export class Panel {
-  private readonly auth = inject(Auth);
+  private readonly api = inject(AdminApi);
 
-  /** El email de la admin; null mientras carga. */
+  /** El email de la admin; null mientras carga o si falló. */
   protected readonly email = signal<string | null>(null);
+  protected readonly error = signal(false);
 
   constructor() {
-    // Pedido protegido: el interceptor le pega la pulsera. Si respondiera 401, el mismo interceptor
-    // cierra la sesión y manda al login, así que acá no hace falta manejar ese caso.
-    inject(HttpClient)
-      .get<Admin>('/api/admin/me')
-      .subscribe((admin) => this.email.set(admin.email));
+    this.cargar();
   }
 
-  protected cerrarSesion(): void {
-    this.auth.logout();
+  protected cargar(): void {
+    this.error.set(false);
+    // Si respondiera 401, el interceptor cierra la sesión y manda al login: acá no hace falta manejarlo.
+    this.api.me().subscribe({
+      next: (admin) => this.email.set(admin.email),
+      error: () => this.error.set(true),
+    });
   }
 }

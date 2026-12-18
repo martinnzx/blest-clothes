@@ -1,0 +1,177 @@
+<section aria-labelledby="titulo-variantes" class="flex flex-col gap-4">
+  <div>
+    <h3 id="titulo-variantes" class="text-lg font-semibold text-neutral-900">Variantes y stock</h3>
+    <p class="text-sm text-neutral-600">Cada cambio se guarda al instante.</p>
+  </div>
+
+  @if (prenda().variantes.length === 0) {
+    <p class="text-sm text-neutral-600">
+      Todavía no tiene variantes. Agregá al menos una para poder activarla.
+    </p>
+  }
+
+  <ul class="flex flex-col gap-3">
+    @for (variante of prenda().variantes; track variante.id) {
+      <li class="rounded-lg border border-neutral-200 p-3">
+        <div class="flex items-center gap-3">
+          <span
+            class="size-6 shrink-0 rounded-full border border-neutral-300"
+            [style.background-color]="variante.color.hex"
+            aria-hidden="true"
+          ></span>
+          <p class="min-w-0 flex-1 truncate font-medium text-neutral-900">
+            {{ variante.talle.nombre }} · {{ variante.color.nombre }}
+          </p>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <label class="flex items-center gap-2 text-sm text-neutral-700">
+            Stock
+            <!-- inputmode=numeric: teclado de números (RN-9) -->
+            <input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              [attr.aria-label]="'Stock de ' + variante.talle.nombre + ' ' + variante.color.nombre"
+              [value]="stockDe(variante)"
+              (input)="escribirStock(variante, $event)"
+              (change)="guardarStock(variante)"
+              class="w-24 rounded-lg border border-neutral-300 px-3 py-2.5 text-center outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+            />
+          </label>
+          @if (cambioStock(variante)) {
+            <button
+              type="button"
+              [disabled]="ocupado()"
+              (click)="guardarStock(variante)"
+              class="min-h-11 rounded-lg bg-marca-700 px-4 font-semibold text-white active:bg-marca-900 disabled:opacity-60"
+            >
+              Guardar
+            </button>
+          }
+          <button
+            type="button"
+            [disabled]="ocupado()"
+            (click)="quitar(variante)"
+            class="ml-auto min-h-11 rounded-lg border border-red-300 px-4 font-semibold text-red-700 active:bg-red-50 disabled:opacity-60"
+          >
+            Quitar
+          </button>
+        </div>
+        @if (erroresFila()[variante.id]; as error) {
+          <p role="alert" class="mt-2 text-sm text-red-600">{{ error }}</p>
+        }
+      </li>
+    }
+  </ul>
+
+  <!-- ---- Agregar una variante ---- -->
+  <form
+    (submit)="agregar($event)"
+    novalidate
+    class="flex flex-col gap-3 rounded-lg bg-neutral-50 p-3"
+  >
+    <p class="text-sm font-medium text-neutral-800">Agregar variante</p>
+    <div class="grid grid-cols-2 gap-2">
+      <select
+        aria-label="Talle"
+        (change)="elegirTalle($event)"
+        class="min-h-12 min-w-0 rounded-lg border border-neutral-300 bg-white px-3"
+      >
+        <option value="" [selected]="talleElegido() === ''">Talle…</option>
+        @for (talle of talles(); track talle.id) {
+          <option [value]="talle.id" [selected]="talleElegido() === talle.id.toString()">
+            {{ talle.nombre }}
+          </option>
+        }
+        <option [value]="NUEVO">+ Agregar nuevo…</option>
+      </select>
+      <select
+        aria-label="Color"
+        (change)="elegirColor($event)"
+        class="min-h-12 min-w-0 rounded-lg border border-neutral-300 bg-white px-3"
+      >
+        <option value="" [selected]="colorElegido() === ''">Color…</option>
+        @for (color of colores(); track color.id) {
+          <option [value]="color.id" [selected]="colorElegido() === color.id.toString()">
+            {{ color.nombre }}
+          </option>
+        }
+        <option [value]="NUEVO">+ Agregar nuevo…</option>
+      </select>
+    </div>
+
+    @if (creando(); as que) {
+      <!-- Mini formulario para crear un talle o un color sin salir de la prenda (CA-15) -->
+      <div class="flex flex-col gap-2 rounded-lg border border-neutral-200 bg-white p-3">
+        <p class="text-sm font-medium text-neutral-800">
+          {{ que === 'talle' ? 'Nuevo talle' : 'Nuevo color' }}
+        </p>
+        <div class="flex gap-2">
+          @if (que === 'color') {
+            <input
+              type="color"
+              aria-label="Muestra del color nuevo"
+              [value]="hexNuevo()"
+              (input)="escribirHexNuevo($event)"
+              class="h-12 w-14 shrink-0 cursor-pointer rounded-lg border border-neutral-300 bg-white p-1"
+            />
+          }
+          <input
+            type="text"
+            autocomplete="off"
+            [attr.aria-label]="
+              que === 'talle' ? 'Nombre del talle nuevo' : 'Nombre del color nuevo'
+            "
+            [value]="nombreNuevo()"
+            (input)="escribirNombreNuevo($event)"
+            (keydown.enter)="crear($event)"
+            class="min-w-0 flex-1 rounded-lg border border-neutral-300 px-4 py-3 outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+          />
+        </div>
+        @if (errorCrear()) {
+          <p role="alert" class="text-sm text-red-600">{{ errorCrear() }}</p>
+        }
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            (click)="cancelarCreacion()"
+            class="min-h-11 rounded-lg border border-neutral-300 px-4 font-semibold text-neutral-800 active:bg-neutral-100"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            [disabled]="ocupado()"
+            (click)="crear($event)"
+            class="min-h-11 rounded-lg bg-marca-700 px-4 font-semibold text-white active:bg-marca-900 disabled:opacity-60"
+          >
+            Crear
+          </button>
+        </div>
+      </div>
+    }
+
+    <label class="flex items-center gap-2 text-sm text-neutral-700">
+      Stock
+      <input
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        aria-label="Stock de la variante nueva"
+        [value]="stockNuevo()"
+        (input)="escribirStockNuevo($event)"
+        class="w-24 rounded-lg border border-neutral-300 px-3 py-2.5 text-center outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-200"
+      />
+    </label>
+    @if (errorAgregar()) {
+      <p role="alert" class="text-sm text-red-600">{{ errorAgregar() }}</p>
+    }
+    <button
+      type="submit"
+      [disabled]="ocupado()"
+      class="min-h-12 w-full rounded-lg border border-marca-700 px-4 text-base font-semibold text-marca-700 active:bg-marca-50 disabled:opacity-60"
+    >
+      Agregar variante
+    </button>
+  </form>
+</section>

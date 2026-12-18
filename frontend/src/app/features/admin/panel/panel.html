@@ -1,23 +1,41 @@
-<!-- Mobile-first: contenido arriba y la acción principal de ancho completo, al alcance del pulgar -->
-<section class="mx-auto flex w-full max-w-sm flex-col gap-6 pt-4 sm:pt-12">
-  <div>
-    <h2 class="text-2xl font-semibold text-neutral-900">
-      @if (email(); as email) {
-        Hola, {{ email }}
-      } @else {
-        Hola
-      }
-    </h2>
-    <p class="mt-1 text-sm text-neutral-600">
-      Muy pronto vas a poder cargar prendas y controlar el stock desde acá.
-    </p>
-  </div>
+<section class="flex flex-col gap-6 pt-2">
+  <h2 class="text-2xl font-semibold text-neutral-900">
+    @if (email(); as email) {
+      Hola, {{ email }}
+    } @else {
+      Hola
+    }
+  </h2>
 
-  <button
-    type="button"
-    (click)="cerrarSesion()"
-    class="min-h-12 w-full rounded-lg border border-neutral-300 px-4 py-3 text-base font-semibold text-neutral-800 active:bg-neutral-100"
-  >
-    Cerrar sesión
-  </button>
+  @if (error()) {
+    <div
+      role="alert"
+      class="flex flex-col gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+    >
+      <p>No pudimos cargar el panel. Revisá la conexión y probá de nuevo.</p>
+      <button
+        type="button"
+        (click)="cargar()"
+        class="min-h-11 self-start rounded-lg border border-red-300 bg-white px-4 font-semibold text-red-700 active:bg-red-100"
+      >
+        Reintentar
+      </button>
+    </div>
+  }
+
+  <!-- Accesos rápidos: una columna en el celular, dos desde sm -->
+  <div class="grid gap-3 sm:grid-cols-2">
+    <a
+      routerLink="/admin/prendas/nueva"
+      class="flex min-h-14 items-center justify-center rounded-lg bg-marca-700 px-4 text-base font-semibold text-white active:bg-marca-900"
+    >
+      Cargar una prenda
+    </a>
+    <a
+      routerLink="/admin/prendas"
+      class="flex min-h-14 items-center justify-center rounded-lg border border-neutral-300 px-4 text-base font-semibold text-neutral-800 active:bg-neutral-100"
+    >
+      Ver mis prendas
+    </a>
+  </div>
 </section>

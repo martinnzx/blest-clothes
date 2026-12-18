@@ -15,6 +15,17 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  servlet:
+    multipart:
+      # El navegador ya achica las fotos (~300 KB); esto cubre un celular viejo que no pueda.
+      # Si se pasa, GlobalExceptionHandler responde 413.
+      max-file-size: 10MB
+      max-request-size: 11MB
+  data:
+    web:
+      pageable:
+        # El listado de prendas pide de a 20; nadie puede pedir más de 50 por página (la base no sufre).
+        max-page-size: 50
   flyway:
     enabled: true
 
@@ -25,6 +36,9 @@ blest:
     secret: ${JWT_SECRET}
     # Cuánto dura la sesión de la admin (spec 001, CA-5)
     expiracion: 8h
+  fotos:
+    # Carpeta donde se guardan las fotos de las prendas. Sin default: en prod es obligatoria.
+    carpeta: ${FOTOS_CARPETA}
   admin:
     # Cuenta de la dueña: se crea al arrancar si todavía no existe (vacío = no se crea)
     email: ${ADMIN_EMAIL:}

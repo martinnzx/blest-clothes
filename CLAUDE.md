@@ -16,12 +16,18 @@ Las clientas **y la dueña** usan la app casi siempre desde el celular. Toda pan
 - Se implementa **una tarea por vez** y se tilda en `tasks.md` al terminar.
 - Toda decisión técnica relevante se registra en `MEMORY.md`.
 - **La documentación se mantiene siempre al día:** cada decisión o hallazgo importante (inconsistencias, configuraciones de GitHub, pendientes) se registra en el momento, en el archivo que corresponda (`MEMORY.md`, `specs/roadmap.md`, `specs/constitution.md`, los `CLAUDE.md`), y viaja en la misma rama que el cambio.
+- **⚠️ IMPORTANTÍSIMO: al terminar una feature, una tarea o cualquier hito importante** (una prueba manual, un code review, abrir o mergear un PR, cerrar una sesión), se revisa y actualiza **toda** la documentación y la memoria del proyecto **antes** del commit o del PR. No se da nada por terminado con la documentación vieja. Lista para revisar:
+  - `specs/<nnn-nombre>/tasks.md`: tareas tildadas y resultado anotado (pruebas, hallazgos, PR).
+  - `specs/roadmap.md`: la sección "▶️ Próxima sesión" (dónde quedamos, qué sigue, cantidad de tests, estado de la rama y del PR), la tabla del MVP y los pendientes chicos.
+  - `MEMORY.md`: toda decisión nueva, con su motivo.
+  - `specs/constitution.md` y los `CLAUDE.md` (raíz, backend, frontend), si cambió alguna regla, comando, convención o pieza común.
+  - La memoria de Claude Code: dónde quedamos y qué sigue.
 - Cada tema nuevo va en una **rama nueva desde `develop`**, nunca en una rama ya mergeada.
 
 ## Forma de trabajar con el usuario
 - Es estudiante avanzado (Analista Programador), con perfil backend Java/Spring y Angular de la facultad. El proyecto es para aprender y para su portfolio.
-- **Antes de implementar un concepto nuevo, explicarlo**: qué es, por qué se usa acá, alternativas y errores comunes. Al iniciar cada feature, listar los conceptos nuevos y preguntarle cuáles ya domina.
-- Las explicaciones de conceptos nuevos las hace el **subagente `profesor`** (`.claude/agents/profesor.md`). Las escribe en `docs/learning/<NN>-<tema>.md`, numeradas en el orden en que se aprenden y listadas en `docs/learning/README.md`, y devuelve solo un resumen corto, para ahorrar contexto. Las dudas puntuales y cortas se responden directo en el chat.
+- **Antes de implementar un concepto nuevo, explicarlo**: qué es, por qué se usa acá, alternativas y errores comunes. Antes de cada tarea, preguntarle qué es lo nuevo que no conoce, y explicarlo cuando él da el sí.
+- Las explicaciones se hacen **en el chat**. El **subagente `profesor`** (`.claude/agents/profesor.md`) se usa solo cuando el concepto lo requiere o el usuario lo pide. Escribe en `docs/learning/<NN>-<tema>.md`, numeradas en el orden en que se aprenden y listadas en `docs/learning/README.md`, y devuelve solo un resumen corto, para ahorrar contexto.
 - `docs/learning/` es **local**: está en `.gitignore` y no se sube al repo.
 - Aprueba cada cambio manualmente: proponer cambios chicos y fáciles de revisar.
 
