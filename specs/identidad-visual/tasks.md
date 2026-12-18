@@ -12,7 +12,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ## Base
 
-- [ ] **T01: Fuentes y tokens.** 💡
+- [x] **T01: Fuentes y tokens.** 💡 Hecho: `@fontsource-variable/jost` y `@fontsource-variable/bodoni-moda` 5.3.1 (Bodoni con el eje óptico, `opsz.css`; la cursiva queda para la 003, que es la que la usa). El CSS inicial pasó de 18,07 KB a 18,93 KB (comprimido, de 3,83 KB a 4,37 KB): solo crecieron los `@font-face`, porque las fuentes son archivos aparte con hash (Jost 26 KB y Bodoni 46 KB, solo el subset latino). El JS no cambió.
   - Instalar `@fontsource-variable/bodoni-moda` y `@fontsource-variable/jost`, e importarlas en `styles.css`.
   - En el `@theme`:
     - borrar la paleta de Tailwind con `--color-*: initial`;

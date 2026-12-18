@@ -15,6 +15,16 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
   - Su brief: boutique elegante, clientas de 16 a 25 años y precio accesible.
 
   Las otras dos direcciones eran "Cemento y sombra" (el fondo de sus fotos) y "Noche de gala" (oscura, con champagne).
+- **Fuentes con `@fontsource-variable/bodoni-moda` y `@fontsource-variable/jost`** (dependencias nuevas, licencia OFL), importadas en `styles.css`. De Bodoni se usa la versión con ajuste óptico (`opsz.css`).
+  *Motivo:*
+  - Es la forma más común de alojar fuentes de Google en un proyecto con npm.
+  - Las fuentes se versionan en `package.json`, y los `@font-face` ya vienen escritos (`font-display: swap` y `unicode-range`) junto con la licencia.
+  - El build les pone un hash en el nombre, así que se pueden cachear para siempre.
+  - No hay pedidos a Google Fonts, por privacidad y velocidad, y no suman JavaScript.
+  - Se descartó bajar los `.woff2` a mano, porque eso implica escribir los `@font-face` y actualizarlos uno mismo.
+  - El ajuste óptico engrosa los trazos finos en tamaños chicos: cuesta unos 20 KB más que la versión de solo peso.
+- **El `@theme` borra la paleta de Tailwind (`--color-*: initial`) y define tokens con nombres por función** (`fondo`, `tinta`, `marca`, `error`...).
+  *Motivo:* solo existen los colores de Blest, así que no se puede meter un `bg-pink-500` por error. Además, cambiar la marca se hace en un solo archivo. También desaparecen `white` y `black`: se usan `blanco` y `tinta`.
 - **La identidad visual se trabaja como una mini feature, con spec propia (`specs/identidad-visual/`), en la rama `feature/identidad-visual`.** No lleva número del MVP, porque no es una funcionalidad para la clienta.
   *Motivo:* mantener el ciclo SDD (spec, plan y tasks) sin correr la numeración de las features del roadmap.
 

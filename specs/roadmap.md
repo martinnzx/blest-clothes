@@ -12,7 +12,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 El detalle está en `specs/002-gestion-catalogo/tasks.md`, y las decisiones en `MEMORY.md` (2026-12-14 y 2026-12-17). `develop` todavía no se pasó a `main`.
 
 ### ⭐ Lo primero de la próxima sesión
-**Identidad visual** (antes de la 003), en la rama `feature/identidad-visual`. Ya se eligió la dirección **"A. Bordó satinado"** (ver `MEMORY.md`, 2026-12-17). La spec y el plan están aprobados (fuentes con `@fontsource`). Las tasks están aprobadas (10). Sigue: T01 (fuentes y tokens). Abarca:
+**Identidad visual** (antes de la 003), en la rama `feature/identidad-visual`. Ya se eligió la dirección **"A. Bordó satinado"** (ver `MEMORY.md`, 2026-12-17). La spec y el plan están aprobados (fuentes con `@fontsource`). Las tasks están aprobadas (10). Hecha: T01 (fuentes y tokens). Sigue: T02 (logo y favicon). Abarca:
 - la paleta de Blest, la tipografía y un logo provisorio en el `@theme` de `styles.css`;
 - los componentes base en `shared/ui/` (botón, input, tarjeta).
 
@@ -77,7 +77,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 |---|---------|---------|--------|
 | 001 | Auth admin | `specs/001-auth-admin/` | ✅ |
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ✅ (PR #8, 2026-12-18) |
-| — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | 📝 (dirección "Bordó satinado" elegida; spec, plan y tasks aprobados) |
+| — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | 🔨 (dirección "Bordó satinado" elegida, en desarrollo, T01 hecha) |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ⬜ |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |
 | 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |

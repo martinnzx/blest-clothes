@@ -27,7 +27,17 @@ src/app/
 - Ayudantes de los tests en `src/testing/`: `jwtDePrueba` y `prendaDePrueba`.
 
 ## Tailwind v4
-- La configuración es CSS-first: el tema y los colores `marca-*` están en `src/styles.css` (`@theme`). **No existe `tailwind.config.js`.**
+- La configuración es CSS-first: el tema está en `src/styles.css` (`@theme`). **No existe `tailwind.config.js`.**
+- **Solo existen los colores de Blest:** el `@theme` borra la paleta de Tailwind (`--color-*: initial`). Clases como `bg-neutral-100`, `text-red-600` o `bg-white` no generan nada. Se usan los tokens por función:
+  - fondos: `fondo` y `superficie`;
+  - texto: `tinta`, `tinta-suave` y `tinta-tenue`;
+  - bordes: `borde` y `borde-fuerte`;
+  - marca: `marca`, `marca-oscura`, `marca-suave` y `chocolate`;
+  - texto sobre bordó: `blanco`;
+  - estados: `error`, `exito` y `alerta`, cada uno con su `-suave`.
+  
+  El contraste de cada combinación está anotado en `styles.css`.
+- Fuentes: `font-sans` (Jost, la de siempre) y `font-serif` (Bodoni Moda, solo de 20 px para arriba: logo, títulos y precios grandes).
 - Primero se escriben las clases sin prefijo (celular) y después las mejoras con `sm:`, `md:`, `lg:`.
 - Nunca armar nombres de clase concatenando strings: Tailwind no los detecta.
 - Si un bloque de clases se repite, se extrae un componente en `shared/ui/` (no usar `@apply`).
