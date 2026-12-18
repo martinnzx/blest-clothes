@@ -4,7 +4,7 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
 ## ▶️ Próxima sesión (actualizado 2026-12-17)
 ### Dónde quedamos
-**La implementación de la 002 (gestión de catálogo) está en curso** en la rama `feature/002-gestion-catalogo` (sin push). El avance está tildado en `tasks.md`: están hechas la **T01** (migraciones V2 y V3), la **T02** (errores compartidos y `PaginaResponse`), la **T03** (categorías), la **T04** (talles), la **T05** (colores), la **T06** (entidades de la prenda), la **T07** (alta, detalle y edición de prendas), la **T08** (variantes), la **T09** (guardado y procesamiento de fotos), la **T10** (endpoints de fotos y URL pública), la **T11** (activar, desactivar y borrar), la **T12** (listado con filtros) y, en el frontend, de la **T13** a la **T19** (layout del panel, listas, listado, edición, variantes, fotos y activar/borrar). **El backend y el frontend de la 002 están completos** (188 tests de backend y 103 de frontend en verde). Todas las tareas de la T01 a la T20 están commiteadas, una por commit.
+**La implementación de la 002 (gestión de catálogo) está en curso** en la rama `feature/002-gestion-catalogo`, subida a GitHub con el **PR #8 a `develop`** abierto (2026-12-17). El avance está tildado en `tasks.md`: están hechas la **T01** (migraciones V2 y V3), la **T02** (errores compartidos y `PaginaResponse`), la **T03** (categorías), la **T04** (talles), la **T05** (colores), la **T06** (entidades de la prenda), la **T07** (alta, detalle y edición de prendas), la **T08** (variantes), la **T09** (guardado y procesamiento de fotos), la **T10** (endpoints de fotos y URL pública), la **T11** (activar, desactivar y borrar), la **T12** (listado con filtros) y, en el frontend, de la **T13** a la **T19** (layout del panel, listas, listado, edición, variantes, fotos y activar/borrar). **El backend y el frontend de la 002 están completos** (195 tests de backend y 109 de frontend en verde). Las tareas de la T01 a la T20 están commiteadas, una por commit, más un commit con los 5 arreglos del `/code-review`.
 
 La planificación está aprobada:
 - `specs/002-gestion-catalogo/spec.md`: 10 historias y 32 CA. Modelo: `Categoria`, `Talle`, `Color`, `Prenda`, `Variante` y `FotoPrenda`.
@@ -17,7 +17,7 @@ La planificación está aprobada:
   - cada cambio de una variante se guarda en el momento.
 
 ### ⭐ Lo primero de la próxima sesión
-**Terminar la T21 (revisión y documentación).** La T20 (prueba manual) está hecha. Falta: correr `/code-review` sobre la rama y resolver los hallazgos, revisar que la documentación esté al día, subir la rama, abrir el PR a `develop`, esperar el CI en verde y mergear. Para cada cambio, seguir el ciclo de `tasks.md`:
+**Cerrar la T21: mergear el PR #8** (https://github.com/martinnzx/blest-clothes/pull/8) cuando el CI esté en verde. El merge lo hace el usuario en GitHub. Ya está hecho el resto de la T21: el `/code-review` (5 hallazgos, todos resueltos, ver `tasks.md`), la documentación al día y el PR abierto. Después del merge: tildar la T21, marcar la 002 como ✅ en la tabla del MVP, y arrancar la identidad visual. Para cada tarea nueva, seguir el ciclo de `tasks.md`:
 1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí.
 2. Implementar, que el usuario revise, correr `./mvnw verify` (con Docker abierto) y tildar.
 3. Una tarea por vez, y commit solo cuando el usuario lo pida.
@@ -25,7 +25,7 @@ La planificación está aprobada:
 Para repasar antes, si hace falta: apuntes 10 (Flyway) y 14 (relaciones JPA).
 
 ### Después
-- En la T20, probar sí o sí una foto grande sacada con el celular (HEIC en iPhone): el navegador la convierte a JPEG antes de subirla (ver `MEMORY.md`). Al terminar la T21: `/code-review`, PR a `develop` y después `develop` → `main`.
+- Cuando se quiera publicar: PR de `develop` a `main`.
 - **Identidad visual** (antes de la 003): elegimos nosotros la paleta, la tipografía y el logo provisorio.
 
 ### A tener en cuenta en la spec y el plan de la 002
@@ -75,7 +75,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | # | Feature | Carpeta | Estado |
 |---|---------|---------|--------|
 | 001 | Auth admin | `specs/001-auth-admin/` | ✅ |
-| 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | 📝 |
+| 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | 🔨 (PR #8 abierto) |
 | — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | — | ⬜ |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ⬜ |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |

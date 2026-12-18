@@ -16,6 +16,12 @@ Las clientas **y la dueña** usan la app casi siempre desde el celular. Toda pan
 - Se implementa **una tarea por vez** y se tilda en `tasks.md` al terminar.
 - Toda decisión técnica relevante se registra en `MEMORY.md`.
 - **La documentación se mantiene siempre al día:** cada decisión o hallazgo importante (inconsistencias, configuraciones de GitHub, pendientes) se registra en el momento, en el archivo que corresponda (`MEMORY.md`, `specs/roadmap.md`, `specs/constitution.md`, los `CLAUDE.md`), y viaja en la misma rama que el cambio.
+- **⚠️ IMPORTANTÍSIMO: al terminar una feature, una tarea o cualquier hito importante** (una prueba manual, un code review, abrir o mergear un PR, cerrar una sesión), se revisa y actualiza **toda** la documentación y la memoria del proyecto **antes** del commit o del PR. No se da nada por terminado con la documentación vieja. Lista para revisar:
+  - `specs/<nnn-nombre>/tasks.md`: tareas tildadas y resultado anotado (pruebas, hallazgos, PR).
+  - `specs/roadmap.md`: la sección "▶️ Próxima sesión" (dónde quedamos, qué sigue, cantidad de tests, estado de la rama y del PR), la tabla del MVP y los pendientes chicos.
+  - `MEMORY.md`: toda decisión nueva, con su motivo.
+  - `specs/constitution.md` y los `CLAUDE.md` (raíz, backend, frontend), si cambió alguna regla, comando, convención o pieza común.
+  - La memoria de Claude Code: dónde quedamos y qué sigue.
 - Cada tema nuevo va en una **rama nueva desde `develop`**, nunca en una rama ya mergeada.
 
 ## Forma de trabajar con el usuario

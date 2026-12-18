@@ -8,6 +8,8 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 - **Los conceptos nuevos se explican en el chat, antes de implementar.** Antes de cada tarea se le pregunta al usuario qué es lo nuevo que no conoce, y se explica cuando él da el sí. El subagente `profesor` (apuntes en `docs/learning/`) queda solo para cuando el concepto lo requiere o el usuario lo pide. Está en `CLAUDE.md`.
   *Motivo:* decisión del usuario. Las explicaciones en el chat son más ágiles y quedan pegadas a la tarea.
+- **Al terminar una feature, una tarea o un hito importante, se repasa y actualiza toda la documentación y la memoria antes del commit o del PR** (la lista está en el `CLAUDE.md` raíz). El usuario lo marcó como importantísimo.
+  *Motivo:* la documentación es la memoria del proyecto entre sesiones. Al abrir el PR de la 002, el roadmap quedó diciendo "sin push": actualizar solo la línea tocada no alcanza.
 
 ## 2026-12-17: Implementación de la 002
 
