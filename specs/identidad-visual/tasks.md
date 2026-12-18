@@ -32,7 +32,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ## Componentes base (`shared/ui/`)
 
-- [ ] **T03: Botón.** 💡
+- [x] **T03: Botón.** 💡 Hecho como `@Directive` (no necesita plantilla: solo pone clases). Comprobado que Tailwind genera las clases escritas en el `.ts`.
   - `button[appBoton]` y `a[appBoton]`, con `variante` (`principal`, `secundario`, `peligro` o `texto`) y `ancho` (`normal` o `completo`), que pone las clases desde `host`.
   - 🧪 Cada variante pone sus clases, y un botón deshabilitado no dispara el click.
 - [ ] **T04: Entrada y Campo.** 💡
