@@ -17,9 +17,12 @@ import com.blest.catalogo.domain.Prenda;
 import com.blest.catalogo.domain.Variante;
 import com.blest.catalogo.dto.FotoResponse;
 import com.blest.catalogo.foto.FotoUrls;
+import com.blest.catalogo.repository.CategoriaRepository;
+import com.blest.catalogo.repository.ColorRepository;
 import com.blest.catalogo.repository.PrendaRepository;
 import com.blest.catalogo.repository.PrendaRepository.PortadaDePrenda;
 import com.blest.catalogo.repository.PrendaRepository.StockDePrenda;
+import com.blest.catalogo.repository.TalleRepository;
 import com.blest.shared.PaginaResponse;
 import com.blest.shared.RecursoNoEncontradoException;
 
@@ -42,9 +45,31 @@ public class CatalogoService {
     public static final int TAMANIO_PAGINA = 12;
 
     private final PrendaRepository prendaRepository;
+    private final CategoriaRepository categoriaRepository;
+    private final TalleRepository talleRepository;
+    private final ColorRepository colorRepository;
 
-    public CatalogoService(PrendaRepository prendaRepository) {
+    public CatalogoService(PrendaRepository prendaRepository, CategoriaRepository categoriaRepository,
+            TalleRepository talleRepository, ColorRepository colorRepository) {
         this.prendaRepository = prendaRepository;
+        this.categoriaRepository = categoriaRepository;
+        this.talleRepository = talleRepository;
+        this.colorRepository = colorRepository;
+    }
+
+    /** Las opciones de filtro que devuelven algo (CA-6, CA-7, RN-5). Son 3 consultas chicas. */
+    @Transactional(readOnly = true)
+    public FiltrosPublicos filtros() {
+        return new FiltrosPublicos(
+                categoriaRepository.listarConPrendasActivas().stream()
+                        .map(c -> new FiltrosPublicos.Opcion(c.getId(), c.getNombre()))
+                        .toList(),
+                talleRepository.listarConStockEnPrendasActivas().stream()
+                        .map(t -> new FiltrosPublicos.Opcion(t.getId(), t.getNombre()))
+                        .toList(),
+                colorRepository.listarConStockEnPrendasActivas().stream()
+                        .map(c -> new FiltrosPublicos.ColorOpcion(c.getId(), c.getNombre(), c.getHex()))
+                        .toList());
     }
 
     /**

@@ -41,6 +41,12 @@ public class CatalogoController {
         return service.listar(q, categoriaId, talleIds, colorIds, orden, page);
     }
 
+    /** GET → las categorías, talles y colores que devuelven alguna prenda (CA-6, CA-7). */
+    @GetMapping("/filtros")
+    public FiltrosPublicos filtros() {
+        return service.filtros();
+    }
+
     /** El detalle de una prenda activa, sin el número de stock (CA-14, CA-25, RN-2). */
     @GetMapping("/prendas/{id}")
     public PrendaPublicaDetalle detalle(@PathVariable Long id) {

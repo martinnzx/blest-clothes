@@ -18,7 +18,10 @@ import com.blest.catalogo.domain.Color;
 import com.blest.catalogo.domain.Prenda;
 import com.blest.catalogo.domain.Talle;
 import com.blest.catalogo.domain.Variante;
+import com.blest.catalogo.repository.CategoriaRepository;
+import com.blest.catalogo.repository.ColorRepository;
 import com.blest.catalogo.repository.PrendaRepository;
+import com.blest.catalogo.repository.TalleRepository;
 import com.blest.shared.RecursoNoEncontradoException;
 
 /** Cómo el catálogo traduce el stock a "hay", "quedan pocas" y "sin stock" (RN-2, RN-3, RN-4). */
@@ -37,7 +40,8 @@ class CatalogoServiceTest {
     @BeforeEach
     void preparar() {
         repository = mock(PrendaRepository.class);
-        service = new CatalogoService(repository);
+        service = new CatalogoService(repository, mock(CategoriaRepository.class), mock(TalleRepository.class),
+                mock(ColorRepository.class));
     }
 
     @Test

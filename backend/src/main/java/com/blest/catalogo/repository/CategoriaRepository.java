@@ -38,6 +38,17 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
     long contarPrendas(Long id);
 
     /**
+     * Las categorías que tienen al menos una prenda activa, por nombre: los chips del catálogo público
+     * (CA-6). Una categoría vacía no se ofrece, porque tocarla no mostraría nada.
+     */
+    @Query("""
+            SELECT c FROM Categoria c
+            WHERE EXISTS (SELECT 1 FROM Prenda p WHERE p.categoria = c AND p.activa = true)
+            ORDER BY lower(c.nombre)
+            """)
+    List<Categoria> listarConPrendasActivas();
+
+    /**
      * Proyección: Spring Data arma un objeto con estos getters a partir de cada fila de la consulta.
      * Solo trae las columnas que se piden, no la entidad completa.
      */

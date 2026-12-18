@@ -38,6 +38,18 @@ public interface TalleRepository extends JpaRepository<Talle, Long> {
     @Query("SELECT count(v) FROM Variante v WHERE v.talle.id = :id")
     long contarVariantes(Long id);
 
+    /**
+     * Los talles que tiene alguna variante con stock de una prenda activa, en su orden: el panel de
+     * filtros del catálogo público (CA-7, RN-5). Un talle agotado en todo el catálogo no se ofrece.
+     */
+    @Query("""
+            SELECT t FROM Talle t
+            WHERE EXISTS (SELECT 1 FROM Variante v
+                          WHERE v.talle = t AND v.stock > 0 AND v.prenda.activa = true)
+            ORDER BY t.orden, t.id
+            """)
+    List<Talle> listarConStockEnPrendasActivas();
+
     /** Proyección: Spring Data arma un objeto con estos getters a partir de cada fila. */
     interface TalleConCantidad {
         Long getId();

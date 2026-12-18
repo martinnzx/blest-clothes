@@ -31,6 +31,15 @@ public interface ColorRepository extends JpaRepository<Color, Long> {
     @Query("SELECT count(v) FROM Variante v WHERE v.color.id = :id")
     long contarVariantes(Long id);
 
+    /** Lo mismo que en TalleRepository, para los colores, por nombre (CA-7, RN-5). */
+    @Query("""
+            SELECT c FROM Color c
+            WHERE EXISTS (SELECT 1 FROM Variante v
+                          WHERE v.color = c AND v.stock > 0 AND v.prenda.activa = true)
+            ORDER BY lower(c.nombre)
+            """)
+    List<Color> listarConStockEnPrendasActivas();
+
     /** Proyección: Spring Data arma un objeto con estos getters a partir de cada fila. */
     interface ColorConCantidad {
         Long getId();
