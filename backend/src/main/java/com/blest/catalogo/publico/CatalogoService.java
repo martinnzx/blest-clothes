@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,9 +41,6 @@ public class CatalogoService {
     /** Fijo (RN-7): un endpoint sin login no deja pedir páginas más grandes. */
     public static final int TAMANIO_PAGINA = 12;
 
-    /** Las más nuevas primero (CA-12). El id desempata, así una prenda no salta de una página a otra. */
-    static final Sort ORDEN = Sort.by(Sort.Order.desc("creadoEn"), Sort.Order.desc("id"));
-
     private final PrendaRepository prendaRepository;
 
     public CatalogoService(PrendaRepository prendaRepository) {
@@ -54,14 +51,17 @@ public class CatalogoService {
      * Una página de la grilla (HU-003.1 y HU-003.2). Todos los filtros son opcionales y se combinan.
      * Siempre son 3 consultas, como en el admin: la página, el stock de esas prendas y sus portadas.
      *
+     * @param orden  null = las más nuevas primero (CA-12). Las sin stock van al final siempre (RN-3)
      * @param pagina empieza en 0; un número negativo se toma como 0
      */
     @Transactional(readOnly = true)
     public PaginaResponse<PrendaPublicaTarjeta> listar(String texto, Long categoriaId, List<Long> talleIds,
-            List<Long> colorIds, int pagina) {
-        Pageable pageable = PageRequest.of(Math.max(pagina, 0), TAMANIO_PAGINA, ORDEN);
-        Page<Prenda> prendas = prendaRepository.findAll(
-                CatalogoSpecs.filtrar(texto, categoriaId, talleIds, colorIds), pageable);
+            List<Long> colorIds, Orden orden, int pagina) {
+        // Sin Sort: el orden lo pone CatalogoSpecs.ordenar (ver ahí por qué)
+        Pageable pageable = PageRequest.of(Math.max(pagina, 0), TAMANIO_PAGINA);
+        Specification<Prenda> spec = CatalogoSpecs.filtrar(texto, categoriaId, talleIds, colorIds)
+                .and(CatalogoSpecs.ordenar(orden == null ? Orden.NUEVAS : orden));
+        Page<Prenda> prendas = prendaRepository.findAll(spec, pageable);
 
         List<Long> ids = prendas.map(Prenda::getId).getContent();
         Map<Long, Long> stock = ids.isEmpty() ? Map.of() : prendaRepository.sumarStock(ids).stream()

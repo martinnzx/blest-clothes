@@ -8,6 +8,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -81,14 +86,67 @@ class CatalogoListadoIntegrationTest {
         variante(vestido, "M", "Negro", 0);
         prenda("Jean mom", "Jeans", false, 15); // inactiva: no sale, aunque sea la más nueva
 
+        Long remera = prenda("Remera básica", "Tops", true, 8);
+        variante(remera, "S", "Blanco", 1);
+
+        // El vestido es el más nuevo, pero no tiene stock: va al final (RN-3)
         listar("")
-                .andExpect(jsonPath("$.totalElementos").value(2))
+                .andExpect(jsonPath("$.totalElementos").value(3))
                 .andExpect(jsonPath("$.tamanio").value(12))
-                .andExpect(jsonPath("$.contenido[*].nombre").value(contains("Vestido lino", "Top morley")))
-                .andExpect(jsonPath("$.contenido[0].sinStock").value(true))
-                .andExpect(jsonPath("$.contenido[1].sinStock").value(false))
-                .andExpect(jsonPath("$.contenido[1].precio").value(10000))
-                .andExpect(jsonPath("$.contenido[1].portadaUrl").value("/api/public/fotos/top-frente-min.jpg"));
+                .andExpect(jsonPath("$.contenido[*].nombre").value(
+                        contains("Top morley", "Remera básica", "Vestido lino")))
+                .andExpect(jsonPath("$.contenido[*].sinStock").value(contains(false, false, true)))
+                .andExpect(jsonPath("$.contenido[0].precio").value(10000))
+                .andExpect(jsonPath("$.contenido[0].portadaUrl").value("/api/public/fotos/top-frente-min.jpg"));
+    }
+
+    @Test
+    void ordenaPorPrecioConLasSinStockSiempreAlFinal() throws Exception { // CA-13, RN-3
+        Long cara = prendaConPrecio("Campera cuero", 50000, 1);
+        variante(cara, "M", "Negro", 1);
+        Long barata = prendaConPrecio("Top básico", 8000, 2);
+        variante(barata, "M", "Negro", 1);
+        Long media = prendaConPrecio("Jean mom", 25000, 3);
+        variante(media, "M", "Negro", 1);
+        Long agotadaBarata = prendaConPrecio("Musculosa", 5000, 4);
+        variante(agotadaBarata, "M", "Negro", 0);
+
+        listar("?orden=precio-asc").andExpect(jsonPath("$.contenido[*].nombre").value(
+                contains("Top básico", "Jean mom", "Campera cuero", "Musculosa")));
+        listar("?orden=precio-desc").andExpect(jsonPath("$.contenido[*].nombre").value(
+                contains("Campera cuero", "Jean mom", "Top básico", "Musculosa")));
+        listar("?orden=nuevas").andExpect(jsonPath("$.contenido[*].nombre").value(
+                contains("Jean mom", "Top básico", "Campera cuero", "Musculosa")));
+    }
+
+    @Test
+    void conPreciosIgualesLaPaginacionNoRepiteNiSalteaPrendas() throws Exception { // desempate por id
+        for (int i = 1; i <= 15; i++) {
+            Long id = prendaConPrecio("Prenda " + i, 10000, 1); // mismo precio y misma fecha
+            variante(id, "M", "Negro", i % 3 == 0 ? 0 : 1);
+        }
+
+        List<String> pagina0 = JsonPath.read(listar("?orden=precio-asc").andReturn().getResponse()
+                .getContentAsString(), "$.contenido[*].nombre");
+        List<String> pagina1 = JsonPath.read(listar("?orden=precio-asc&page=1").andReturn().getResponse()
+                .getContentAsString(), "$.contenido[*].nombre");
+
+        Set<String> todas = new HashSet<>(pagina0);
+        todas.addAll(pagina1);
+        assertThat(pagina0).hasSize(12);
+        assertThat(pagina1).hasSize(3);
+        assertThat(todas).hasSize(15);
+    }
+
+    @Test
+    void unOrdenDesconocidoDa400() throws Exception {
+        mockMvc.perform(get(URL + "?orden=baratas")).andExpect(status().isBadRequest());
+    }
+
+    private Long prendaConPrecio(String nombre, int precio, int dia) {
+        Long id = prenda(nombre, "Tops", true, dia);
+        jdbc.update("UPDATE prenda SET precio = ? WHERE id = ?", precio, id);
+        return id;
     }
 
     @Test

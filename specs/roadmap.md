@@ -38,7 +38,7 @@ Lo que ya existe y la 003 aprovecha:
   - el botón "Consultar por WhatsApp", que es de la 004 pero conviene dejarle el lugar.
 - **Rendimiento (constitution §7):** las fotos van con `loading="lazy"`, `width` y `height`, y la meta es Lighthouse mobile ≥ 90 en Performance y Accessibility.
 
-**En curso (2026-12-18):** rama `feature/003-catalogo-publico` creada y `spec.md` **aprobada** (decisiones en `MEMORY.md`, 2026-12-18). `plan.md` **aprobado**. `tasks.md` (13 tareas) **aprobado**. T01 y T02 terminadas (2026-12-18, 210 tests de backend en verde). Sigue la T03. La prueba a 360 px de la identidad visual se postergó (el usuario no la ve necesaria ahora): queda en los pendientes chicos.
+**En curso (2026-12-18):** rama `feature/003-catalogo-publico` creada y `spec.md` **aprobada** (decisiones en `MEMORY.md`, 2026-12-18). `plan.md` **aprobado**. `tasks.md` (13 tareas) **aprobado**. T01 a T03 terminadas (2026-12-18, 216 tests de backend en verde). Sigue la T04. La prueba a 360 px de la identidad visual se postergó (el usuario no la ve necesaria ahora): queda en los pendientes chicos.
 
 Para cada tarea, seguir el ciclo de `tasks.md`:
 1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí. Si dice "no expliques", se implementa directo.

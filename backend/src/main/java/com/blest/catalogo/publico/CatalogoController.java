@@ -25,9 +25,10 @@ public class CatalogoController {
     }
 
     /**
-     * GET ?q=&categoriaId=&talleId=&colorId=&page= → una página de 12 tarjetas (CA-1 a CA-10).
+     * GET ?q=&categoriaId=&talleId=&colorId=&orden=&page= → una página de 12 tarjetas (CA-1 a CA-13).
      * Todo es opcional y se combina. talleId y colorId se pueden repetir (?talleId=1&talleId=3):
-     * dentro de cada uno es "o", y entre filtros es "y". No se acepta size: la página es fija.
+     * dentro de cada uno es "o", y entre filtros es "y". orden: nuevas (por defecto), precio-asc o
+     * precio-desc; otro valor → 400 (ver OrdenConverter). No se acepta size: la página es fija.
      */
     @GetMapping("/prendas")
     public PaginaResponse<PrendaPublicaTarjeta> listar(
@@ -35,8 +36,9 @@ public class CatalogoController {
             @RequestParam(required = false) Long categoriaId,
             @RequestParam(name = "talleId", required = false) List<Long> talleIds,
             @RequestParam(name = "colorId", required = false) List<Long> colorIds,
+            @RequestParam(required = false) Orden orden,
             @RequestParam(defaultValue = "0") int page) {
-        return service.listar(q, categoriaId, talleIds, colorIds, page);
+        return service.listar(q, categoriaId, talleIds, colorIds, orden, page);
     }
 
     /** El detalle de una prenda activa, sin el número de stock (CA-14, CA-25, RN-2). */

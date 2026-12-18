@@ -5,6 +5,8 @@ import java.util.List;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
@@ -63,7 +65,7 @@ public final class CatalogoSpecs {
     /**
      * SELECT 1 FROM variante v WHERE v.prenda = (la prenda de afuera) AND v.stock > 0
      * [AND v.talle IN (...)] [AND v.color IN (...)]. Sin listas, es "tiene alguna variante con stock".
-     * También lo usa el orden de la T03 (las prendas sin stock al final).
+     * También lo usa el orden (las prendas sin stock al final).
      */
     static Subquery<Integer> varianteConStock(Root<Prenda> prenda, CriteriaQuery<?> query, CriteriaBuilder cb,
             List<Long> talleIds, List<Long> colorIds) {
@@ -79,6 +81,39 @@ public final class CatalogoSpecs {
             condiciones.add(v.get("color").get("id").in(colorIds));
         }
         return sub.select(cb.literal(1)).where(condiciones.toArray(Predicate[]::new));
+    }
+
+    /**
+     * El ORDER BY de la grilla: primero las que tienen stock y al final las que no (RN-3), después el
+     * criterio elegido y por último el id, para que una prenda no salte de una página a otra.
+     *
+     * Spring Data solo sabe ordenar por campos (Sort), no por una expresión como "¿tiene stock?". Desde
+     * una Specification sí se puede: se escribe el orderBy en la consulta y el Pageable va SIN Sort
+     * (si tuviera, Spring lo pisaría). No agrega ninguna condición al WHERE.
+     *
+     * Spring Data usa la misma Specification para contar el total (SELECT count(...)). Ahí el orden
+     * sobra, así que solo se agrega cuando la consulta no es la del conteo.
+     */
+    static Specification<Prenda> ordenar(Orden orden) {
+        return (root, query, cb) -> {
+            if (!esConteo(query)) {
+                // CASE WHEN EXISTS (variante con stock) THEN 0 ELSE 1 END: 0 va antes que 1
+                Expression<Integer> sinStock = cb.<Integer>selectCase()
+                        .when(cb.exists(varianteConStock(root, query, cb, null, null)), 0)
+                        .otherwise(1);
+                Order criterio = switch (orden) {
+                    case NUEVAS -> cb.desc(root.get("creadoEn"));
+                    case PRECIO_ASC -> cb.asc(root.get("precio"));
+                    case PRECIO_DESC -> cb.desc(root.get("precio"));
+                };
+                query.orderBy(cb.asc(sinStock), criterio, cb.desc(root.get("id")));
+            }
+            return cb.conjunction(); // "siempre verdadero": no filtra nada
+        };
+    }
+
+    private static boolean esConteo(CriteriaQuery<?> query) {
+        return query.getResultType() == Long.class || query.getResultType() == long.class;
     }
 
     private static boolean vacia(List<Long> lista) {
