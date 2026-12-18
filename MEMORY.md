@@ -4,6 +4,42 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-18: La regla de documentación pasa a la constitution
+
+- **`specs/constitution.md` §6 suma "Documentación siempre al día (obligatorio)"**: qué se actualiza al cerrar cada tarea o hito, y que las secciones de estado del roadmap se reescriben en vez de agregarles un párrafo. `CLAUDE.md` ya tenía la lista; ahora también tiene esta última regla.
+  *Motivo:* al cerrar la implementación de la 003, el roadmap quedó con "Lo primero" describiendo el arranque de la 003 y la tabla del MVP en ⬜, aunque abajo había un párrafo con el estado real. El usuario lo marcó: la documentación es el contexto de cada sesión y tiene que estar siempre al día.
+
+## 2026-12-18: Implementación de la 003 (catálogo público)
+
+- **Los ids de la URL del catálogo se validan en el frontend con `idDeUrl`** (`filtros-url.ts`): solo un entero positivo que entre sin redondeos en un número de JavaScript. Un id inválido en `/prendas/:id` muestra "Esta prenda ya no está disponible" sin llamar al backend, y en los filtros de la grilla se ignora. Salió del code review de la T13.
+  *Motivo:* el backend contesta 400 a un id que no es un `Long`, y la pantalla quedaba en un error con "Reintentar" que nunca funcionaba. Para la clienta, un link roto es una prenda que no existe (CA-25).
+
+- **El aviso de stock bajo es un enum, `AvisoStock`: `ULTIMA_UNIDAD` (queda 1), `ULTIMAS_UNIDADES` (quedan 2) o `null`**, en lugar del booleano `pocasUnidades` del plan. El detalle muestra "¡Última unidad!" o "¡Últimas unidades!", como pide el CA-20. Primero se implementó con el booleano y un solo texto; el usuario eligió corregirlo el mismo día.
+  *Motivo:* la spec aprobada ya aceptaba "Última unidad". Avisar que queda 1 no revela nada sensible: lo que se protege es el inventario completo (RN-2), y con 3 unidades o más no sale ningún aviso.
+- **`appChip` suma la variante `tachado`** (deshabilitado, tachado y apagado) para los talles sin stock. Los colores usan un componente propio del catálogo, `appCirculoColor` (`features/catalogo/circulo-color.ts`), que comparten el panel de filtros y el detalle.
+  *Motivo:* la regla de `frontend/CLAUDE.md`: a un componente base no se le pisan clases, se le agrega una variante.
+- **`formatearPrecio` pasó a `shared/precio.ts`.** `prendas-api.ts` lo reexporta, así el panel no cambió.
+  *Motivo:* el catálogo público no tiene que importar código del admin.
+- **El carrusel de fotos usa `scroll-snap` y calcula la foto actual en el evento `scroll`** (`scrollLeft / ancho`), en vez del `IntersectionObserver` del plan.
+  *Motivo:* hace lo mismo con una línea y sin observadores que limpiar, y se puede probar en jsdom.
+- **"Volver al catálogo" del detalle es el Atrás del navegador si la clienta pasó por la grilla, y un enlace a `/` si entró directo por un link.** Lo decide `CatalogoEstado.vinoDeLaGrilla()`.
+  *Motivo:* el Atrás devuelve la misma grilla y el mismo scroll (CA-15). Con un link compartido no hay grilla atrás, y el Atrás sacaría a la clienta de la página.
+
+## 2026-12-18: Spec de la 003 (catálogo público)
+
+- **El catálogo nunca muestra el número de stock.** Los endpoints públicos dicen solo si una variante tiene stock y si le quedan pocas unidades (1 o 2: "Última unidad" o "Últimas unidades").
+  *Motivo:* es lo habitual en las tiendas chicas de ropa. A la clienta le alcanza con saber si hay, el aviso de pocas unidades apura la compra, y el inventario no queda a la vista de la competencia.
+- **Las prendas sin stock siguen visibles,** con la etiqueta "Sin stock" y al final del listado, en cualquier orden. Sus talles y colores aparecen tachados.
+  *Motivo:* los links compartidos en Instagram no se rompen y la clienta puede preguntar si vuelve a entrar. Para ocultar una prenda, la dueña la desactiva.
+- **Los filtros de talle y color cuentan solo las variantes con stock.** Las categorías sin prendas activas no aparecen en los chips. La búsqueda es solo por nombre.
+  *Motivo:* evitar filtros que no devuelven nada útil, y que la búsqueda dé los mismos resultados que en el panel admin.
+- **Paginación con el botón "Ver más", de a 12 prendas.**
+  *Motivo:* en el celular es más cómodo que el scroll infinito, que no deja llegar al pie y pierde la posición al volver del detalle, y que las páginas numeradas, de botones chicos.
+- **Cada prenda tiene su URL (`/prendas/:id`) y los filtros viven en la URL.** Las URLs con el nombre de la prenda (slug) van al backlog.
+  *Motivo:* la venta pasa por Instagram y WhatsApp, y poder mandar el link de una prenda o de una búsqueda vale mucho.
+- **El inicio es la grilla directo, en 2 columnas en el celular.** Es una excepción a la regla "una columna por defecto" de la constitution §7, solo para la grilla del catálogo.
+  *Motivo:* es el patrón de casi todas las tiendas de ropa. Con una columna, cada prenda ocupa toda la pantalla y se ven muy pocas.
+
 ## 2026-12-17: Identidad visual
 
 - **Dirección elegida: "A. Bordó satinado"** (lienzo con las tres propuestas: https://claude.ai/artifact/1sHsvct7sGqSGBNNgw9AzF). Sujeta a cambios más adelante.

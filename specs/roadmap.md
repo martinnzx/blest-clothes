@@ -15,30 +15,21 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
   - todo el panel ya la usa.
   
   El detalle está en `specs/identidad-visual/`, y las decisiones en `MEMORY.md` (2026-12-17).
-- **Tests:** 195 de backend y 123 de frontend, en verde.
-- `develop` todavía no se pasó a `main`.
+- **La 003 (catálogo público con filtros) está implementada y probada** en la rama `feature/003-catalogo-publico` (T01 a T12, 2026-12-18, un commit por tarea más un `fix(003)`):
+  - backend: `GET /api/public/prendas` (filtros combinables, orden con las prendas sin stock al final, de a 12), `/prendas/{id}` y `/filtros`, sin el número de stock;
+  - frontend: la grilla en `/` (filtros, búsqueda y orden en la URL, panel de talles y colores, "Ver más") y el detalle en `/prendas/:id` (fotos deslizables, talles y colores tachados, "¡Última unidad!" o "¡Últimas unidades!", volver con el mismo scroll);
+  - prueba manual a 360 px OK. Lighthouse con `npm start`: Accessibility 100 y Performance 60, a repetir con el build de producción (pendientes chicos).
 
-### ⭐ Lo primero de la próxima sesión: la 003 (catálogo público con filtros)
-**Rama nueva desde `develop`:** `feature/003-catalogo-publico`. Primero `spec.md`, después `plan.md` y `tasks.md`, cada uno aprobado por el usuario antes de pasar al siguiente. No se escribe código sin la spec y el plan aprobados.
+  El detalle está en `specs/003-catalogo-publico/`, y las decisiones en `MEMORY.md` (2026-12-18).
+- **Tests:** 218 de backend y 165 de frontend, en verde.
+- **Git:** la rama de la 003 está subida y tiene el **PR #12 a `develop`**, con el CI en verde. Falta mergearlo. `develop` todavía no se pasó a `main`.
+- En la base local hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva).
 
-Lo que ya existe y la 003 aprovecha:
-- **Datos:**
-  - las prendas con `activa`: solo las activas se muestran;
-  - las variantes con su stock;
-  - las fotos, con URL pública en `/api/public/fotos/**` y caché de 1 año;
-  - la búsqueda sin tildes (`unaccent`) del listado admin (`PrendaSpecs`).
-- **Falta en el backend:** endpoints públicos, sin token, para listar las prendas activas con filtros (por ejemplo, categoría, talle y color) y para ver el detalle de una. La spec decide qué se muestra:
-  - ¿el stock exacto o solo "hay" o "no hay"?
-  - ¿los talles y colores sin stock?
-- **Diseño:** la propuesta "A. Bordó satinado" del lienzo (https://claude.ai/artifact/1sHsvct7sGqSGBNNgw9AzF) ya muestra la grilla del catálogo y el detalle de una prenda a 360 px:
-  - el logo `grande`;
-  - un título en cursiva de Bodoni (falta importar `@fontsource-variable/bodoni-moda/opsz-italic.css`);
-  - chips para filtrar y para elegir el talle;
-  - círculos para los colores;
-  - el botón "Consultar por WhatsApp", que es de la 004 pero conviene dejarle el lugar.
-- **Rendimiento (constitution §7):** las fotos van con `loading="lazy"`, `width` y `height`, y la meta es Lighthouse mobile ≥ 90 en Performance y Accessibility.
-
-**Al arrancar:** terminar la prueba a 360 px que quedó pendiente de la identidad visual (ver los pendientes chicos). Tarda unos minutos y sirve de base para la 003.
+### ⭐ Lo primero de la próxima sesión: mergear el PR #12 de la 003 y arrancar la 004
+1. ~~Correr `/code-review` y resolver los hallazgos~~ → hecho el 2026-12-18: 2 hallazgos, corregidos (ver `tasks.md`).
+2. ~~Repasar la documentación y la memoria~~ → hecho.
+3. ~~Push, PR a `develop` y CI en verde~~ → PR #12, CI en verde. **Falta: que el usuario lo mergee.**
+4. Al mergear: la 003 pasa a ✅ en la tabla del MVP y sigue la **004 (botón de WhatsApp)**, con rama nueva desde `develop` y el ciclo spec → plan → tasks. El detalle ya le dejó el lugar al botón.
 
 Para cada tarea, seguir el ciclo de `tasks.md`:
 1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí. Si dice "no expliques", se implementa directo.
@@ -75,7 +66,8 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 - [ ] `backend/CLAUDE.md`: avisar que si se cambia `DB_PASSWORD` en el `.env`, Spring sigue usando el default `blest` de `application-dev.yml` y no conecta.
 - [ ] `frontend/CLAUDE.md`: aclarar que la regla "no usar `@apply`" es para componentes; en los estilos base de `styles.css` (`body`) está permitido.
 - [ ] Prettier está en el proyecto (`.prettierrc`) pero nadie lo corre: `npx prettier --check "src/**/*.{ts,html}"` marca archivos viejos (`login.html`, `main.ts`, `index.html`). Los archivos de la 002 sí están formateados. Decidir si se suma al CI o un script `npm run format`.
-- [ ] **Identidad visual: terminar la prueba manual a 360 px** (la T09 quedó parcial). Revisar con DevTools a 360 px que ninguna pantalla del panel tenga scroll horizontal, que el foco se vea al recorrer con Tab, y que con "Slow 4G" el texto aparezca con la fuente de respaldo mientras cargan las fuentes. Hacerlo al arrancar la 003, que usa los mismos componentes.
+- [ ] **Identidad visual: terminar la prueba manual a 360 px** (la T09 quedó parcial). Revisar con DevTools a 360 px que ninguna pantalla del panel tenga scroll horizontal, que el foco se vea al recorrer con Tab, y que con "Slow 4G" el texto aparezca con la fuente de respaldo mientras cargan las fuentes. Postergada el 2026-12-18: se puede hacer junto con la prueba a 360 px de la 003.
+- [ ] **Lighthouse de la 003 con el build de producción** (`npm run build` y servir `dist/`): con `npm start` dio Performance 60 (sin minificar). La meta es ≥ 90 (constitution §7).
 - [ ] Reemplazar `public/favicon.ico` (es el de Angular; hoy es solo el respaldo del `favicon.svg`) cuando haya un logo definitivo.
 - Apuntes pendientes, para cuando se usen: signals en detalle, `@if`/`@for` y rutas lazy con guards.
 
@@ -102,7 +94,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 001 | Auth admin | `specs/001-auth-admin/` | ✅ |
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ✅ (PR #8, 2026-12-18) |
 | — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | ✅ (PR #10, 2026-12-18) |
-| 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ⬜ |
+| 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | 🔨 (PR #12 abierto, CI en verde, falta mergear) |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |
 | 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ⬜ |

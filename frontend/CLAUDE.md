@@ -24,7 +24,9 @@ src/app/
 ```
 - Las pantallas no usan `HttpClient` directo: cada feature tiene su `*-api.ts` (`AdminApi`, `ListasApi`, `PrendasApi`).
 - Los errores del backend se muestran con `core/api/errores.ts`: `mensajeDeError` (el `detail` de los 4xx, o un mensaje genérico) y `erroresPorCampo` (los `errores` de un 400, para marcar cada campo).
-- Ayudantes de los tests en `src/testing/`: `jwtDePrueba` y `prendaDePrueba`.
+- Ayudantes de los tests en `src/testing/`: `jwtDePrueba`, `prendaDePrueba` (admin) y `prendaCatalogo` / `variante` (catálogo público).
+- `shared/precio.ts`: `formatearPrecio` ("$ 18.000"), común al panel y al catálogo.
+- jsdom no implementa `showModal()` ni `close()` del `<dialog>`: el test que lo abra los reemplaza en un `beforeAll` (ver `grilla.spec.ts`). El código de producción usa los nativos.
 
 ## Tailwind v4
 - La configuración es CSS-first: el tema está en `src/styles.css` (`@theme`). **No existe `tailwind.config.js`.**
@@ -44,7 +46,7 @@ src/app/
 - **Componentes base de `shared/ui/`:** van como atributos sobre los elementos nativos, para que sigan siendo botones, inputs y enlaces de verdad:
   - `<button appBoton>` y `<a appBoton>`, con `variante` (`principal`, `secundario`, `peligro`, `texto` o `icono`) y `ancho`;
   - `<input appEntrada>`, que también sirve para `select` y `textarea`;
-  - `<button appChip [seleccionado]>`;
+  - `<button appChip [seleccionado] [tachado]>` (tachado: deshabilitado y tachado, para un talle sin stock);
   - `<app-campo etiqueta para [error]>`, que envuelve al control;
   - `<app-logo>`.
   

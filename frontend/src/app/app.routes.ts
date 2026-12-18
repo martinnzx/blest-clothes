@@ -72,4 +72,24 @@ export const routes: Routes = [
       { path: '**', redirectTo: '' },
     ],
   },
+  {
+    // El catálogo público (feature 003): sin guard. Va después de 'admin' para no taparlo.
+    path: '',
+    loadComponent: () => import('./features/catalogo/layout/layout').then((m) => m.Layout),
+    children: [
+      {
+        path: '',
+        title: 'Blest Clothes',
+        loadComponent: () => import('./features/catalogo/grilla/grilla').then((m) => m.Grilla),
+      },
+      {
+        // El detalle pone su propio título con el nombre de la prenda cuando carga
+        path: 'prendas/:id',
+        title: 'Prenda · Blest Clothes',
+        loadComponent: () => import('./features/catalogo/detalle/detalle').then((m) => m.Detalle),
+      },
+    ],
+  },
+  // Cualquier otra dirección vuelve al catálogo
+  { path: '**', redirectTo: '' },
 ];

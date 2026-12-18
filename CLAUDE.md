@@ -22,6 +22,7 @@ Las clientas **y la dueña** usan la app casi siempre desde el celular. Toda pan
   - `MEMORY.md`: toda decisión nueva, con su motivo.
   - `specs/constitution.md` y los `CLAUDE.md` (raíz, backend, frontend), si cambió alguna regla, comando, convención o pieza común.
   - La memoria de Claude Code: dónde quedamos y qué sigue.
+  - Las secciones de estado ("Dónde quedamos", "Lo primero de la próxima sesión", la tabla del MVP) se **reescriben** para que digan el estado real: no alcanza con agregar un párrafo de "En curso" abajo de un texto viejo. La regla también está en `specs/constitution.md` §6.
 - Cada tema nuevo va en una **rama nueva desde `develop`**, nunca en una rama ya mergeada.
 
 ## Forma de trabajar con el usuario

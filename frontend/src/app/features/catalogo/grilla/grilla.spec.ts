@@ -1,0 +1,337 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  TestRequest,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+import { Pagina } from '../../../core/api/pagina';
+import { FiltrosDisponibles, TarjetaCatalogo } from '../catalogo-api';
+import { Grilla } from './grilla';
+
+describe('Grilla del catálogo', () => {
+  let harness: RouterTestingHarness;
+  let backend: HttpTestingController;
+
+  const tarjeta = (id: number, cambios: Partial<TarjetaCatalogo> = {}): TarjetaCatalogo => ({
+    id,
+    nombre: `Prenda ${id}`,
+    precio: 18000,
+    portadaUrl: `/api/public/fotos/p${id}-min.jpg`,
+    sinStock: false,
+    ...cambios,
+  });
+
+  const pagina = (
+    contenido: TarjetaCatalogo[],
+    numero = 0,
+    ultima = true,
+  ): Pagina<TarjetaCatalogo> => ({
+    contenido,
+    pagina: numero,
+    tamanio: 12,
+    totalElementos: contenido.length,
+    ultima,
+  });
+
+  const DISPONIBLES: FiltrosDisponibles = {
+    categorias: [
+      { id: 1, nombre: 'Tops' },
+      { id: 2, nombre: 'Jeans' },
+    ],
+    talles: [
+      { id: 10, nombre: 'S' },
+      { id: 11, nombre: 'M' },
+    ],
+    colores: [{ id: 20, nombre: 'Negro', muestra: '#000000' }],
+  };
+
+  const pedidoListado = (): TestRequest =>
+    backend.expectOne((r) => r.url === '/api/public/prendas');
+  const pantalla = () => harness.routeNativeElement as HTMLElement;
+  const texto = () => pantalla().textContent ?? '';
+  const nombres = () =>
+    [...pantalla().querySelectorAll('app-tarjeta p:first-child')].map((p) => p.textContent?.trim());
+  const boton = (nombre: string, dentro: ParentNode = pantalla()) =>
+    [...dentro.querySelectorAll('button')].find((b) => b.textContent?.trim() === nombre);
+  const chipCategoria = (nombre: string) =>
+    boton(nombre, pantalla().querySelector('[role="group"][aria-label="Categoría"]')!)!;
+  const url = () => TestBed.inject(Router).url;
+  const estable = () => harness.fixture.whenStable();
+  const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  beforeAll(() => {
+    // jsdom (el navegador de los tests) no implementa showModal ni close del <dialog>; los navegadores
+    // de verdad sí. Este reemplazo mínimo solo abre y cierra, que es lo que miran los tests.
+    const proto = HTMLDialogElement.prototype as Partial<HTMLDialogElement>;
+    proto.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    proto.close ??= function (this: HTMLDialogElement) {
+      this.open = false;
+    };
+  });
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([
+          { path: '', component: Grilla },
+          { path: 'prendas/:id', children: [] },
+        ]),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => backend.verify());
+
+  /** Abre la grilla en esa URL y contesta las opciones de filtro y la primera página. */
+  async function abrir(direccion: string, primera: Pagina<TarjetaCatalogo>) {
+    harness = await RouterTestingHarness.create(direccion);
+    await estable();
+    backend.expectOne('/api/public/filtros').flush(DISPONIBLES);
+    pedidoListado().flush(primera);
+    await estable();
+  }
+
+  it('muestra tarjetas grises mientras carga y después las prendas', async () => {
+    harness = await RouterTestingHarness.create('/');
+    await estable();
+    expect(pantalla().querySelectorAll('.animate-pulse').length).toBeGreaterThan(0);
+
+    backend.expectOne('/api/public/filtros').flush(DISPONIBLES);
+    pedidoListado().flush(
+      pagina([tarjeta(1), tarjeta(2, { nombre: 'Top morley', precio: 18500 })]),
+    );
+    await estable();
+
+    expect(nombres()).toEqual(['Prenda 1', 'Top morley']);
+    expect(texto()).toContain('$ 18.500');
+    const foto = pantalla().querySelector('img')!;
+    expect(foto.getAttribute('loading')).toBe('lazy');
+    expect(foto.getAttribute('alt')).toBe('Prenda 1');
+    expect(foto.getAttribute('width')).toBeTruthy();
+  });
+
+  it('marca las prendas sin stock', async () => {
+    await abrir('/', pagina([tarjeta(1), tarjeta(2, { sinStock: true })]));
+
+    const tarjetas = pantalla().querySelectorAll('app-tarjeta');
+    expect(tarjetas[1].textContent).toContain('Sin stock');
+    expect(tarjetas[0].textContent).not.toContain('Sin stock');
+  });
+
+  it('"Ver más" suma la página siguiente debajo y desaparece al final', async () => {
+    await abrir('/', pagina([tarjeta(1)], 0, false));
+
+    boton('Ver más')!.click();
+    await estable();
+    const segunda = pedidoListado();
+    expect(segunda.request.params.get('page')).toBe('1');
+    segunda.flush(pagina([tarjeta(2)], 1, true));
+    await estable();
+
+    expect(nombres()).toEqual(['Prenda 1', 'Prenda 2']);
+    expect(boton('Ver más')).toBeUndefined();
+  });
+
+  it('si falla, muestra el error y "Reintentar" vuelve a pedir', async () => {
+    harness = await RouterTestingHarness.create('/');
+    await estable();
+    backend.expectOne('/api/public/filtros').flush(DISPONIBLES);
+    pedidoListado().flush(null, { status: 500, statusText: 'Error' });
+    await estable();
+
+    expect(pantalla().querySelector('[role="alert"]')?.textContent).toContain('No pudimos cargar');
+
+    boton('Reintentar')!.click();
+    await estable();
+    pedidoListado().flush(pagina([tarjeta(1)]));
+    await estable();
+
+    expect(nombres()).toEqual(['Prenda 1']);
+  });
+
+  it('al cambiar los filtros no queda el error ni el "Cargando…" de "Ver más"', async () => {
+    await abrir('/', pagina([tarjeta(1)], 0, false));
+
+    // "Ver más" falla, y la clienta toca otra categoría
+    boton('Ver más')!.click();
+    await estable();
+    pedidoListado().flush(null, { status: 500, statusText: 'Error' });
+    await estable();
+    expect(texto()).toContain('No pudimos cargar más prendas');
+
+    chipCategoria('Tops').click();
+    await estable();
+    pedidoListado().flush(pagina([tarjeta(3)], 0, false));
+    await estable();
+    expect(texto()).not.toContain('No pudimos cargar más prendas');
+
+    // "Ver más" queda cargando, la clienta toca otra categoría, y el pedido viejo falla tarde
+    boton('Ver más')!.click();
+    await estable();
+    const viejo = pedidoListado();
+    chipCategoria('Jeans').click();
+    await estable();
+    const nuevo = backend.match((r) => r.url === '/api/public/prendas').at(-1)!;
+    nuevo.flush(pagina([tarjeta(4)], 0, false));
+    await estable();
+    expect(boton('Ver más')?.disabled).toBe(false);
+
+    viejo.flush(null, { status: 500, statusText: 'Error' });
+    await estable();
+    expect(nombres()).toEqual(['Prenda 4']);
+    expect(texto()).not.toContain('No pudimos cargar más prendas');
+    expect(boton('Ver más')?.disabled).toBe(false);
+  });
+
+  it('lee los filtros de la URL y los manda al backend', async () => {
+    harness = await RouterTestingHarness.create(
+      '/?categoriaId=2&talleId=10&talleId=11&orden=precio-asc&q=top',
+    );
+    await estable();
+    backend.expectOne('/api/public/filtros').flush(DISPONIBLES);
+    const pedido = pedidoListado();
+    pedido.flush(pagina([tarjeta(1)]));
+    await estable();
+
+    expect(pedido.request.params.get('categoriaId')).toBe('2');
+    expect(pedido.request.params.getAll('talleId')).toEqual(['10', '11']);
+    expect(pedido.request.params.get('orden')).toBe('precio-asc');
+    expect(pedido.request.params.get('q')).toBe('top');
+    expect(chipCategoria('Jeans').getAttribute('aria-pressed')).toBe('true');
+    expect(pantalla().querySelector<HTMLInputElement>('input[type="search"]')!.value).toBe('top');
+    expect(pantalla().querySelector<HTMLSelectElement>('select')!.value).toBe('precio-asc');
+  });
+
+  it('tocar una categoría la escribe en la URL y vuelve a pedir', async () => {
+    await abrir('/', pagina([tarjeta(1)]));
+
+    chipCategoria('Tops').click();
+    await estable();
+
+    expect(url()).toBe('/?categoriaId=1');
+    expect(pedidoListado().request.params.get('categoriaId')).toBe('1');
+
+    chipCategoria('Todo').click();
+    await estable();
+    expect(url()).toBe('/');
+    expect(pedidoListado().request.params.has('categoriaId')).toBe(false);
+  });
+
+  it('el buscador espera a que se deje de escribir y el orden va a la URL', async () => {
+    await abrir('/', pagina([tarjeta(1)]));
+
+    const buscador = pantalla().querySelector<HTMLInputElement>('input[type="search"]')!;
+    buscador.value = 'camperon';
+    buscador.dispatchEvent(new Event('input'));
+    await esperar(350);
+    await estable();
+    expect(url()).toBe('/?q=camperon');
+    pedidoListado().flush(pagina([]));
+
+    const orden = pantalla().querySelector<HTMLSelectElement>('select')!;
+    orden.value = 'precio-desc';
+    orden.dispatchEvent(new Event('change'));
+    await estable();
+    expect(url()).toBe('/?q=camperon&orden=precio-desc');
+    pedidoListado().flush(pagina([]));
+  });
+
+  it('sin resultados muestra el mensaje y "Limpiar filtros" deja el orden', async () => {
+    await abrir('/?categoriaId=1&talleId=10&orden=precio-asc', pagina([]));
+
+    expect(texto()).toContain('No encontramos prendas con estos filtros');
+
+    boton('Limpiar filtros', pantalla().querySelector('.py-8')!)!.click();
+    await estable();
+
+    expect(url()).toBe('/?orden=precio-asc');
+    pedidoListado().flush(pagina([tarjeta(1)]));
+  });
+
+  it('el panel de filtros elige talles y colores, y Aplicar los escribe en la URL', async () => {
+    await abrir('/?talleId=10', pagina([tarjeta(1)]));
+
+    const abrirPanel = boton('Filtros (1)')!;
+    abrirPanel.click();
+    await estable();
+    const dialogo = pantalla().querySelector('dialog')!;
+    expect(dialogo.open).toBe(true);
+    // Lo que ya estaba aplicado viene elegido
+    expect(boton('S', dialogo)!.getAttribute('aria-pressed')).toBe('true');
+
+    boton('M', dialogo)!.click();
+    dialogo.querySelector<HTMLButtonElement>('button[aria-label="Negro"]')!.click();
+    await estable();
+    boton('Aplicar', dialogo)!.click();
+    await estable();
+
+    expect(dialogo.open).toBe(false);
+    expect(url()).toBe('/?talleId=10&talleId=11&colorId=20');
+    const pedido = pedidoListado();
+    expect(pedido.request.params.getAll('talleId')).toEqual(['10', '11']);
+    expect(pedido.request.params.getAll('colorId')).toEqual(['20']);
+    pedido.flush(pagina([tarjeta(1)]));
+    await estable();
+    expect(boton('Filtros (3)')).toBeTruthy();
+  });
+
+  it('cerrar el panel sin aplicar no cambia nada', async () => {
+    await abrir('/', pagina([tarjeta(1)]));
+
+    boton('Filtros')!.click();
+    await estable();
+    const dialogo = pantalla().querySelector('dialog')!;
+    boton('M', dialogo)!.click();
+    dialogo.querySelector<HTMLButtonElement>('button[aria-label="Cerrar"]')!.click();
+    await estable();
+
+    expect(dialogo.open).toBe(false);
+    expect(url()).toBe('/');
+  });
+
+  it('al volver del detalle con los mismos filtros muestra lo ya cargado sin pedir nada', async () => {
+    await abrir('/?categoriaId=1', pagina([tarjeta(1)], 0, false));
+    boton('Ver más')!.click();
+    await estable();
+    pedidoListado().flush(pagina([tarjeta(2)], 1, false));
+    await estable();
+
+    await harness.navigateByUrl('/prendas/2');
+    await harness.navigateByUrl('/?categoriaId=1');
+    await estable();
+
+    // Ni las opciones de filtro ni la grilla se vuelven a pedir (backend.verify lo controla)
+    expect(nombres()).toEqual(['Prenda 1', 'Prenda 2']);
+    expect(boton('Ver más')).toBeTruthy();
+
+    // Y "Ver más" sigue desde la página donde había quedado
+    boton('Ver más')!.click();
+    await estable();
+    const siguiente = pedidoListado();
+    expect(siguiente.request.params.get('page')).toBe('2');
+    siguiente.flush(pagina([tarjeta(3)], 2, true));
+  });
+
+  it('con otros filtros no usa lo guardado', async () => {
+    await abrir('/?categoriaId=1', pagina([tarjeta(1)]));
+
+    await harness.navigateByUrl('/prendas/1');
+    await harness.navigateByUrl('/?categoriaId=2');
+    await estable();
+
+    const pedido = pedidoListado();
+    expect(pedido.request.params.get('categoriaId')).toBe('2');
+    pedido.flush(pagina([tarjeta(5)]));
+    await estable();
+    expect(nombres()).toEqual(['Prenda 5']);
+  });
+});
