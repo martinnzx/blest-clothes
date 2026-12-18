@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { Boton } from '../../../shared/ui/boton';
 import { AdminApi } from '../admin-api';
 
 /**
@@ -10,7 +11,7 @@ import { AdminApi } from '../admin-api';
  */
 @Component({
   selector: 'app-panel',
-  imports: [RouterLink],
+  imports: [RouterLink, Boton],
   templateUrl: './panel.html',
 })
 export class Panel {

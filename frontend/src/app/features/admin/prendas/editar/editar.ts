@@ -16,7 +16,7 @@ import { DatosPrenda, PrendaDetalle, PrendasApi } from '../prendas-api';
 import { Fotos } from './fotos/fotos';
 import { Variantes } from './variantes/variantes';
 
-type Campo = 'nombre' | 'descripcion' | 'precio' | 'categoriaId';
+type NombreCampo = 'nombre' | 'descripcion' | 'precio' | 'categoriaId';
 
 /**
  * Un precio válido: un entero mayor que 0, escrito sin puntos ("18000") o con el punto de miles en su
@@ -159,12 +159,12 @@ export class Editar {
     });
   }
 
-  protected mostrarError(campo: Campo): boolean {
+  protected mostrarError(campo: NombreCampo): boolean {
     const control = this.form.controls[campo];
     return control.invalid && (control.touched || this.intentoEnviar());
   }
 
-  protected mensajeDeError(campo: Campo): string {
+  protected mensajeDeError(campo: NombreCampo): string {
     const errores = this.form.controls[campo].errors ?? {};
     if (errores['backend']) return errores['backend'];
     if (errores['required']) {

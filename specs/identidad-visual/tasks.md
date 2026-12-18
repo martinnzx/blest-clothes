@@ -46,7 +46,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ## Aplicar al panel
 
-- [ ] **T06: Login, layout e inicio.** 📱
+- [x] **T06: Login, layout e inicio.** 📱 Hecho. Cambio respecto del plan: el login no repite el logo grande, porque el header de la app ya muestra el logo arriba de todo (el tamaño `grande` queda para la portada del catálogo). Los tipos locales `Campo` de login y edición pasaron a `NombreCampo`, para no chocar con el componente.
   - El logo grande en el login y el chico en la cabecera del layout.
   - La barra de abajo con los tokens.
   - El aviso de "sesión expirada" con los colores de alerta.

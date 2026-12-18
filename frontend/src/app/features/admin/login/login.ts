@@ -7,15 +7,18 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { Auth } from '../../../core/auth/auth';
+import { Boton } from '../../../shared/ui/boton';
+import { Campo } from '../../../shared/ui/campo';
+import { Entrada } from '../../../shared/ui/entrada';
 
-type Campo = 'email' | 'password';
+type NombreCampo = 'email' | 'password';
 
 /**
  * Pantalla de login de la admin (HU-001.1). Mobile-first (constitution §7).
  */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Boton, Campo, Entrada],
   templateUrl: './login.html',
 })
 export class Login implements OnDestroy {
@@ -59,12 +62,12 @@ export class Login implements OnDestroy {
   }
 
   /** ¿Mostrar el error de este campo? Solo si está mal y la persona ya lo tocó o intentó enviar. */
-  protected mostrarError(campo: Campo): boolean {
+  protected mostrarError(campo: NombreCampo): boolean {
     const control = this.form.controls[campo];
     return control.invalid && (control.touched || this.intentoEnviar());
   }
 
-  protected mensajeDeError(campo: Campo): string {
+  protected mensajeDeError(campo: NombreCampo): string {
     const errores = this.form.controls[campo].errors;
     if (errores?.['required']) {
       return campo === 'email' ? 'Ingresá tu email.' : 'Ingresá tu contraseña.';
