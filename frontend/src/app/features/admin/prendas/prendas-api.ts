@@ -136,7 +136,5 @@ export class PrendasApi {
   }
 }
 
-/** "$ 18.000": pesos enteros con el punto de miles de Argentina. */
-export function formatearPrecio(precio: number): string {
-  return `$ ${new Intl.NumberFormat('es-AR').format(precio)}`;
-}
+// Se movió a shared/ para que también lo use el catálogo público (003); se reexporta para el panel.
+export { formatearPrecio } from '../../../shared/precio';
