@@ -22,13 +22,13 @@ Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
   El detalle está en `specs/003-catalogo-publico/`, y las decisiones en `MEMORY.md` (2026-12-18).
 - **Tests:** 218 de backend y 165 de frontend, en verde.
-- **Git:** la rama de la 003 todavía no está subida ni tiene PR. `develop` todavía no se pasó a `main`.
+- **Git:** la rama de la 003 está subida y tiene el **PR #12 a `develop`**, con el CI en verde. Falta mergearlo. `develop` todavía no se pasó a `main`.
 - En la base local hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva).
 
-### ⭐ Lo primero de la próxima sesión: la T13 de la 003 (revisión y PR)
+### ⭐ Lo primero de la próxima sesión: mergear el PR #12 de la 003 y arrancar la 004
 1. ~~Correr `/code-review` y resolver los hallazgos~~ → hecho el 2026-12-18: 2 hallazgos, corregidos (ver `tasks.md`).
-2. Repasar toda la documentación y la memoria (`tasks.md`, este roadmap, `MEMORY.md`, la constitution y los `CLAUDE.md`).
-3. Con el visto bueno del usuario: push de la rama, PR a `develop` y esperar el CI en verde.
+2. ~~Repasar la documentación y la memoria~~ → hecho.
+3. ~~Push, PR a `develop` y CI en verde~~ → PR #12, CI en verde. **Falta: que el usuario lo mergee.**
 4. Al mergear: la 003 pasa a ✅ en la tabla del MVP y sigue la **004 (botón de WhatsApp)**, con rama nueva desde `develop` y el ciclo spec → plan → tasks. El detalle ya le dejó el lugar al botón.
 
 Para cada tarea, seguir el ciclo de `tasks.md`:
@@ -94,7 +94,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 001 | Auth admin | `specs/001-auth-admin/` | ✅ |
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ✅ (PR #8, 2026-12-18) |
 | — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | ✅ (PR #10, 2026-12-18) |
-| 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | 🔨 (T01-T12 hechas, falta la T13: PR) |
+| 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | 🔨 (PR #12 abierto, CI en verde, falta mergear) |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |
 | 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ⬜ |

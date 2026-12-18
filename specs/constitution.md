@@ -75,7 +75,18 @@ Una feature está terminada cuando:
 - [ ] Todas las tareas de `tasks.md` están tildadas.
 - [ ] Los tests pasan localmente y en el CI.
 - [ ] Se revisó con `/code-review` y se resolvieron los hallazgos.
-- [ ] Las decisiones nuevas están en `MEMORY.md` y el roadmap está actualizado.
+- [ ] **Toda la documentación y la memoria están al día** (ver "Documentación siempre al día", abajo).
+
+### Documentación siempre al día (obligatorio)
+La documentación es el contexto del proyecto: si queda vieja, la próxima sesión arranca con información falsa. Por eso:
+- **Al terminar una tarea, una feature o cualquier hito** (una prueba manual, un code review, abrir o mergear un PR, cerrar una sesión), se revisa y actualiza **antes** del commit o del PR:
+  - `specs/<nnn-nombre>/tasks.md`: tareas tildadas y su resultado (pruebas, hallazgos, PR);
+  - `specs/roadmap.md`: la sección "▶️ Próxima sesión" (dónde quedamos, qué sigue, tests, estado de la rama y del PR), la tabla del MVP y los pendientes chicos;
+  - `MEMORY.md`: cada decisión nueva, con su motivo;
+  - esta constitution y los `CLAUDE.md`, si cambió una regla, un comando o una convención;
+  - la memoria de Claude Code.
+- **Las secciones de estado se reescriben, no se les agrega un párrafo:** "Dónde quedamos", "Lo primero de la próxima sesión" y la tabla del MVP tienen que describir el estado real, no el de cuando se escribieron.
+- La documentación viaja **en la misma rama** que el cambio que describe.
 
 ## 7. Reglas mobile-first
 Aplican a **todas** las pantallas, públicas y del admin.

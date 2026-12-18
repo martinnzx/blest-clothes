@@ -4,6 +4,11 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-18: La regla de documentación pasa a la constitution
+
+- **`specs/constitution.md` §6 suma "Documentación siempre al día (obligatorio)"**: qué se actualiza al cerrar cada tarea o hito, y que las secciones de estado del roadmap se reescriben en vez de agregarles un párrafo. `CLAUDE.md` ya tenía la lista; ahora también tiene esta última regla.
+  *Motivo:* al cerrar la implementación de la 003, el roadmap quedó con "Lo primero" describiendo el arranque de la 003 y la tabla del MVP en ⬜, aunque abajo había un párrafo con el estado real. El usuario lo marcó: la documentación es el contexto de cada sesión y tiene que estar siempre al día.
+
 ## 2026-12-18: Implementación de la 003 (catálogo público)
 
 - **Los ids de la URL del catálogo se validan en el frontend con `idDeUrl`** (`filtros-url.ts`): solo un entero positivo que entre sin redondeos en un número de JavaScript. Un id inválido en `/prendas/:id` muestra "Esta prenda ya no está disponible" sin llamar al backend, y en los filtros de la grilla se ignora. Salió del code review de la T13.
