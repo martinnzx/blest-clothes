@@ -9,9 +9,12 @@
   <meta name="description" content="Catálogo de Blest Clothes: ropa femenina. Mirá qué hay disponible y pedilo por WhatsApp.">
   <!-- Color de la barra del navegador en el celular -->
   <meta name="theme-color" content="#6b1530">
-  <!-- El SVG es el favicon de Blest; el .ico queda de respaldo para navegadores viejos -->
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!--
+    El SVG es el favicon de Blest; el .ico queda de respaldo para navegadores sin SVG.
+    El orden importa: el navegador se queda con el último ícono que puede usar, así que el SVG va último.
+  -->
   <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>
   <app-root></app-root>

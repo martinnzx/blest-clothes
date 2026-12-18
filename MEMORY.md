@@ -25,6 +25,17 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
   - El ajuste óptico engrosa los trazos finos en tamaños chicos: cuesta unos 20 KB más que la versión de solo peso.
 - **El `@theme` borra la paleta de Tailwind (`--color-*: initial`) y define tokens con nombres por función** (`fondo`, `tinta`, `marca`, `error`...).
   *Motivo:* solo existen los colores de Blest, así que no se puede meter un `bg-pink-500` por error. Además, cambiar la marca se hace en un solo archivo. También desaparecen `white` y `black`: se usan `blanco` y `tinta`.
+- **Los componentes base de `shared/ui/` se ponen como atributos sobre los elementos nativos**:
+  - `<button appBoton>` y `<a appBoton>`;
+  - `<input appEntrada>`, que también sirve para `select` y `textarea`;
+  - `<button appChip>`.
+  
+  No se usan componentes que envuelven (`<app-boton>`). `<app-campo>` y `<app-logo>` sí son componentes, porque dibujan su propio contenido.
+  *Motivo:* el elemento sigue siendo un botón, un input o un enlace de verdad, con su teclado, `disabled`, `formControlName` y `routerLink`. Además, los tests que buscan elementos por rol o por texto no se rompen. Es el mismo criterio que usa Angular Material (`button[mat-button]`).
+- **A un componente base solo se le suman clases de ubicación**, y si hace falta otro aspecto se agrega una variante (así salieron `icono` e `icono-peligro`).
+  *Motivo:* cuando dos clases de Tailwind tocan la misma propiedad (por ejemplo, `px-0` y `px-5`), gana la que quedó después en el CSS generado, y ese orden no se controla. Lo mismo pasaba con la pestaña activa del panel (`routerLinkActive` contra el color de base). Se resolvió con la variante `aria-[current=page]:`, que gana siempre porque su selector es más específico.
+- **El filtro de estado del listado de prendas pasó de un desplegable a chips** (Todas, Activas, Inactivas).
+  *Motivo:* filtrar lleva un toque en vez de dos, y se ve a la vista qué filtro está puesto. La categoría sigue en un desplegable, porque puede tener muchas opciones.
 - **La identidad visual se trabaja como una mini feature, con spec propia (`specs/identidad-visual/`), en la rama `feature/identidad-visual`.** No lleva número del MVP, porque no es una funcionalidad para la clienta.
   *Motivo:* mantener el ciclo SDD (spec, plan y tasks) sin correr la numeración de las features del roadmap.
 

@@ -2,24 +2,25 @@
 
 Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
-## ▶️ Próxima sesión (actualizado 2026-12-18)
+## ▶️ Próxima sesión (actualizado 2026-12-17)
 ### Dónde quedamos
-**La 002 (gestión de catálogo) está terminada y mergeada en `develop`** (PR #8, 2026-12-18). Tiene:
-- backend y frontend completos, con 195 tests de backend y 109 de frontend en verde;
-- la prueba manual a 360 px (T20), con sus ajustes: avisos de guardado y botón "← Volver a Prendas";
-- un `/code-review` con 5 hallazgos, todos resueltos.
-
-El detalle está en `specs/002-gestion-catalogo/tasks.md`, y las decisiones en `MEMORY.md` (2026-12-14 y 2026-12-17). `develop` todavía no se pasó a `main`.
+- **La 002 (gestión de catálogo) está terminada y mergeada en `develop`** (PR #8). Tiene 195 tests de backend y 109 de frontend en verde. El detalle está en `specs/002-gestion-catalogo/tasks.md`.
+- **La identidad visual está implementada**, en la rama `feature/identidad-visual`, con el **PR a `develop` abierto** (2026-12-17).
+  - Dirección **"Bordó satinado"**: bordó `#6B1530`, Bodoni Moda y Jost (lienzo con las propuestas: https://claude.ai/artifact/1sHsvct7sGqSGBNNgw9AzF).
+  - Tokens por función en el `@theme`, con la paleta de Tailwind borrada.
+  - Componentes base en `shared/ui/`: `appBoton`, `appEntrada`, `app-campo`, `appChip` y `app-logo`.
+  - Todo el panel ya usa la identidad nueva.
+  - 123 tests de frontend en verde. `/code-review` con 1 hallazgo (el orden del favicon), resuelto.
+  - Detalle en `specs/identidad-visual/tasks.md`; decisiones en `MEMORY.md` (2026-12-17).
+- `develop` todavía no se pasó a `main`.
 
 ### ⭐ Lo primero de la próxima sesión
-**Identidad visual** (antes de la 003), en la rama `feature/identidad-visual`. Ya se eligió la dirección **"A. Bordó satinado"** (ver `MEMORY.md`, 2026-12-17). La spec y el plan están aprobados (fuentes con `@fontsource`). Las tasks están aprobadas (10). Hechas: T01 (fuentes y tokens), T02 (logo y favicon), T03 (botón), T04 (entrada y campo), T05 (chip y aviso), T06 (login, layout e inicio), T07 (listas) y T08 (prendas). Sigue: T09 (prueba manual a 360 px, la hace el usuario). Abarca:
-- la paleta de Blest, la tipografía y un logo provisorio en el `@theme` de `styles.css`;
-- los componentes base en `shared/ui/` (botón, input, tarjeta).
-
-La elegimos nosotros, y la dueña pide ajustes después (ver `MEMORY.md`, 2026-12-14). Va en una rama nueva desde `develop`. Como toda tarea, primero se define y aprueba qué se hace (una spec corta) y después se implementa. Conviene arrancar proponiéndole al usuario 2 o 3 paletas para que elija.
+1. **Mergear el PR de la identidad visual** con el CI en verde (lo hace el usuario). Después: tildar la T10 en `specs/identidad-visual/tasks.md` y marcar la identidad visual como ✅ en la tabla del MVP, en una rama nueva desde `develop`.
+2. **Terminar la prueba manual a 360 px** (la T09 quedó parcial, ver los pendientes de abajo).
+3. **Arrancar la 003 (catálogo público)**: spec y plan antes de escribir código. Usa los tokens y componentes de `shared/ui/` (el logo `grande`, los chips para talles y colores, la cursiva de Bodoni para títulos). La propuesta "A" del lienzo ya muestra cómo se ve el catálogo y el detalle de una prenda.
 
 Para cada tarea, seguir el ciclo de `tasks.md`:
-1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí.
+1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí. Si dice "no expliques", se implementa directo.
 2. Implementar, que el usuario revise, correr los tests y tildar.
 3. Una tarea por vez, y commit solo cuando el usuario lo pida.
 4. Al terminar cada tarea o hito, actualizar toda la documentación y la memoria (ver `CLAUDE.md`).
@@ -53,6 +54,8 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 - [ ] `backend/CLAUDE.md`: avisar que si se cambia `DB_PASSWORD` en el `.env`, Spring sigue usando el default `blest` de `application-dev.yml` y no conecta.
 - [ ] `frontend/CLAUDE.md`: aclarar que la regla "no usar `@apply`" es para componentes; en los estilos base de `styles.css` (`body`) está permitido.
 - [ ] Prettier está en el proyecto (`.prettierrc`) pero nadie lo corre: `npx prettier --check "src/**/*.{ts,html}"` marca archivos viejos (`login.html`, `main.ts`, `index.html`). Los archivos de la 002 sí están formateados. Decidir si se suma al CI o un script `npm run format`.
+- [ ] **Identidad visual: terminar la prueba manual a 360 px** (la T09 quedó parcial). Revisar con DevTools a 360 px que ninguna pantalla del panel tenga scroll horizontal, que el foco se vea al recorrer con Tab, y que con "Slow 4G" el texto aparezca con la fuente de respaldo mientras cargan las fuentes. Hacerlo al arrancar la 003, que usa los mismos componentes.
+- [ ] Reemplazar `public/favicon.ico` (es el de Angular; hoy es solo el respaldo del `favicon.svg`) cuando haya un logo definitivo.
 - Apuntes pendientes, para cuando se usen: signals en detalle, `@if`/`@for` y rutas lazy con guards.
 
 ### Para arrancar el entorno
@@ -77,7 +80,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 |---|---------|---------|--------|
 | 001 | Auth admin | `specs/001-auth-admin/` | ✅ |
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ✅ (PR #8, 2026-12-18) |
-| — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | 🔨 (dirección "Bordó satinado" elegida, en desarrollo, T01 a T08 hechas) |
+| — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | 🔨 (dirección "Bordó satinado"; implementada, PR a `develop` abierto) |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ⬜ |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ⬜ |
 | 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |

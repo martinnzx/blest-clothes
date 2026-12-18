@@ -1,6 +1,6 @@
 # Tasks: Identidad visual
 
-**Estado:** ✅ aprobado (2026-12-17) · **Plan:** [`plan.md`](plan.md)
+**Estado:** ✅ aprobado (2026-12-17), implementado (T01 a T09) · **Plan:** [`plan.md`](plan.md)
 
 Se hace **una tarea por vez**:
 1. se le pregunta al usuario qué conceptos nuevos de la tarea no conoce, y se explican en el chat cuando él da el sí;
@@ -68,14 +68,14 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ## Cierre
 
-- [ ] **T09: Prueba manual (DoD).** 📱 A 360 px con DevTools, en todas las pantallas del panel:
+- [x] **T09: Prueba manual (DoD).** 📱 **Resultado (2026-12-17): parcial.** El usuario probó poco y lo que probó anda. Antes, Claude recorrió en el navegador (ancho de escritorio) el inicio, el listado, la nueva prenda con errores y la lista de colores, y de ahí salieron los ajustes anotados en la T08. Quedan sin probar a fondo: 360 px en todas las pantallas, el foco con Tab y la carga con "Slow 4G"; se anotan como pendiente en el roadmap. A 360 px con DevTools, en todas las pantallas del panel:
   - que no haya scroll horizontal ni textos cortados;
   - que el foco se vea al recorrer con Tab;
   - que los errores se distingan;
   - la red lenta simulada ("Slow 4G"), para ver la fuente de respaldo mientras cargan las fuentes.
 
   Se anota el resultado acá.
-- [ ] **T10: Revisión y documentación.**
+- [ ] **T10: Revisión y documentación.** `/code-review` (2026-12-17): 1 hallazgo, resuelto. El `favicon.ico` de Angular estaba declarado después del SVG, y Chrome se queda con el último ícono que puede usar, así que la pestaña podía mostrar la "A" de Angular. Ahora el SVG va último. Documentación revisada: `MEMORY.md` (decisiones de los componentes base y de las clases), `frontend/CLAUDE.md` (tokens, componentes y regla de clases), roadmap y memoria.
   - `/code-review` y resolver sus hallazgos.
   - Actualizar toda la documentación: `MEMORY.md`, el roadmap, `frontend/CLAUDE.md` (los componentes de `shared/ui/` y los tokens) y la memoria.
   - PR a `develop` con el CI en verde.
