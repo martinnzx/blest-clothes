@@ -39,6 +39,11 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 - **La identidad visual se trabaja como una mini feature, con spec propia (`specs/identidad-visual/`), en la rama `feature/identidad-visual`.** No lleva número del MVP, porque no es una funcionalidad para la clienta.
   *Motivo:* mantener el ciclo SDD (spec, plan y tasks) sin correr la numeración de las features del roadmap.
 
+## 2026-12-18: Cierre de la identidad visual
+
+- **La identidad visual se mergeó en `develop` con el PR #10**, con el CI en verde. Las decisiones están en la entrada del 2026-12-17. La prueba manual (T09) quedó parcial, y lo que falta está en los pendientes chicos del roadmap.
+- **Lo próximo es la 003 (catálogo público con filtros)**, en `feature/003-catalogo-publico`. Arranca por la spec. La propuesta "A" del lienzo sirve de referencia visual para el catálogo y el detalle de una prenda.
+
 ## 2026-12-18: Cierre de la 002
 
 - **La 002 (gestión de catálogo) se mergeó en `develop` con el PR #8**, con el CI en verde. Se cerró con la prueba manual (T20) y un `/code-review` cuyos 5 hallazgos se resolvieron antes del PR. Las decisiones técnicas de la feature están en las entradas del 2026-12-14 y del 2026-12-17.
