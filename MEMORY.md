@@ -4,6 +4,11 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-18: Cierre de la 003
+
+- **La 003 (catálogo público con filtros) se mergeó en `develop` con el PR #12**, con el CI en verde. Se cerró con la prueba manual a 360 px (T12) y un `/code-review` con 2 hallazgos, resueltos antes del PR. Las decisiones técnicas están en las entradas "Spec de la 003" e "Implementación de la 003".
+- **Lo próximo es la 004 (botón de WhatsApp)**, en `feature/004-whatsapp`, y arranca por la spec. Las preguntas abiertas (dónde se configura el número, qué dice el mensaje, qué pasa sin stock) están en la sección "Próxima sesión" del roadmap. Con la 004 terminada, la app se puede usar con clientas reales. `develop` → `main` queda para cuando el usuario quiera publicar.
+
 ## 2026-12-18: La regla de documentación pasa a la constitution
 
 - **`specs/constitution.md` §6 suma "Documentación siempre al día (obligatorio)"**: qué se actualiza al cerrar cada tarea o hito, y que las secciones de estado del roadmap se reescriben en vez de agregarles un párrafo. `CLAUDE.md` ya tenía la lista; ahora también tiene esta última regla.
