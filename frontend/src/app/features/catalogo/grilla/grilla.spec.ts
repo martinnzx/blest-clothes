@@ -80,7 +80,10 @@ describe('Grilla del catálogo', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([{ path: '', component: Grilla }]),
+        provideRouter([
+          { path: '', component: Grilla },
+          { path: 'prendas/:id', children: [] },
+        ]),
       ],
     });
     backend = TestBed.inject(HttpTestingController);
@@ -259,5 +262,42 @@ describe('Grilla del catálogo', () => {
 
     expect(dialogo.open).toBe(false);
     expect(url()).toBe('/');
+  });
+
+  it('al volver del detalle con los mismos filtros muestra lo ya cargado sin pedir nada', async () => {
+    await abrir('/?categoriaId=1', pagina([tarjeta(1)], 0, false));
+    boton('Ver más')!.click();
+    await estable();
+    pedidoListado().flush(pagina([tarjeta(2)], 1, false));
+    await estable();
+
+    await harness.navigateByUrl('/prendas/2');
+    await harness.navigateByUrl('/?categoriaId=1');
+    await estable();
+
+    // Ni las opciones de filtro ni la grilla se vuelven a pedir (backend.verify lo controla)
+    expect(nombres()).toEqual(['Prenda 1', 'Prenda 2']);
+    expect(boton('Ver más')).toBeTruthy();
+
+    // Y "Ver más" sigue desde la página donde había quedado
+    boton('Ver más')!.click();
+    await estable();
+    const siguiente = pedidoListado();
+    expect(siguiente.request.params.get('page')).toBe('2');
+    siguiente.flush(pagina([tarjeta(3)], 2, true));
+  });
+
+  it('con otros filtros no usa lo guardado', async () => {
+    await abrir('/?categoriaId=1', pagina([tarjeta(1)]));
+
+    await harness.navigateByUrl('/prendas/1');
+    await harness.navigateByUrl('/?categoriaId=2');
+    await estable();
+
+    const pedido = pedidoListado();
+    expect(pedido.request.params.get('categoriaId')).toBe('2');
+    pedido.flush(pagina([tarjeta(5)]));
+    await estable();
+    expect(nombres()).toEqual(['Prenda 5']);
   });
 });

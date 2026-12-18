@@ -7,6 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { PrendaCatalogo } from '../catalogo-api';
 import { prendaCatalogo, variante } from '../../../../testing/prenda-catalogo-de-prueba';
+import { CatalogoEstado } from '../catalogo-estado';
 import { Detalle } from './detalle';
 
 describe('Detalle de una prenda', () => {
@@ -98,6 +99,27 @@ describe('Detalle de una prenda', () => {
     await estable();
 
     expect(texto()).toContain('Top morley');
+  });
+
+  it('si entró directo por un link, ofrece ir al catálogo', async () => {
+    await abrir(prendaCatalogo());
+
+    expect(pantalla().querySelector('a[href="/"]')?.textContent).toContain('Ver el catálogo');
+  });
+
+  it('si vino de la grilla, "Volver al catálogo" es el Atrás del navegador', async () => {
+    TestBed.inject(CatalogoEstado).guardarGrilla({
+      clave: '',
+      tarjetas: [],
+      pagina: 0,
+      ultima: true,
+    });
+    await abrir(prendaCatalogo());
+
+    const volver = [...pantalla().querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Volver al catálogo'),
+    );
+    expect(volver).toBeTruthy();
   });
 
   describe('talle y color', () => {

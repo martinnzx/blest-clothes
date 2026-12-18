@@ -21,7 +21,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 - [x] **T09: Detalle de la prenda.** 💡 `detalle/`: las fotos con `scroll-snap` y puntitos (`IntersectionObserver`), los datos, el estado "Esta prenda ya no está disponible" (404) y el lugar reservado para el botón de la 004. 🧪 📱 (CA-14, CA-16, CA-23, CA-25 a CA-27).
 - [x] **T10: Elegir talle y color.** `detalle/variantes.ts` con las funciones puras: qué talles y colores se pueden elegir según lo elegido, y si queda poco. Su uso en el detalle: tachados que no se pueden elegir, "Última unidad" o "Últimas unidades", y la prenda sin stock. 🧪 Unitario de `variantes.ts` + componente. 📱 (CA-17 a CA-22).
   - **Diferencia con la spec (2026-12-18):** el aviso dice siempre "¡Últimas unidades!". El CA-20 pedía "Última unidad" con 1, pero el backend solo manda `pocasUnidades` (sí o no), justamente para no revelar el número exacto (RN-2). Distinguir 1 de 2 mostraría el stock. `appChip` suma la variante `tachado` (deshabilitado y tachado), según la regla de `frontend/CLAUDE.md`.
-- [ ] **T11: Volver del detalle sin perder la grilla.** 💡 `catalogo-estado.ts` (la clave de los filtros, las prendas cargadas y la página) y `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })` en `app.config.ts`. 🧪 Al volver con la misma clave, no se pide de nuevo. 📱 (CA-15).
+- [x] **T11: Volver del detalle sin perder la grilla.** 💡 `catalogo-estado.ts` (la clave de los filtros, las prendas cargadas y la página) y `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })` en `app.config.ts`. 🧪 Al volver con la misma clave, no se pide de nuevo. 📱 (CA-15).
 
 ## Cierre
 

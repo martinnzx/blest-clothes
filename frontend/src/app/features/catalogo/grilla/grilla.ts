@@ -5,6 +5,7 @@ import {
   catchError,
   debounceTime,
   distinctUntilChanged,
+  filter,
   map,
   of,
   skip,
@@ -25,6 +26,7 @@ import {
 } from '../catalogo-api';
 import { SIN_FILTROS, aUrl, cantidadDeFiltros, clave, desdeUrl, hayFiltros } from '../filtros-url';
 import { PanelFiltros } from './panel-filtros';
+import { CatalogoEstado } from '../catalogo-estado';
 import { Tarjeta } from './tarjeta';
 
 /**
@@ -49,6 +51,7 @@ export class Grilla {
   private readonly api = inject(CatalogoApi);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly memoria = inject(CatalogoEstado);
 
   /** Lo que dice la URL. Solo cambia si cambian los filtros (no por otros cambios de la URL). */
   protected readonly filtros = toSignal(
@@ -98,13 +101,34 @@ export class Grilla {
   ];
 
   constructor() {
-    this.api.filtros().subscribe({
-      next: (disponibles) => this.disponibles.set(disponibles),
-      error: () => {}, // sin opciones de filtro la grilla igual se puede usar
-    });
+    const yaPedidos = this.memoria.filtrosDisponibles();
+    if (yaPedidos) {
+      this.disponibles.set(yaPedidos);
+    } else {
+      this.api.filtros().subscribe({
+        next: (disponibles) => {
+          this.disponibles.set(disponibles);
+          this.memoria.guardarFiltrosDisponibles(disponibles);
+        },
+        error: () => {}, // sin opciones de filtro la grilla igual se puede usar
+      });
+    }
+
+    // Al volver del detalle con los mismos filtros: lo ya cargado se muestra en el acto, sin pedir
+    // nada, así el scroll puede volver al mismo lugar (CA-15). Va acá y no en el pedido de abajo
+    // para que las tarjetas estén antes del primer dibujo de la pantalla.
+    const guardada = this.memoria.grilla(clave(this.filtros()));
+    if (guardada) {
+      this.tarjetas.set(guardada.tarjetas);
+      this.pagina.set(guardada.pagina);
+      this.ultima.set(guardada.ultima);
+      this.estado.set('listo');
+    }
 
     toObservable(this.pedido)
       .pipe(
+        // El primer pedido sobra si lo guardado ya está en pantalla. "Reintentar" (vez > 0) pide siempre.
+        filter(({ filtros, vez }) => !(guardada && vez === 0 && clave(filtros) === guardada.clave)),
         tap(() => this.estado.set('cargando')),
         switchMap(({ filtros }) => this.api.listar(filtros, 0).pipe(catchError(() => of(null)))),
         takeUntilDestroyed(),
@@ -182,8 +206,15 @@ export class Grilla {
     });
   }
 
+  /** Muestra hasta qué página se cargó y lo guarda en la memoria del catálogo (CA-15). */
   private mostrarPagina(pagina: Pagina<TarjetaCatalogo>): void {
     this.pagina.set(pagina.pagina);
     this.ultima.set(pagina.ultima);
+    this.memoria.guardarGrilla({
+      clave: clave(this.filtros()),
+      tarjetas: this.tarjetas(),
+      pagina: pagina.pagina,
+      ultima: pagina.ultima,
+    });
   }
 }

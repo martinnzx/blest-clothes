@@ -1,4 +1,11 @@
-<a appBoton variante="texto" routerLink="/" class="-ml-3 mb-2">← Volver al catálogo</a>
+<!-- CA-15: desde la grilla es el Atrás del navegador; entrando directo por un link, va al catálogo -->
+@if (vinoDeLaGrilla) {
+  <button appBoton variante="texto" type="button" class="-ml-3 mb-2" (click)="volver()">
+    ← Volver al catálogo
+  </button>
+} @else {
+  <a appBoton variante="texto" routerLink="/" class="-ml-3 mb-2">← Ver el catálogo</a>
+}
 
 @switch (estado()) {
   @case ('cargando') {
@@ -96,10 +103,7 @@
           @if (colores().length > 0) {
             <fieldset class="flex flex-col gap-2">
               <legend class="mb-2 text-sm font-medium text-tinta-suave">
-                Color
-                @if (colorElegido(); as nombre) {
-                  : <span class="text-tinta">{{ nombre }}</span>
-                }
+                {{ colorElegido() ? 'Color: ' + colorElegido() : 'Color' }}
               </legend>
               <div class="flex flex-wrap gap-2">
                 @for (color of colores(); track color.id) {

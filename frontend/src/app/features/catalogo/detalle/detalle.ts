@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -9,6 +10,7 @@ import { formatearPrecio } from '../../../shared/precio';
 import { Boton } from '../../../shared/ui/boton';
 import { Chip } from '../../../shared/ui/chip';
 import { CatalogoApi, PrendaCatalogo } from '../catalogo-api';
+import { CatalogoEstado } from '../catalogo-estado';
 import { CirculoColor } from '../circulo-color';
 import { coloresDe, quedanPocas, tallesDe } from './variantes';
 
@@ -31,6 +33,8 @@ export class Detalle {
   private readonly api = inject(CatalogoApi);
   private readonly titulo = inject(Title);
   private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
+  private readonly memoria = inject(CatalogoEstado);
 
   protected readonly prenda = signal<PrendaCatalogo | null>(null);
   protected readonly estado = signal<Estado>('cargando');
@@ -90,6 +94,17 @@ export class Detalle {
 
   protected reintentar(): void {
     this.recargas.update((n) => n + 1);
+  }
+
+  /**
+   * ¿La clienta llegó desde la grilla? Entonces "Volver" es el Atrás del navegador, que vuelve con
+   * los mismos filtros, las mismas prendas y el mismo scroll (CA-15). Si entró directo por un link
+   * compartido, no hay grilla atrás: el enlace lleva al catálogo.
+   */
+  protected readonly vinoDeLaGrilla = this.memoria.vinoDeLaGrilla();
+
+  protected volver(): void {
+    this.location.back();
   }
 
   /** Tocar el elegido lo suelta; los tachados no se pueden tocar (están deshabilitados). */
