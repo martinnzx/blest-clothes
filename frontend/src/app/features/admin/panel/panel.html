@@ -1,5 +1,5 @@
 <section class="flex flex-col gap-6 pt-2">
-  <h2 class="text-2xl font-semibold text-neutral-900">
+  <h2 class="font-serif text-3xl font-medium break-words text-tinta">
     @if (email(); as email) {
       Hola, {{ email }}
     } @else {
@@ -10,14 +10,10 @@
   @if (error()) {
     <div
       role="alert"
-      class="flex flex-col gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+      class="flex flex-col gap-3 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
     >
       <p>No pudimos cargar el panel. Revisá la conexión y probá de nuevo.</p>
-      <button
-        type="button"
-        (click)="cargar()"
-        class="min-h-11 self-start rounded-lg border border-red-300 bg-white px-4 font-semibold text-red-700 active:bg-red-100"
-      >
+      <button appBoton variante="peligro" type="button" (click)="cargar()" class="self-start">
         Reintentar
       </button>
     </div>
@@ -25,16 +21,8 @@
 
   <!-- Accesos rápidos: una columna en el celular, dos desde sm -->
   <div class="grid gap-3 sm:grid-cols-2">
-    <a
-      routerLink="/admin/prendas/nueva"
-      class="flex min-h-14 items-center justify-center rounded-lg bg-marca-700 px-4 text-base font-semibold text-white active:bg-marca-900"
-    >
-      Cargar una prenda
-    </a>
-    <a
-      routerLink="/admin/prendas"
-      class="flex min-h-14 items-center justify-center rounded-lg border border-neutral-300 px-4 text-base font-semibold text-neutral-800 active:bg-neutral-100"
-    >
+    <a appBoton ancho="completo" routerLink="/admin/prendas/nueva"> Cargar una prenda </a>
+    <a appBoton variante="secundario" ancho="completo" routerLink="/admin/prendas">
       Ver mis prendas
     </a>
   </div>

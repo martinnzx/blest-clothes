@@ -36,7 +36,7 @@ export class Avisos {
       class="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-4"
     >
       @if (avisos.mensaje(); as mensaje) {
-        <p class="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white shadow-lg">
+        <p class="rounded-full bg-tinta px-4 py-2 text-sm font-medium text-fondo shadow-lg">
           ✓ {{ mensaje }}
         </p>
       }

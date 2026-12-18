@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Favicon de Blest: la "B" del logo, dibujada como trazo (no depende de la fuente), en blanco sobre bordó -->
+  <rect width="64" height="64" rx="14" fill="#6b1530"/>
+  <g fill="#ffffff" transform="translate(2 0)">
+    <rect x="20" y="14" width="7" height="36"/>
+    <rect x="15" y="14" width="12" height="2.5"/>
+    <rect x="15" y="47.5" width="12" height="2.5"/>
+    <path fill-rule="evenodd" d="M27 14h7a8.5 8.5 0 0 1 0 17h-7zM27 16.5h5.5a6 6 0 0 1 0 12H27z"/>
+    <path fill-rule="evenodd" d="M27 31h8.5a9.5 9.5 0 0 1 0 19H27zM27 33.5h7a7 7 0 0 1 0 14H27z"/>
+  </g>
+</svg>

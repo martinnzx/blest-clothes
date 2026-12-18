@@ -13,10 +13,13 @@ import { erroresPorCampo, mensajeDeError } from '../../../../core/api/errores';
 import { Avisos } from '../../../../shared/ui/aviso';
 import { Categoria, ListasApi } from '../../listas/listas-api';
 import { DatosPrenda, PrendaDetalle, PrendasApi } from '../prendas-api';
+import { Boton } from '../../../../shared/ui/boton';
+import { Campo } from '../../../../shared/ui/campo';
+import { Entrada } from '../../../../shared/ui/entrada';
 import { Fotos } from './fotos/fotos';
 import { Variantes } from './variantes/variantes';
 
-type Campo = 'nombre' | 'descripcion' | 'precio' | 'categoriaId';
+type NombreCampo = 'nombre' | 'descripcion' | 'precio' | 'categoriaId';
 
 /**
  * Un precio válido: un entero mayor que 0, escrito sin puntos ("18000") o con el punto de miles en su
@@ -42,7 +45,7 @@ function precioValido(control: AbstractControl<string>): ValidationErrors | null
  */
 @Component({
   selector: 'app-editar-prenda',
-  imports: [ReactiveFormsModule, RouterLink, Variantes, Fotos],
+  imports: [ReactiveFormsModule, RouterLink, Variantes, Fotos, Boton, Campo, Entrada],
   templateUrl: './editar.html',
 })
 export class Editar {
@@ -159,12 +162,12 @@ export class Editar {
     });
   }
 
-  protected mostrarError(campo: Campo): boolean {
+  protected mostrarError(campo: NombreCampo): boolean {
     const control = this.form.controls[campo];
     return control.invalid && (control.touched || this.intentoEnviar());
   }
 
-  protected mensajeDeError(campo: Campo): string {
+  protected mensajeDeError(campo: NombreCampo): string {
     const errores = this.form.controls[campo].errors ?? {};
     if (errores['backend']) return errores['backend'];
     if (errores['required']) {

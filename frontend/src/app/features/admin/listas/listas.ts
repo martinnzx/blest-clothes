@@ -7,16 +7,16 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   template: `
     <section class="flex flex-col gap-4 pt-2">
-      <h2 class="text-2xl font-semibold text-neutral-900">Listas</h2>
-      <p class="text-sm text-neutral-600">Lo que usás para cargar las prendas.</p>
+      <h2 class="font-serif text-3xl font-medium text-tinta">Listas</h2>
+      <p class="text-sm text-tinta-suave">Lo que usás para cargar las prendas.</p>
       <nav aria-label="Listas" class="flex flex-col gap-3">
         @for (lista of listas; track lista.ruta) {
           <a
             [routerLink]="lista.ruta"
-            class="flex min-h-14 items-center justify-between rounded-lg border border-neutral-200 px-4 text-base font-semibold text-neutral-900 active:bg-neutral-100"
+            class="flex min-h-14 items-center justify-between rounded-lg border border-borde bg-superficie px-4 text-base font-medium text-tinta active:bg-marca-suave"
           >
             {{ lista.nombre }}
-            <span aria-hidden="true" class="text-neutral-400">›</span>
+            <span aria-hidden="true" class="text-xl text-marca">›</span>
           </a>
         }
       </nav>

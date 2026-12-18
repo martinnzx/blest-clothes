@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 
 import { mensajeDeError } from '../../../../../core/api/errores';
+import { Boton } from '../../../../../shared/ui/boton';
 import { Avisos } from '../../../../../shared/ui/aviso';
 import { Foto, PrendaDetalle, PrendasApi } from '../../prendas-api';
 import { AchicarImagen, NO_SE_PUDO_LEER } from './achicar-imagen';
@@ -14,6 +15,7 @@ export const MAX_FOTOS = 8;
  */
 @Component({
   selector: 'app-fotos',
+  imports: [Boton],
   templateUrl: './fotos.html',
 })
 export class Fotos {

@@ -1,20 +1,56 @@
+/*
+ * Fuentes de Blest, servidas desde el propio sitio (@fontsource, ver MEMORY.md).
+ * Cada paquete trae sus @font-face con font-display: swap y unicode-range: el navegador baja solo
+ * el subset que la página usa (el latino) y, mientras carga, muestra la fuente de respaldo.
+ * Bodoni Moda va con el eje de ajuste óptico (opsz): engrosa los trazos finos en tamaños chicos.
+ */
+@import '@fontsource-variable/jost';
+@import '@fontsource-variable/bodoni-moda/opsz.css';
 @import 'tailwindcss';
 
 /*
- * Tema de Blest Clothes (Tailwind v4, configuración CSS-first).
- * Cada variable --color-marca-* genera clases como bg-marca-600, text-marca-700, border-marca-200...
- * Colores PROVISORIOS: confirmar la paleta de la marca con la dueña.
+ * Tema de Blest Clothes (Tailwind v4, configuración CSS-first). Dirección "Bordó satinado" (MEMORY.md, 2026-12-17).
+ *
+ * --color-*: initial borra la paleta de Tailwind (neutral, red, pink...): en la app solo existen los colores
+ * de abajo. Los nombres son por función, no por color: si la marca cambia, se cambian los valores acá y
+ * todas las pantallas lo toman.
+ *
+ * Contraste WCAG (calculado el 2026-12-17; si se cambia un color, recalcularlo):
+ *   texto sobre fondo / superficie:  tinta 17,2 / 18,3 · tinta-suave 9,7 / 10,3 · tinta-tenue 6,0 / 6,4
+ *                                    marca 11,1 / 11,8 · error 7,2 / 7,7 · exito 6,0 / 6,4 · alerta 7,0 / 7,5
+ *   blanco sobre marca 11,8 · tinta sobre marca-suave 12,0
+ *   error / exito / alerta sobre su fondo suave: 6,6 / 5,5 / 6,6
+ *   borde-fuerte (borde de inputs y chips) sobre fondo 3,3: WCAG pide 3:1 para el borde de un control.
  */
 @theme {
-  --color-marca-50: #fdf2f8;
-  --color-marca-100: #fce7f3;
-  --color-marca-200: #fbcfe8;
-  --color-marca-500: #ec4899;
-  --color-marca-600: #db2777;
-  --color-marca-700: #be185d;
-  --color-marca-900: #831843;
+  --color-*: initial;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-fondo: #fbf7f5;
+  --color-superficie: #ffffff;
+  --color-blanco: #ffffff;
+
+  --color-tinta: #1c1215;
+  --color-tinta-suave: #4e3c3f;
+  --color-tinta-tenue: #6e5a5d;
+
+  --color-borde: #e2d4d3;
+  --color-borde-fuerte: #9c8286;
+
+  --color-marca: #6b1530;
+  --color-marca-oscura: #521024;
+  --color-marca-suave: #ebc9cc;
+  --color-chocolate: #4a2c24;
+
+  --color-error: #a11d2b;
+  --color-error-suave: #fbe9ea;
+  --color-exito: #2e6b3f;
+  --color-exito-suave: #e6f2e9;
+  --color-alerta: #7a4a0b;
+  --color-alerta-suave: #fbf0dc;
+
+  --font-sans: 'Jost Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Bodoni solo de 20 px para arriba (logo, títulos, precio del detalle): en tamaños chicos se pierde */
+  --font-serif: 'Bodoni Moda Variable', Georgia, 'Times New Roman', serif;
 }
 
 @layer base {
@@ -24,7 +60,13 @@
   }
 
   body {
-    @apply bg-white text-neutral-900 antialiased;
+    @apply bg-fondo font-sans text-tinta antialiased;
+  }
+
+  /* El foco con teclado se ve siempre en bordó; al tocar con el dedo no aparece (constitution §7, CA-8) */
+  :focus-visible {
+    outline: 2px solid var(--color-marca);
+    outline-offset: 2px;
   }
 
   /* Inputs con 16px como mínimo: así iOS no hace zoom al enfocarlos (constitution §7) */

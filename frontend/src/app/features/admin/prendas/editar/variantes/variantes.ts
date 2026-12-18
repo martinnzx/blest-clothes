@@ -1,6 +1,8 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 
 import { erroresPorCampo, mensajeDeError } from '../../../../../core/api/errores';
+import { Boton } from '../../../../../shared/ui/boton';
+import { Entrada } from '../../../../../shared/ui/entrada';
 import { Avisos } from '../../../../../shared/ui/aviso';
 import { Color, ListasApi, Talle } from '../../../listas/listas-api';
 import { PrendaDetalle, PrendasApi, Variante } from '../../prendas-api';
@@ -20,6 +22,7 @@ const NUEVO = 'nuevo';
  */
 @Component({
   selector: 'app-variantes',
+  imports: [Boton, Entrada],
   templateUrl: './variantes.html',
 })
 export class Variantes {

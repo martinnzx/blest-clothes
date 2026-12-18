@@ -59,6 +59,11 @@ describe('Lista de prendas', () => {
     await estable();
   }
 
+  function tocarEstado(chip: 'Todas' | 'Activas' | 'Inactivas') {
+    const grupo = pantalla().querySelector('[role="group"][aria-label="Estado"]')!;
+    [...grupo.querySelectorAll('button')].find((b) => b.textContent?.trim() === chip)!.click();
+  }
+
   function elegir(etiqueta: string, valor: string) {
     const select = pantalla().querySelector<HTMLSelectElement>(`select[aria-label="${etiqueta}"]`)!;
     select.value = valor;
@@ -120,7 +125,7 @@ describe('Lista de prendas', () => {
     pedidoListado().flush(pagina([]));
     await estable();
 
-    elegir('Estado', 'false');
+    tocarEstado('Inactivas');
     await estable();
     const params = pedidoListado().request.params;
     expect(params.get('categoriaId')).toBe('2');
@@ -130,7 +135,7 @@ describe('Lista de prendas', () => {
   it('sin resultados con filtros, lo dice', async () => {
     await abrir(pagina([tarjeta(1)]));
 
-    elegir('Estado', 'true');
+    tocarEstado('Activas');
     await estable();
     pedidoListado().flush(pagina([]));
     await estable();
@@ -177,5 +182,25 @@ describe('Lista de prendas', () => {
     await estable();
 
     expect(nombres()).toEqual(['Prenda 1']);
+  });
+
+  it('el chip de estado elegido queda marcado y "Todas" saca el filtro', async () => {
+    await abrir(pagina([tarjeta(1)]));
+    const chip = (texto: string) =>
+      [...pantalla().querySelectorAll('[aria-label="Estado"] button')].find(
+        (b) => b.textContent?.trim() === texto,
+      )!;
+    expect(chip('Todas').getAttribute('aria-pressed')).toBe('true');
+
+    tocarEstado('Activas');
+    await estable();
+    pedidoListado().flush(pagina([tarjeta(1)]));
+    await estable();
+    expect(chip('Activas').getAttribute('aria-pressed')).toBe('true');
+    expect(chip('Todas').getAttribute('aria-pressed')).toBe('false');
+
+    tocarEstado('Todas');
+    await estable();
+    expect(pedidoListado().request.params.has('activa')).toBe(false);
   });
 });
