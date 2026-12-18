@@ -3,6 +3,9 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { RouterLink } from '@angular/router';
 import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
 
+import { Boton } from '../../../../shared/ui/boton';
+import { Chip } from '../../../../shared/ui/chip';
+import { Entrada } from '../../../../shared/ui/entrada';
 import { Pagina } from '../../../../core/api/pagina';
 import { Categoria, ListasApi } from '../../listas/listas-api';
 import { FiltrosPrendas, PrendaTarjeta, PrendasApi, formatearPrecio } from '../prendas-api';
@@ -21,7 +24,7 @@ import { FiltrosPrendas, PrendaTarjeta, PrendasApi, formatearPrecio } from '../p
  */
 @Component({
   selector: 'app-lista-prendas',
-  imports: [RouterLink],
+  imports: [RouterLink, Boton, Chip, Entrada],
   templateUrl: './lista.html',
 })
 export class Lista {
@@ -124,9 +127,9 @@ export class Lista {
     this.categoriaId.set(valor === '' ? null : Number(valor));
   }
 
-  protected elegirActiva(evento: Event): void {
-    const valor = (evento.target as HTMLSelectElement).value;
-    this.activa.set(valor === '' ? null : valor === 'true');
+  /** Los chips de estado: null es "Todas". */
+  protected filtrarActiva(valor: boolean | null): void {
+    this.activa.set(valor);
   }
 
   protected escribir(evento: Event): void {

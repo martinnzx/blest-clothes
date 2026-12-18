@@ -2,9 +2,11 @@ import { Directive, computed, input } from '@angular/core';
 
 /**
  * principal: la acción más importante de la pantalla (una sola). peligro: borrar.
- * texto: una acción menor, como "Volver". icono: un botón cuadrado de 44 px con un símbolo (↑ ↓); lleva aria-label.
+ * texto: una acción menor, como "Volver". icono: un botón de 44 px con un símbolo (↑ ↓); lleva aria-label.
+ * icono-peligro: lo mismo para borrar (✕).
  */
-export type VarianteBoton = 'principal' | 'secundario' | 'peligro' | 'texto' | 'icono';
+export type VarianteBoton =
+  'principal' | 'secundario' | 'peligro' | 'texto' | 'icono' | 'icono-peligro';
 export type AnchoBoton = 'normal' | 'completo';
 
 // Las clases van escritas enteras para que Tailwind las encuentre (frontend/CLAUDE.md)
@@ -21,6 +23,8 @@ const VARIANTES: Record<VarianteBoton, string> = {
   texto: 'px-3 text-base text-marca underline-offset-4 hover:underline',
   icono:
     'min-w-11 border border-borde-fuerte bg-superficie text-lg text-tinta hover:bg-fondo active:bg-marca-suave',
+  'icono-peligro':
+    'min-w-11 border border-error bg-superficie text-lg text-error hover:bg-error-suave active:bg-error-suave',
 };
 
 /**

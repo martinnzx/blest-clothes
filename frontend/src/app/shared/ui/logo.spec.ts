@@ -17,7 +17,7 @@ describe('Logo', () => {
     fixture.detectChanges();
     const logo = fixture.nativeElement as HTMLElement;
     expect(logo.classList).toContain('font-serif');
-    expect(logo.classList).toContain('text-2xl');
+    expect(logo.classList).toContain('text-[1.75rem]');
 
     fixture.componentRef.setInput('tamanio', 'grande');
     fixture.detectChanges();

@@ -21,7 +21,7 @@ export class Logo {
   // Las clases van escritas enteras para que Tailwind las encuentre (frontend/CLAUDE.md)
   protected readonly clases = computed(() =>
     this.tamanio() === 'grande'
-      ? 'inline-block font-serif text-5xl leading-none font-medium tracking-[0.16em] text-tinta'
-      : 'inline-block font-serif text-2xl leading-none font-medium tracking-[0.16em] text-tinta',
+      ? 'inline-block font-serif text-5xl leading-none font-semibold tracking-[0.16em] text-tinta'
+      : 'inline-block font-serif text-[1.75rem] leading-none font-semibold tracking-[0.16em] text-tinta',
   );
 }

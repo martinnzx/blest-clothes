@@ -13,6 +13,9 @@ import { erroresPorCampo, mensajeDeError } from '../../../../core/api/errores';
 import { Avisos } from '../../../../shared/ui/aviso';
 import { Categoria, ListasApi } from '../../listas/listas-api';
 import { DatosPrenda, PrendaDetalle, PrendasApi } from '../prendas-api';
+import { Boton } from '../../../../shared/ui/boton';
+import { Campo } from '../../../../shared/ui/campo';
+import { Entrada } from '../../../../shared/ui/entrada';
 import { Fotos } from './fotos/fotos';
 import { Variantes } from './variantes/variantes';
 
@@ -42,7 +45,7 @@ function precioValido(control: AbstractControl<string>): ValidationErrors | null
  */
 @Component({
   selector: 'app-editar-prenda',
-  imports: [ReactiveFormsModule, RouterLink, Variantes, Fotos],
+  imports: [ReactiveFormsModule, RouterLink, Variantes, Fotos, Boton, Campo, Entrada],
   templateUrl: './editar.html',
 })
 export class Editar {

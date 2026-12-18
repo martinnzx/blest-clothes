@@ -59,7 +59,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - El selector de color nativo se mantiene.
   - 🧪 Los specs existentes siguen en verde.
   - `grep`: cero.
-- [ ] **T08: Prendas.** 📱
+- [x] **T08: Prendas.** 📱 Hecho. El filtro de estado pasó de un desplegable a chips (Todas, Activas, Inactivas), con su test. El "$" del precio va al lado del campo, y los campos de stock van dentro de una caja de 96 px, para no pisar las clases de `appEntrada`. Se sumó la variante `icono-peligro` (la ✕ de las fotos). `grep` en todo `src/app`: cero clases viejas. Al mirar las pantallas en el navegador salieron tres arreglos: el logo, que se veía chico y finito (pasó a 28 px y semibold); la pestaña activa de la barra de abajo, que no tomaba el bordó (mismo conflicto de clases: ahora usa la variante `aria-[current=page]:`); y los filtros del listado, que quedan siempre en una columna. Bundle inicial: JS +0,9 KB y CSS +1,2 KB comprimidos, muy por debajo de lo que pesan las fuentes (CA-11).
   - Listado: el buscador, los chips de filtro y las tarjetas.
   - Edición: los campos, el interruptor Activa, "Borrar" como `peligro` y "Volver" como `texto`.
   - Variantes y fotos.
