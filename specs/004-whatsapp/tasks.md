@@ -84,19 +84,20 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - **Terminada cuando:** los tests pasan y la prueba a 360 px está anotada abajo.
   - **Resultado (2026-12-21):** agregado el `<footer>` con el link "Escribinos por WhatsApp" en `features/catalogo/layout/layout.ts`, creado `features/catalogo/layout/layout.spec.ts` (1 test) y sumado el test de ausencia en el admin en `features/admin/layout/layout.spec.ts` (Prettier verificado). `npm test` en verde: 30 archivos, 178 tests (2 nuevos + 176 anteriores). Prueba manual a 360 px confirmada por el usuario: el pie se ve bien en la grilla y en el detalle, sin scroll horizontal ni tapar contenido.
 
-- [ ] **T04: Prueba manual en un celular de verdad y cierre de la implementación.** 💡 📱
+- [x] **T04: Prueba manual en un celular de verdad y cierre de la implementación.** 💡 📱
   - **Archivos:** solo `tasks.md`, para anotar el resultado (y `MEMORY.md` si sale alguna decisión).
   - **Qué hacer:**
     - levantar el entorno (Docker, backend y frontend), con el frontend abierto a la red: `cd frontend && npm start -- --host 0.0.0.0`;
     - desde el celular, en la misma red Wi-Fi, entrar a `http://<IP de la PC>:4200`. La IP sale de `ipconfig` (IPv4 de la placa Wi-Fi o Ethernet). Si no carga, puede ser el firewall de Windows, que pregunta la primera vez por Node.
   - **Cómo se prueba** (es el CA-2 y no se puede automatizar):
-    - [ ] en una prenda con stock, sin elegir nada: se abre la app de WhatsApp, con el chat de Blest y el mensaje que pregunta por talles y colores;
-    - [ ] eligiendo talle y color: el mensaje los lleva;
-    - [ ] en una prenda sin stock: el botón dice "Consultar si vuelve a entrar" y el mensaje lo pregunta;
-    - [ ] el link "Escribinos por WhatsApp" del pie abre el mensaje general;
-    - [ ] al volver al navegador, el catálogo sigue en la misma prenda;
-    - [ ] en la compu, el botón abre WhatsApp Web;
-    - [ ] el link que llega en el mensaje se puede tocar (en desarrollo apunta a la IP de la PC, y es lo esperado).
+    - [x] en una prenda con stock, sin elegir nada: se abre la app de WhatsApp, con el chat de Blest y el mensaje que pregunta por talles y colores;
+    - [x] eligiendo talle y color: el mensaje los lleva;
+    - [x] en una prenda sin stock: el botón dice "Consultar si vuelve a entrar" y el mensaje lo pregunta;
+    - [x] el link "Escribinos por WhatsApp" del pie abre el mensaje general;
+    - [x] al volver al navegador, el catálogo sigue en la misma prenda;
+    - [x] en la compu, el botón abre WhatsApp Web;
+    - [x] el link que llega en el mensaje se puede tocar (en desarrollo apunta a la IP de la PC, y es lo esperado).
 
     No hace falta enviar los mensajes: alcanza con ver que llegan escritos.
   - **Terminada cuando:** todos los puntos están tildados, `npm test` pasa completo y el resultado queda anotado abajo. Con eso, la implementación vuelve a Claude Code para el `/code-review` y el cierre de la documentación (no es una tarea de Antigravity).
+  - **Resultado (2026-12-21):** el usuario probó todos los puntos en un celular real desde la red local (`npm start -- --host 0.0.0.0`) y en la compu: todo funcionó como corresponde, sin hallazgos ni cambios pendientes. `npm test` en verde (30 archivos, 178 tests) y `npm run build` sin errores. Listo para `/code-review` y cierre en Claude Code.
