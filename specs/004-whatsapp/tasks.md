@@ -65,7 +65,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - **Terminada cuando:** los tests pasan y la prueba a 360 px está anotada abajo.
   - **Resultado (2026-12-21):** implementados `talleElegido`, `enlaceWhatsApp` (con `inject(DOCUMENT)` de `@angular/core`) en `detalle.ts` y el `<a appBoton ancho="completo">` dentro de `[data-lugar="whatsapp"]` en `detalle.html`, con 3 tests nuevos en `detalle.spec.ts` (y Prettier verificado). `npm test` en verde: 29 archivos, 176 tests (3 nuevos + 173 anteriores). Prueba manual a 360 px en DevTools confirmada por el usuario: ancho completo, sin scroll horizontal y foco visible con Tab.
 
-- [ ] **T03: El link general en el pie del catálogo.** 🧪 📱
+- [x] **T03: El link general en el pie del catálogo.** 🧪 📱
   - **Archivos:** toca `features/catalogo/layout/layout.ts` y `features/admin/layout/layout.spec.ts`; crea `features/catalogo/layout/layout.spec.ts`.
   - **Qué hacer** (plan: "Dónde va el link general"):
     - en el template de `layout.ts`, debajo del `<router-outlet />` y dentro del mismo `div`, un `<footer>` con borde arriba (`border-t border-borde`), un poco de margen y el contenido centrado, con:
@@ -82,6 +82,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
     Correr con `cd frontend && npm test`. 📱 A 360 px: el pie se ve en la grilla (después de "Ver más") y en el detalle, sin scroll horizontal y sin tapar nada.
   - **Terminada cuando:** los tests pasan y la prueba a 360 px está anotada abajo.
+  - **Resultado (2026-12-21):** agregado el `<footer>` con el link "Escribinos por WhatsApp" en `features/catalogo/layout/layout.ts`, creado `features/catalogo/layout/layout.spec.ts` (1 test) y sumado el test de ausencia en el admin en `features/admin/layout/layout.spec.ts` (Prettier verificado). `npm test` en verde: 30 archivos, 178 tests (2 nuevos + 176 anteriores). Prueba manual a 360 px confirmada por el usuario: el pie se ve bien en la grilla y en el detalle, sin scroll horizontal ni tapar contenido.
 
 - [ ] **T04: Prueba manual en un celular de verdad y cierre de la implementación.** 💡 📱
   - **Archivos:** solo `tasks.md`, para anotar el resultado (y `MEMORY.md` si sale alguna decisión).

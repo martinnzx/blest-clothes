@@ -55,4 +55,8 @@ describe('Layout del panel', () => {
     expect(localStorage.getItem(CLAVE_TOKEN)).toBeNull();
     expect(TestBed.inject(Router).url).toBe('/admin/login');
   });
+
+  it('no muestra ningún link de WhatsApp (CA-11)', () => {
+    expect(pantalla().querySelector('a[href*="wa.me"]')).toBeNull();
+  });
 });
