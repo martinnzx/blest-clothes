@@ -4,6 +4,18 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-21: Spec de la 004 (botón de WhatsApp)
+
+- **El número de WhatsApp se configura en un solo archivo del frontend** (`5493885255830`, formato `wa.me`). No va en el backend ni se edita desde el panel.
+  *Motivo:* casi nunca cambia y no es un secreto (está en cada link). Una variable del backend sumaba un endpoint y una llamada, y editarlo desde el panel, una tabla, una migración y una pantalla. Cambiarlo cuesta un nuevo deploy, y es aceptable.
+- **El mensaje se adapta a lo que eligió la clienta**: siempre lleva nombre, precio y link; suma talle y color si los eligió, y si no, pregunta por ellos. El botón nunca obliga a elegir.
+  *Motivo:* la dueña no tiene que repreguntar, y no se frena a quien solo quiere consultar.
+- **Sin stock, el botón se muestra igual, con el texto "Consultar si vuelve a entrar".**
+  *Motivo:* aprovecha el interés de la clienta en vez de perderlo, igual que la decisión de la 003 de dejar visibles las prendas sin stock.
+- **Hay un link general "Escribinos por WhatsApp" en las pantallas públicas, no flotante.**
+  *Motivo:* sirve para consultas generales (envíos, formas de pago). Un botón flotante tapa la grilla y "Ver más" a 360 px.
+- **Los textos de los mensajes son una propuesta** que la dueña puede ajustar más adelante.
+
 ## 2026-12-21: Flujo con dos agentes (Claude Code + Antigravity) y AGENTS.md
 
 - **Claude Code planifica y revisa; Antigravity implementa.** Claude escribe `spec.md`, `plan.md` y `tasks.md`. Antigravity (`agy`) implementa cada tarea y corre sus tests. Al final, Claude hace el `/code-review` de la feature completa y cierra la documentación antes del PR. Los roles están en `AGENTS.md` ("Roles").
