@@ -4,6 +4,25 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-21: Flujo con dos agentes (Claude Code + Antigravity) y AGENTS.md
+
+- **Claude Code planifica y revisa; Antigravity implementa.** Claude escribe `spec.md`, `plan.md` y `tasks.md`. Antigravity (`agy`) implementa cada tarea y corre sus tests. Al final, Claude hace el `/code-review` de la feature completa y cierra la documentación antes del PR. Los roles están en `AGENTS.md` ("Roles").
+  *Motivo:* el usuario tiene las dos suscripciones y quiere cuidar los límites de uso de cada una. Además, un revisor que no escribió el código encuentra más errores que el que lo escribió.
+- **Los conceptos nuevos de cada tarea los explica Antigravity**, en el chat y antes de implementar, con el sí del usuario. El subagente `profesor` de Claude queda para los temas grandes o cuando el usuario lo pida.
+  *Motivo:* el que implementa es el que sabe qué tiene de nuevo cada tarea, y así la explicación queda pegada al código.
+- **El contexto común pasa a `AGENTS.md`** (raíz, `backend/` y `frontend/`). Los `CLAUDE.md` solo lo importan (`@AGENTS.md`), y el de la raíz suma lo propio de Claude. Los de `backend/` y `frontend/` se movieron con `git mv` para no perder el historial. No se crea `GEMINI.md` ni `.agents/rules/`.
+  *Motivo:* `AGENTS.md` es el estándar que leen casi todos los agentes, Antigravity incluido. Con una sola fuente, las reglas no se desincronizan entre los dos agentes.
+- **El `AGENTS.md` raíz pide leer el de `backend/` o `frontend/` antes de tocarlos.** Verificado con `agy -p` (Antigravity 1.6.1):
+  - desde la raíz, carga `AGENTS.md`, conoce su rol y dice que leería `backend/AGENTS.md` antes de tocar el backend;
+  - arrancado desde `backend/`, carga los dos `AGENTS.md`.
+
+  *Motivo:* en una sesión que arranca en la raíz no está confirmado que cargue solo el de la subcarpeta, y la instrucción lo asegura.
+- **Ningún agente edita `AGENTS.md` ni `CLAUDE.md` sin pedido**, incluido el `/learn` de Antigravity, que agrega reglas solo.
+- **Las tareas de `tasks.md` tienen que alcanzar por sí solas**: archivos, qué hacer, cómo se prueba y cuándo está terminada (constitution §6, "Formato de `tasks.md`").
+  *Motivo:* Antigravity no ve el chat donde Claude planificó.
+- **En Orca se usa un solo workspace, el principal**, con una terminal de Claude Code y otra de Antigravity, que trabajan por turnos y nunca editan a la vez. Las ramas se cambian con git en ese workspace. Se borraron los workspaces de prueba `martinnzx/Gemini` y `martinnzx/GPT-Astra`.
+  *Motivo:* se trabaja una feature por vez, así que no hacen falta carpetas paralelas. Un worktree nuevo no tiene lo que está fuera de git (`.env`, `docs/learning/`, `node_modules`). Al principio se había propuesto un workspace por feature, y se descartó por eso mismo. Un worktree extra queda solo para trabajar dos ramas a la vez.
+
 ## 2026-12-18: Cierre de la 003
 
 - **La 003 (catálogo público con filtros) se mergeó en `develop` con el PR #12**, con el CI en verde. Se cerró con la prueba manual a 360 px (T12) y un `/code-review` con 2 hallazgos, resueltos antes del PR. Las decisiones técnicas están en las entradas "Spec de la 003" e "Implementación de la 003".
