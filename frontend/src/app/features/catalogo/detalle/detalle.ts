@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DOCUMENT, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -13,6 +13,7 @@ import { CatalogoApi, PrendaCatalogo } from '../catalogo-api';
 import { CatalogoEstado } from '../catalogo-estado';
 import { CirculoColor } from '../circulo-color';
 import { idDeUrl } from '../filtros-url';
+import { linkWhatsApp, mensajePrenda } from '../whatsapp';
 import { avisoDe, coloresDe, tallesDe } from './variantes';
 
 type Estado = 'cargando' | 'listo' | 'no-disponible' | 'error';
@@ -36,6 +37,7 @@ export class Detalle {
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
   private readonly memoria = inject(CatalogoEstado);
+  private readonly document = inject(DOCUMENT);
 
   protected readonly prenda = signal<PrendaCatalogo | null>(null);
   protected readonly estado = signal<Estado>('cargando');
@@ -52,9 +54,26 @@ export class Detalle {
   protected readonly aviso = computed(() =>
     avisoDe(this.variantes(), this.talleId(), this.colorId()),
   );
+  protected readonly talleElegido = computed(
+    () => this.talles().find((t) => t.id === this.talleId())?.nombre ?? null,
+  );
   protected readonly colorElegido = computed(
     () => this.colores().find((c) => c.id === this.colorId())?.nombre ?? null,
   );
+  protected readonly enlaceWhatsApp = computed(() => {
+    const prenda = this.prenda();
+    if (!prenda) return '';
+    return linkWhatsApp(
+      mensajePrenda({
+        nombre: prenda.nombre,
+        precio: prenda.precio,
+        sinStock: prenda.sinStock,
+        url: `${this.document.location.origin}/prendas/${prenda.id}`,
+        talle: this.talleElegido(),
+        color: this.colorElegido(),
+      }),
+    );
+  });
   private readonly recargas = signal(0);
   protected readonly formatearPrecio = formatearPrecio;
 

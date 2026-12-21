@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -8,6 +9,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { PrendaCatalogo } from '../catalogo-api';
 import { prendaCatalogo, variante } from '../../../../testing/prenda-catalogo-de-prueba';
 import { CatalogoEstado } from '../catalogo-estado';
+import { NUMERO_WHATSAPP } from '../whatsapp';
 import { Detalle } from './detalle';
 
 describe('Detalle de una prenda', () => {
@@ -213,6 +215,64 @@ describe('Detalle de una prenda', () => {
       expect(chipTalle('L').disabled).toBe(true);
       expect(circulo('Negro').disabled).toBe(true);
       expect(circulo('Blanco').disabled).toBe(true);
+    });
+  });
+
+  describe('botón de WhatsApp', () => {
+    const botonWhatsApp = () =>
+      pantalla().querySelector<HTMLAnchorElement>('[data-lugar="whatsapp"] a')!;
+    const mensajeDelHref = () => {
+      const href = botonWhatsApp().getAttribute('href') ?? '';
+      const prefijo = `https://wa.me/${NUMERO_WHATSAPP}?text=`;
+      expect(href.startsWith(prefijo)).toBe(true);
+      return decodeURIComponent(href.slice(prefijo.length));
+    };
+
+    it('con stock muestra "Consultar por WhatsApp" con el link y los datos de la prenda', async () => {
+      await abrir(prendaCatalogo());
+
+      const link = botonWhatsApp();
+      expect(link.textContent).toContain('Consultar por WhatsApp');
+      expect(link.textContent).toContain('(se abre WhatsApp)');
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+
+      const origen = TestBed.inject(DOCUMENT).location.origin;
+      expect(origen).toMatch(/^https?:\/\//);
+      const mensaje = mensajeDelHref();
+      expect(mensaje).toContain('*Top morley* - $ 18.000');
+      expect(mensaje).toContain('¿Qué talles y colores tienen?');
+      expect(mensaje).toContain(`${origen}/prendas/7`);
+    });
+
+    it('al elegir talle y color actualiza el mensaje del link (CA-5)', async () => {
+      await abrir(
+        prendaCatalogo({
+          variantes: [variante('M', 'Negro', true), variante('L', 'Blanco', true)],
+        }),
+      );
+
+      [...pantalla().querySelectorAll<HTMLButtonElement>('button[aria-pressed]')]
+        .find((b) => b.textContent?.trim() === 'M')!
+        .click();
+      await estable();
+      expect(mensajeDelHref()).toContain('Talle: M\n¿En qué colores la tienen?');
+
+      pantalla().querySelector<HTMLButtonElement>('button[title="Negro"]')!.click();
+      await estable();
+      expect(mensajeDelHref()).toContain('Talle: M · Color: Negro');
+    });
+
+    it('sin stock dice "Consultar si vuelve a entrar" y pregunta si vuelve (CA-7, CA-8)', async () => {
+      await abrir(prendaCatalogo({ sinStock: true }));
+
+      const link = botonWhatsApp();
+      expect(link.textContent).toContain('Consultar si vuelve a entrar');
+      expect(link.textContent).toContain('(se abre WhatsApp)');
+      const mensaje = mensajeDelHref();
+      expect(mensaje).toContain('*Top morley*');
+      expect(mensaje).toContain('¿Va a volver a entrar?');
+      expect(mensaje).not.toContain('$ 18.000');
     });
   });
 });

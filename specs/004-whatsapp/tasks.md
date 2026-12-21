@@ -40,7 +40,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - **Terminada cuando:** los tests nuevos y los 165 anteriores pasan.
   - **Resultado (2026-12-21):** creados `whatsapp.ts` y `whatsapp.spec.ts` sin cambios respecto al plan (y verificados con Prettier). `npm test` en verde: 29 archivos, 173 tests (8 nuevos + 165 anteriores).
 
-- [ ] **T02: El botón en el detalle de la prenda.** 💡 🧪 📱
+- [x] **T02: El botón en el detalle de la prenda.** 💡 🧪 📱
   - **Archivos:** toca `features/catalogo/detalle/detalle.ts`, `detalle.html` y `detalle.spec.ts`.
   - **Qué hacer** (plan: "El botón del detalle", "El link se recalcula solo" y "URL de la prenda"):
     - en `detalle.ts`:
@@ -63,6 +63,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
     Correr con `cd frontend && npm test`. 📱 Con `npm start`, a 360 px en DevTools: el botón ocupa todo el ancho, no hay scroll horizontal y con Tab el foco se ve.
   - **Terminada cuando:** los tests pasan y la prueba a 360 px está anotada abajo.
+  - **Resultado (2026-12-21):** implementados `talleElegido`, `enlaceWhatsApp` (con `inject(DOCUMENT)` de `@angular/core`) en `detalle.ts` y el `<a appBoton ancho="completo">` dentro de `[data-lugar="whatsapp"]` en `detalle.html`, con 3 tests nuevos en `detalle.spec.ts` (y Prettier verificado). `npm test` en verde: 29 archivos, 176 tests (3 nuevos + 173 anteriores). Prueba manual a 360 px en DevTools confirmada por el usuario: ancho completo, sin scroll horizontal y foco visible con Tab.
 
 - [ ] **T03: El link general en el pie del catálogo.** 🧪 📱
   - **Archivos:** toca `features/catalogo/layout/layout.ts` y `features/admin/layout/layout.spec.ts`; crea `features/catalogo/layout/layout.spec.ts`.

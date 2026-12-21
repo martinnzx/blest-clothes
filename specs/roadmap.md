@@ -26,12 +26,12 @@ Ya están en `develop`, con el CI en verde:
 El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
 
 Además:
-- **Tests:** 218 de backend y 173 de frontend, en verde.
-- **004, botón de WhatsApp:** `spec.md`, `plan.md` y `tasks.md` aprobados (2026-12-21), en `specs/004-whatsapp/`. Las decisiones están en `MEMORY.md` ("Spec de la 004"). **T01 terminada** (`whatsapp.ts` y `whatsapp.spec.ts`).
-- **Git:** la rama `feature/004-whatsapp` salió de `develop` (con el PR #14 incluido) y tiene dos commits, sin push: la planificación de la 004 y la T01. `develop` todavía no se pasó a `main`.
+- **Tests:** 218 de backend y 176 de frontend, en verde.
+- **004, botón de WhatsApp:** `spec.md`, `plan.md` y `tasks.md` aprobados (2026-12-21), en `specs/004-whatsapp/`. Las decisiones están en `MEMORY.md` ("Spec de la 004"). **T01 y T02 terminadas.**
+- **Git:** la rama `feature/004-whatsapp` salió de `develop` (con el PR #14 incluido) y tiene tres commits, sin push: la planificación de la 004, la T01 y la T02. `develop` todavía no se pasó a `main`.
 - **Base local:** hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva), útiles para probar la 004.
 
-### ⭐ Lo primero de la próxima sesión: la T02 de la 004, en Antigravity
+### ⭐ Lo primero de la próxima sesión: la T03 de la 004, en Antigravity
 **Rama:** `feature/004-whatsapp`, en el workspace principal de Orca, con una terminal de Claude Code y otra de Antigravity. Es la primera feature con el flujo nuevo: anotar en `MEMORY.md` qué funcionó y qué no.
 
 **La planificación está aprobada** (`specs/004-whatsapp/`):
@@ -41,9 +41,9 @@ Además:
 - el link general "Escribinos por WhatsApp" va en el pie del layout público, así el admin no lo muestra.
 
 **Las tareas:**
-- **T01:** ✅ `whatsapp.ts` y sus tests (8 tests nuevos, 173 en total).
-- **T02:** el botón en el detalle (siguiente).
-- **T03:** el pie con el link general.
+- **T01:** ✅ `whatsapp.ts` y sus tests (8 tests nuevos, commit `fc7d596`).
+- **T02:** ✅ el botón en el detalle (3 tests nuevos y prueba a 360 px OK).
+- **T03:** el pie con el link general (siguiente).
 - **T04:** la prueba en un celular de verdad, con `npm start -- --host 0.0.0.0`.
 **Antigravity** implementa cada tarea con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. Le pregunta al usuario qué conceptos nuevos de la tarea no conoce, y los explica en el chat cuando él da el sí. Si dice "no expliques", implementa directo.
@@ -111,7 +111,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ✅ (PR #8, 2026-12-18) |
 | — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | ✅ (PR #10, 2026-12-18) |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ✅ (PR #12, 2026-12-18) |
-| 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | 🔨 (T01 lista; sigue la T02) |
+| 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | 🔨 (T01 y T02 listas; sigue la T03) |
 | 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ⬜ |
 
