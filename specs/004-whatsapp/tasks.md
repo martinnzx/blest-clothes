@@ -1,6 +1,6 @@
 # Tasks 004: Botón de WhatsApp con mensaje prearmado
 
-**Estado:** ✅ aprobada (2026-12-21) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/004-whatsapp`
+**Estado:** ✅ terminada (2026-12-21) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/004-whatsapp`
 
 Las implementa **Antigravity**, de a una, con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. preguntarle al usuario qué conceptos de la tarea no conoce, y explicarlos en el chat cuando dé el sí;
@@ -101,3 +101,10 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     No hace falta enviar los mensajes: alcanza con ver que llegan escritos.
   - **Terminada cuando:** todos los puntos están tildados, `npm test` pasa completo y el resultado queda anotado abajo. Con eso, la implementación vuelve a Claude Code para el `/code-review` y el cierre de la documentación (no es una tarea de Antigravity).
   - **Resultado (2026-12-21):** el usuario probó todos los puntos en un celular real desde la red local (`npm start -- --host 0.0.0.0`) y en la compu: todo funcionó como corresponde, sin hallazgos ni cambios pendientes. `npm test` en verde (30 archivos, 178 tests) y `npm run build` sin errores. Listo para `/code-review` y cierre en Claude Code.
+
+---
+
+## Cierre (Claude Code, 2026-12-21)
+- **`/code-review`** de la feature completa (`develop...feature/004-whatsapp`): sin hallazgos importantes. No hubo nada que corregir.
+- **Documentación:** `tasks.md`, `specs/roadmap.md`, `MEMORY.md` y la memoria de Claude Code, al día. La constitution y los `AGENTS.md` no cambian: no hubo reglas ni comandos nuevos.
+- **PR #15** a `develop`.

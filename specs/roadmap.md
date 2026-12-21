@@ -25,28 +25,29 @@ Ya están en `develop`, con el CI en verde:
 
 El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
 
+**004, botón de WhatsApp** (PR #15 a `develop`, abierto el 2026-12-21):
+- en el detalle, "Consultar por WhatsApp" abre `wa.me` con un mensaje que lleva el nombre, el precio, el talle y el color elegidos y el link de la prenda; sin stock dice "Consultar si vuelve a entrar";
+- el pie del catálogo tiene "Escribinos por WhatsApp", con un mensaje general (no aparece en el admin);
+- el número (`5493885255830`) y los textos viven en `frontend/src/app/features/catalogo/whatsapp.ts`;
+- solo frontend, probado en un celular de verdad. El `/code-review` no tuvo hallazgos.
+
+El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026-12-21).
+
 Además:
 - **Tests:** 218 de backend y 178 de frontend, en verde.
-- **004, botón de WhatsApp:** implementación completa (**T01 a T04 terminadas**, incluida la prueba en celular real). Lista para `/code-review` y cierre de documentación en Claude Code antes del PR a `develop`.
-- **Git:** la rama `feature/004-whatsapp` salió de `develop` (con el PR #14 incluido) y tiene cinco commits, sin push: planificación, T01 (`fc7d596`), T02 (`c92d569`), T03 (`eb01af9`) y cierre de la T04. `develop` todavía no se pasó a `main`.
-- **Base local:** hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva), útiles para probar la 004.
+- **Git:** `feature/004-whatsapp` está pusheada, con el PR #15 a `develop` abierto. Falta que el CI dé verde y que el usuario lo mergee. `develop` todavía no se pasó a `main`.
+- **Base local:** hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva).
 
-### ⭐ Lo primero de la próxima sesión: `/code-review` y cierre de la 004, en Claude Code
-**Rama:** `feature/004-whatsapp`, en el workspace principal de Orca. Es la primera feature con el flujo nuevo (Claude planifica y revisa; Antigravity implementa): anotar en `MEMORY.md` qué funcionó y qué no.
+### ⭐ Lo primero de la próxima sesión
+1. **Mergear el PR #15** si el CI está en verde, y actualizar `develop` en local (`git switch develop`, `git pull`).
+2. **Con la 004 en `develop`, la app ya se puede usar con clientas reales.** Elegir con el usuario cómo seguir:
+   - **la 005 (registro de ventas):** rama nueva `feature/005-ventas` desde `develop`, y Claude Code escribe `spec.md`, `plan.md` y `tasks.md`, cada uno aprobado antes del siguiente. Ver abajo las "Notas técnicas de la 002" (variantes y ventas);
+   - **o publicar primero:** el deploy (Fase 6) y el límite de intentos de login (backlog), y después el PR de `develop` a `main` con la etiqueta `v0.1.0`.
 
-**La implementación terminó** (`specs/004-whatsapp/`):
-- **T01:** ✅ `whatsapp.ts` y sus tests (8 tests nuevos, commit `fc7d596`).
-- **T02:** ✅ el botón en el detalle (3 tests nuevos y prueba a 360 px OK, commit `c92d569`).
-- **T03:** ✅ el pie con el link general (2 tests nuevos y prueba a 360 px OK, commit `eb01af9`).
-- **T04:** ✅ prueba manual en celular real (`--host 0.0.0.0`) y escritorio, todos los puntos OK; `npm test` (178 tests) y `npm run build` en verde.
-
-**Qué sigue:**
-En **Claude Code**: correr `/code-review` de la feature completa, resolver cualquier hallazgo, revisar toda la documentación (constitution §6) y abrir el PR a `develop`.
+El flujo con dos agentes funcionó bien en la 004 (ver `MEMORY.md`), así que se repite igual: Claude Code planifica y revisa, y Antigravity implementa de a una tarea.
 
 ### Después
-- Al terminar la 004, **la app ya se puede usar con clientas reales**. Antes de publicar hay que ver el deploy (Fase 6) y el límite de intentos de login (backlog).
-- Cuando se quiera publicar: PR de `develop` a `main`, con su etiqueta (`v0.1.0`).
-- Siguen la 005 (registro de ventas) y la 006 (dashboard).
+- Siguen la 005 (registro de ventas) y la 006 (dashboard), y el deploy (Fase 6) cuando se quiera publicar.
 - Los pendientes chicos de abajo, por ejemplo Lighthouse con el build de producción y Prettier.
 
 ### Notas técnicas de la 002 (algunas siguen vigentes para la 005)
@@ -102,7 +103,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ✅ (PR #8, 2026-12-18) |
 | — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | ✅ (PR #10, 2026-12-18) |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ✅ (PR #12, 2026-12-18) |
-| 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | 🔨 (T01 a T04 listas; falta `/code-review` y PR en Claude Code) |
+| 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ✅ (PR #15, 2026-12-21) |
 | 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ⬜ |
 

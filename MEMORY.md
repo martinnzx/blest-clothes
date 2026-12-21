@@ -4,6 +4,14 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-21: Cierre de la 004 y primera feature con dos agentes
+
+- **La 004 (botón de WhatsApp) quedó terminada**: T01 a T04 implementadas por Antigravity, probadas en un celular de verdad, y el `/code-review` de Claude Code no tuvo hallazgos. Va a `develop` con el PR #15. Con ella, la app ya se puede usar con clientas reales.
+- **El flujo con dos agentes funcionó bien y se mantiene igual.** Según el usuario, a Antigravity le alcanzó la información de `tasks.md` (sin el chat de la planificación) y explicó bien los conceptos nuevos de cada tarea. Antigravity también tildó las tareas, anotó los resultados y mantuvo el roadmap al día.
+  *Motivo:* es la prueba de que las tareas con archivos, qué hacer, cómo se prueba y cuándo está terminada (constitution §6) alcanzan por sí solas. Se sigue con ese formato en la 005.
+- **Un commit por tarea** (`feat(004): … (T0n)`), más uno `docs:` para la planificación y otro para el cierre.
+  *Motivo:* el historial queda claro y cada tarea se puede revertir sola.
+
 ## 2026-12-21: Spec de la 004 (botón de WhatsApp)
 
 - **El número de WhatsApp se configura en un solo archivo del frontend** (`5493885255830`, formato `wa.me`). No va en el backend ni se edita desde el panel.
