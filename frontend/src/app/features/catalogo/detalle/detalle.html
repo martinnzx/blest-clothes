@@ -151,8 +151,19 @@
             </p>
           }
 
-          <!-- CA-16: acá va el botón "Consultar por WhatsApp" de la 004 -->
-          <div class="min-h-11" data-lugar="whatsapp"></div>
+          <!-- CA-1, CA-7, CA-12 (004): botón de WhatsApp en el lugar reservado por la 003 (CA-16) -->
+          <div class="min-h-11" data-lugar="whatsapp">
+            <a
+              appBoton
+              ancho="completo"
+              [href]="enlaceWhatsApp()"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ prenda.sinStock ? 'Consultar si vuelve a entrar' : 'Consultar por WhatsApp' }}
+              <span class="sr-only">(se abre WhatsApp)</span>
+            </a>
+          </div>
         </div>
       </article>
     }
