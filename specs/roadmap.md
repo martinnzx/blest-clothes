@@ -27,7 +27,7 @@ El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
 
 Además:
 - **Tests:** 218 de backend y 165 de frontend, en verde.
-- **Git:** no queda ninguna feature en curso. El flujo nuevo va en la rama `docs/flujo-agents-md`, con su PR a `develop`. `develop` todavía no se pasó a `main`.
+- **Git:** no queda ninguna feature en curso. El flujo nuevo va en la rama `docs/flujo-agents-md`, con el PR #14 a `develop` abierto (2026-12-21). Falta que el CI dé verde y que el usuario lo mergee. `develop` todavía no se pasó a `main`.
 - **Base local:** hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva), útiles para probar la 004.
 
 ### ⭐ Lo primero de la próxima sesión: la 004 (botón de WhatsApp)
