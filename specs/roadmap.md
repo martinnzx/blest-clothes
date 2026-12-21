@@ -2,7 +2,7 @@
 
 Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
-## ▶️ Próxima sesión (actualizado 2026-12-18)
+## ▶️ Próxima sesión (actualizado 2026-12-21)
 ### Dónde quedamos
 Ya están en `develop`, con el CI en verde:
 - **Fase 0 y 001, auth admin** (PR #1 y #4).
@@ -17,15 +17,23 @@ Ya están en `develop`, con el CI en verde:
 
   El detalle está en `specs/003-catalogo-publico/`, y las decisiones en `MEMORY.md` (2026-12-18).
 
+**Flujo nuevo con dos agentes (2026-12-21):**
+- Claude Code planifica (spec, plan y tasks) y revisa (code review y cierre de la documentación).
+- Antigravity implementa las tareas, de a una, y explica los conceptos nuevos antes de cada una.
+- El contexto común pasó a `AGENTS.md` (raíz, `backend/` y `frontend/`), y los `CLAUDE.md` solo lo importan.
+- Se trabaja en Orca, en el workspace principal, y las ramas se cambian con git.
+
+El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
+
 Además:
 - **Tests:** 218 de backend y 165 de frontend, en verde.
-- **Git:** no queda ninguna feature en curso. Este cierre va en la rama `docs/cierre-003`, con su PR a `develop`. `develop` todavía no se pasó a `main`.
+- **Git:** no queda ninguna feature en curso. El flujo nuevo va en la rama `docs/flujo-agents-md`, con el PR #14 a `develop` abierto (2026-12-21). Falta que el CI dé verde y que el usuario lo mergee. `develop` todavía no se pasó a `main`.
 - **Base local:** hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva), útiles para probar la 004.
 
 ### ⭐ Lo primero de la próxima sesión: la 004 (botón de WhatsApp)
-**Rama nueva desde `develop`:** `feature/004-whatsapp`.
+**Rama nueva desde `develop`:** `feature/004-whatsapp`, en el workspace principal de Orca (`git switch develop`, `git pull`, `git switch -c feature/004-whatsapp`), con una terminal de Claude Code y otra de Antigravity. Es la primera feature con el flujo nuevo: anotar en `MEMORY.md` qué funcionó y qué no.
 
-Primero `specs/004-whatsapp/spec.md`, después `plan.md` y `tasks.md`, cada uno aprobado por el usuario antes de pasar al siguiente. No se escribe código sin la spec y el plan aprobados.
+**Claude Code** escribe primero `specs/004-whatsapp/spec.md`, después `plan.md` y `tasks.md`, cada uno aprobado por el usuario antes de pasar al siguiente. No se escribe código sin la spec y el plan aprobados. Las tareas siguen el formato de la constitution §6, para que Antigravity las tome sin el chat.
 
 **Lo que ya existe y la 004 aprovecha:**
 - **El lugar del botón:** en el detalle (`features/catalogo/detalle/detalle.html`) ya está el `<div data-lugar="whatsapp">` (CA-16 de la 003), y un test que lo busca.
@@ -42,11 +50,12 @@ Primero `specs/004-whatsapp/spec.md`, después `plan.md` y `tasks.md`, cada uno 
 - **¿Hace falta un botón general de WhatsApp** en la grilla o en el layout, para consultas que no son de una prenda?
 - **Probar el link en un celular de verdad:** `wa.me` abre la app en el celular y WhatsApp Web en la compu.
 
-Para cada tarea, seguir el ciclo de `tasks.md`:
-1. Preguntarle al usuario qué conceptos nuevos de la tarea no conoce, y explicarlos en el chat cuando él da el sí. Si dice "no expliques", se implementa directo.
-2. Implementar, que el usuario revise, correr los tests y tildar.
+**Antigravity** implementa cada tarea con el ciclo de `AGENTS.md` ("Si sos el implementador"):
+1. Le pregunta al usuario qué conceptos nuevos de la tarea no conoce, y los explica en el chat cuando él da el sí. Si dice "no expliques", implementa directo.
+2. Implementa, corre los tests, tilda y anota el resultado en `tasks.md`, y el usuario revisa.
 3. Una tarea por vez, y commit solo cuando el usuario lo pida.
-4. Al terminar cada tarea o hito, actualizar toda la documentación y la memoria (`CLAUDE.md` y constitution §6).
+
+Al terminar las tareas, **Claude Code** hace el `/code-review` de la feature y cierra toda la documentación (constitution §6) antes del PR.
 
 ### Después
 - Al terminar la 004, **la app ya se puede usar con clientas reales**. Antes de publicar hay que ver el deploy (Fase 6) y el límite de intentos de login (backlog).
@@ -75,8 +84,8 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 ### Pendientes chicos
 - [x] Panel admin: mover la llamada a `/api/admin/me` a un servicio de la feature y manejar el error. Hecho en la T13 (`AdminApi` y el error con "Reintentar", CA-32).
 - [x] GitHub: borrar a mano las ramas remotas mergeadas antes de activar el borrado automático (`feature/000-setup`, `docs/cierre-fase-0`, `feature/001-auth-admin`). El borrado automático ya está activo (2026-12-14), pero solo actúa en los merges nuevos. Borradas el 2026-12-14.
-- [ ] `backend/CLAUDE.md`: avisar que si se cambia `DB_PASSWORD` en el `.env`, Spring sigue usando el default `blest` de `application-dev.yml` y no conecta.
-- [ ] `frontend/CLAUDE.md`: aclarar que la regla "no usar `@apply`" es para componentes; en los estilos base de `styles.css` (`body`) está permitido.
+- [ ] `backend/AGENTS.md`: avisar que si se cambia `DB_PASSWORD` en el `.env`, Spring sigue usando el default `blest` de `application-dev.yml` y no conecta.
+- [ ] `frontend/AGENTS.md`: aclarar que la regla "no usar `@apply`" es para componentes; en los estilos base de `styles.css` (`body`) está permitido.
 - [ ] Prettier está en el proyecto (`.prettierrc`) pero nadie lo corre: `npx prettier --check "src/**/*.{ts,html}"` marca archivos viejos (`login.html`, `main.ts`, `index.html`). Los archivos de la 002 sí están formateados. Decidir si se suma al CI o un script `npm run format`.
 - [ ] **Identidad visual: terminar la prueba manual a 360 px** (la T09 quedó parcial). Revisar con DevTools a 360 px que ninguna pantalla del panel tenga scroll horizontal, que el foco se vea al recorrer con Tab, y que con "Slow 4G" el texto aparezca con la fuente de respaldo mientras cargan las fuentes. Postergada el 2026-12-18: se puede hacer junto con la prueba a 360 px de la 003.
 - [ ] **Lighthouse de la 003 con el build de producción** (`npm run build` y servir `dist/`): con `npm start` dio Performance 60 (sin minificar). La meta es ≥ 90 (constitution §7).
@@ -91,7 +100,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 ## Fase 0: Fundaciones ✅
 | Tarea | Estado |
 |-------|--------|
-| Documentos base (`CLAUDE.md`, `MEMORY.md`, constitution, roadmap) | ✅ |
+| Documentos base (`AGENTS.md`, `CLAUDE.md`, `MEMORY.md`, constitution, roadmap) | ✅ |
 | Instalar Docker Desktop (WSL2) | ✅ |
 | `git init` + `.gitignore` + ramas `main`/`develop` + repo en GitHub | ✅ |
 | Proyecto Spring Boot vacío que compila (`backend/`) | ✅ |

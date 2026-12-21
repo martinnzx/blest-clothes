@@ -18,6 +18,7 @@ Principios y convenciones que valen para **todas** las features. Si algo de acá
 | Frontend | Angular (última versión estable): componentes standalone, signals, rutas lazy, Tailwind CSS |
 | Tests | JUnit 5, Mockito, MockMvc, Testcontainers · el runner por defecto de Angular |
 | CI | GitHub Actions |
+| Agentes de IA | Claude Code (planifica y revisa) y Antigravity (implementa), en Orca. El contexto común está en `AGENTS.md`, con los roles en su sección "Roles" |
 
 ## 3. Convenciones de código
 
@@ -74,7 +75,7 @@ Una feature está terminada cuando:
 - [ ] Cada pantalla se probó en 360 px con el modo celular del navegador (DevTools) y cumple las reglas de la sección 7.
 - [ ] Todas las tareas de `tasks.md` están tildadas.
 - [ ] Los tests pasan localmente y en el CI.
-- [ ] Se revisó con `/code-review` y se resolvieron los hallazgos.
+- [ ] Claude Code la revisó completa con `/code-review` y se resolvieron los hallazgos.
 - [ ] **Toda la documentación y la memoria están al día** (ver "Documentación siempre al día", abajo).
 
 ### Documentación siempre al día (obligatorio)
@@ -83,10 +84,19 @@ La documentación es el contexto del proyecto: si queda vieja, la próxima sesi�
   - `specs/<nnn-nombre>/tasks.md`: tareas tildadas y su resultado (pruebas, hallazgos, PR);
   - `specs/roadmap.md`: la sección "▶️ Próxima sesión" (dónde quedamos, qué sigue, tests, estado de la rama y del PR), la tabla del MVP y los pendientes chicos;
   - `MEMORY.md`: cada decisión nueva, con su motivo;
-  - esta constitution y los `CLAUDE.md`, si cambió una regla, un comando o una convención;
-  - la memoria de Claude Code.
+  - esta constitution y los `AGENTS.md`, si cambió una regla, un comando o una convención;
+  - la memoria de Claude Code, cuando el que cierra es Claude.
 - **Las secciones de estado se reescriben, no se les agrega un párrafo:** "Dónde quedamos", "Lo primero de la próxima sesión" y la tabla del MVP tienen que describir el estado real, no el de cuando se escribieron.
 - La documentación viaja **en la misma rama** que el cambio que describe.
+
+### Formato de `tasks.md`
+Las tareas las escribe Claude Code y las implementa Antigravity, que no ve el chat donde se planificó. Por eso cada tarea tiene que alcanzar por sí sola:
+- **Archivos:** qué archivos crea o toca.
+- **Qué hacer:** el cambio concreto, con referencia a la sección de `plan.md` y a los criterios de aceptación (CA-n, RN-n).
+- **Cómo se prueba:** los tests que hay que escribir y el comando para correrlos (`./mvnw verify`, `npm test`), y la prueba a 360 px si la tarea lleva 📱.
+- **Terminada cuando:** la condición concreta para tildarla.
+
+Debajo de cada tarea, el implementador anota el resultado: tests, hallazgos y diferencias con el plan.
 
 ## 7. Reglas mobile-first
 Aplican a **todas** las pantallas, públicas y del admin.
