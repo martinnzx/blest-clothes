@@ -18,7 +18,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ---
 
-- [ ] **T01: El armado de los mensajes y del link.** 💡 🧪
+- [x] **T01: El armado de los mensajes y del link.** 💡 🧪
   - **Archivos:** crea `features/catalogo/whatsapp.ts` y `features/catalogo/whatsapp.spec.ts`.
   - **Qué hacer** (plan: "Decisiones técnicas" y "Los mensajes"):
     - `export const NUMERO_WHATSAPP = '5493885255830';`, con un comentario que diga que es el número de Blest (+54 9 3885 25-5830) en el formato de `wa.me`: solo dígitos, con el código de país y el 9 (RN-1).
@@ -38,6 +38,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
     Correr con `cd frontend && npm test`.
   - **Terminada cuando:** los tests nuevos y los 165 anteriores pasan.
+  - **Resultado (2026-12-21):** creados `whatsapp.ts` y `whatsapp.spec.ts` sin cambios respecto al plan (y verificados con Prettier). `npm test` en verde: 29 archivos, 173 tests (8 nuevos + 165 anteriores).
 
 - [ ] **T02: El botón en el detalle de la prenda.** 💡 🧪 📱
   - **Archivos:** toca `features/catalogo/detalle/detalle.ts`, `detalle.html` y `detalle.spec.ts`.
