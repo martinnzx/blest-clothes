@@ -88,18 +88,36 @@
           para="categoria"
           [error]="mostrarError('categoriaId') ? mensajeDeError('categoriaId') : null"
         >
-          <select
-            appEntrada
-            id="categoria"
-            formControlName="categoriaId"
-            [attr.aria-invalid]="mostrarError('categoriaId')"
-            [attr.aria-describedby]="mostrarError('categoriaId') ? 'categoria-error' : null"
-          >
-            <option [ngValue]="null" disabled>Elegí una categoría</option>
-            @for (categoria of categorias(); track categoria.id) {
-              <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
-            }
-          </select>
+          @if (errorCategorias()) {
+            <div
+              role="alert"
+              class="flex flex-col gap-2 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
+            >
+              <p>No pudimos cargar las categorías. Revisá la conexión y probá de nuevo.</p>
+              <button
+                appBoton
+                variante="peligro"
+                type="button"
+                (click)="cargarCategorias()"
+                class="self-start"
+              >
+                Reintentar
+              </button>
+            </div>
+          } @else {
+            <select
+              appEntrada
+              id="categoria"
+              formControlName="categoriaId"
+              [attr.aria-invalid]="mostrarError('categoriaId')"
+              [attr.aria-describedby]="mostrarError('categoriaId') ? 'categoria-error' : null"
+            >
+              <option [ngValue]="null" disabled>Elegí una categoría</option>
+              @for (categoria of categorias(); track categoria.id) {
+                <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+              }
+            </select>
+          }
         </app-campo>
 
         <app-campo

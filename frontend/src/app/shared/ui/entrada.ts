@@ -13,7 +13,7 @@ import { Directive } from '@angular/core';
   selector: 'input[appEntrada], select[appEntrada], textarea[appEntrada]',
   host: {
     class:
-      'block min-h-11 w-full rounded-lg border border-borde-fuerte bg-superficie px-4 py-2.5 text-tinta placeholder:text-tinta-tenue focus:border-marca disabled:opacity-60 aria-invalid:border-error aria-invalid:ring-1 aria-invalid:ring-error',
+      'block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-borde-fuerte bg-superficie px-4 py-2.5 text-tinta placeholder:text-tinta-tenue focus:border-marca disabled:opacity-60 aria-invalid:border-error aria-invalid:ring-1 aria-invalid:ring-error',
   },
 })
 export class Entrada {}

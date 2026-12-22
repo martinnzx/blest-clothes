@@ -1,6 +1,6 @@
 # Tasks 006: Dashboard y alertas de stock bajo
 
-**Estado:** 🔨 en curso (T01–T06 listas, falta prueba manual T07, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
+**Estado:** 🔨 en curso (T01–T07 listas, falta code review y cierre T08, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
 
 T01 a T07 las hace **Antigravity**, de a una, con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. preguntarle al usuario qué conceptos de la tarea no conoce, y explicarlos en el chat cuando dé el sí;
@@ -120,7 +120,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ## Cierre
 
-- [ ] **T07: Prueba manual a 360 y 320 px.** 📱
+- [x] **T07: Prueba manual a 360 y 320 px.** 📱
   - **Archivos:** solo documentación (`tasks.md` y `specs/roadmap.md`).
   - **Qué hacer:** con el backend y el frontend levantados (roadmap, "Para arrancar el entorno") y DevTools a 360 px, junto con el usuario:
     1. entrar al panel y comparar las alertas con el stock real de las prendas;
@@ -133,6 +133,12 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     8. la barra a 320 px, sin scroll horizontal en ninguna pantalla del panel, y botones de 44 px o más;
     9. en un celular real (`npm start -- --host 0.0.0.0`): dejar el inicio abierto, ir a WhatsApp, volver y ver que se actualiza. De paso, probar "Nueva venta", pendiente de la 005.
   - **Terminada cuando:** cada punto tiene su resultado anotado acá, y los hallazgos están resueltos o anotados.
+  - **Resultado (2026-12-22):** probados los 9 puntos en DevTools (360 y 320 px) y en celular real (`192.168.18.8:4200`), incluyendo "Nueva venta" pendiente de la 005:
+    - Puntos 1 a 6, 8 y 9: ✅ todos correctos (alertas vs. stock real, reposición a 3, desactivación, alta y anulación de venta, filtros de Ventas en la URL y tras F5, modo Offline conservando datos con aviso y "Reintentar", barra de 5 botones a 320 px sin scroll horizontal, recarga con `visibilitychange` al volver de WhatsApp en celular real y flujo completo de "Nueva venta").
+    - Punto 7 y hallazgos resueltos a pedido del usuario:
+      1. En celular real, el `<input type="date">` de "Nueva venta" desbordaba su contenedor: corregido en `shared/ui/entrada.ts`, `shared/ui/campo.ts` (`min-w-0 max-w-full`) y `styles.css` (`appearance: none` y `box-sizing: border-box` para `input[type='date']`), verificado nuevamente en el celular real (✅).
+      2. Con el backend apagado, en `/admin/prendas/nueva` la carga de categorías fallaba en silencio dejando el desplegable vacío: agregado manejo de error con aviso y botón "Reintentar" en `prendas/editar/editar.ts` y `.html` (+1 test en `editar.spec.ts`), manteniendo el botón "Crear prenda" habilitado por UX de formularios.
+    - `npm test`: 260 tests en verde; `npm run build`: verde.
 
 - [ ] **T08: Code review y cierre** (Claude Code).
   - **Archivos:** los que toquen los hallazgos, y la documentación.

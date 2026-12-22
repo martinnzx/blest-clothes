@@ -330,4 +330,26 @@ describe('Editar prenda: datos', () => {
     expect(texto()).toContain('S · Negro');
     expect(texto()).toContain('Top nuevo');
   });
+
+  it('si falla cargar las categorías muestra el error y "Reintentar" vuelve a pedir', async () => {
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/admin/prendas/nueva');
+    backend
+      .expectOne('/api/admin/categorias')
+      .flush(null, { status: 500, statusText: 'Error' });
+    await estable();
+
+    expect(texto()).toContain('No pudimos cargar las categorías');
+    expect(pantalla().querySelector('#categoria')).toBeNull();
+
+    pantalla().querySelector<HTMLButtonElement>('[role=alert] button')!.click();
+    backend
+      .expectOne('/api/admin/categorias')
+      .flush([{ id: 1, nombre: 'Tops', cantidadPrendas: 1 }]);
+    await estable();
+
+    expect(pantalla().querySelector('[role=alert]')).toBeNull();
+    expect(pantalla().querySelector('#categoria')).not.toBeNull();
+    expect(texto()).toContain('Tops');
+  });
 });

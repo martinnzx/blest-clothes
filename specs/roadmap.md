@@ -42,13 +42,12 @@ El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026
 El detalle está en `specs/005-ventas/`, y las decisiones en `MEMORY.md` (2026-12-21).
 
 Además:
-- **Tests:** 291 de backend y 259 de frontend, en verde (build del frontend también en verde).
-- **Git:** el PR #16 está mergeado. La 006 está en curso en `feature/006-dashboard`, creada desde `develop` el 2026-12-22, con la planificación y T01–T06 commiteadas (sin push). `develop` todavía no se pasó a `main`.
+- **Tests:** 291 de backend y 260 de frontend, en verde (build del frontend también en verde).
+- **Git:** el PR #16 está mergeado. La 006 está en curso en `feature/006-dashboard`, creada desde `develop` el 2026-12-22, con la planificación y T01–T07 commiteadas (sin push). `develop` todavía no se pasó a `main`.
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante la prueba manual de la 005.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Hacer la T07 de la 006** (`specs/006-dashboard/tasks.md`): prueba manual a 360 y 320 px (y en celular real, incluyendo "Nueva venta" pendiente de la 005). T01 a T06 (todo el código de backend y frontend) ya quedaron implementadas, probadas y commiteadas.
-2. Al terminar la T07, Claude Code hace el code review y el cierre (T08).
+1. **Hacer la T08 de la 006 con Claude Code** (`specs/006-dashboard/tasks.md`): `/code-review` de la feature completa, cierre de la documentación (incluyendo proponer la actualización de `frontend/AGENTS.md` por el borrado de `AdminApi` y el alta de `<app-miniatura>`) y PR a `develop`. T01 a T07 (implementación + prueba manual en DevTools a 360/320 px y celular real, incluida "Nueva venta" pendiente de la 005) ya quedaron terminadas y commiteadas.
 
 ### Después
 - La 007 (ganancia). El deploy (Fase 6), cuando se quiera publicar; antes va el límite de intentos de login (backlog).

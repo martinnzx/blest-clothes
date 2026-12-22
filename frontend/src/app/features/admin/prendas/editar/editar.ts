@@ -50,6 +50,7 @@ function precioValido(control: AbstractControl<string>): ValidationErrors | null
 })
 export class Editar {
   private readonly api = inject(PrendasApi);
+  private readonly listasApi = inject(ListasApi);
   private readonly router = inject(Router);
   private readonly avisos = inject(Avisos);
 
@@ -73,6 +74,7 @@ export class Editar {
     this.id === null ? 'listo' : 'cargando',
   );
   protected readonly categorias = signal<Categoria[]>([]);
+  protected readonly errorCategorias = signal(false);
 
   protected readonly intentoEnviar = signal(false);
   protected readonly guardando = signal(false);
@@ -80,10 +82,16 @@ export class Editar {
   protected readonly error = signal<string | null>(null);
 
   constructor() {
-    inject(ListasApi)
-      .categorias()
-      .subscribe({ next: (lista) => this.categorias.set(lista) });
+    this.cargarCategorias();
     this.cargar();
+  }
+
+  protected cargarCategorias(): void {
+    this.errorCategorias.set(false);
+    this.listasApi.categorias().subscribe({
+      next: (lista) => this.categorias.set(lista),
+      error: () => this.errorCategorias.set(true),
+    });
   }
 
   protected cargar(): void {
