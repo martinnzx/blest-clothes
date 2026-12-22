@@ -2,7 +2,7 @@
 
 Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
-## ▶️ Próxima sesión (actualizado 2026-12-21)
+## ▶️ Próxima sesión (actualizado 2026-12-22)
 ### Dónde quedamos
 Ya están en `develop`, con el CI en verde:
 - **Fase 0 y 001, auth admin** (PR #1 y #4).
@@ -33,7 +33,7 @@ El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
 
 El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026-12-21).
 
-**005, registro de ventas** ([PR #16](https://github.com/martinnzx/blest-clothes/pull/16) a `develop`, abierto el 2026-12-21):
+**005, registro de ventas** ([PR #16](https://github.com/martinnzx/blest-clothes/pull/16), mergeado el 2026-12-21):
 - la dueña registra ventas desde el celular (varias prendas, total editable, medio de pago opcional, fecha de hoy o anterior) y el stock baja solo;
 - lista por período con el total cobrado, detalle y anulación, que devuelve el stock;
 - lo vendido no se puede borrar, y el stock a mano ya no pisa un cambio hecho mientras tanto (CA-28, cambia la API de la 002);
@@ -43,16 +43,13 @@ El detalle está en `specs/005-ventas/`, y las decisiones en `MEMORY.md` (2026-1
 
 Además:
 - **Tests:** 278 de backend y 240 de frontend, en verde (build del frontend también en verde).
-- **Git:** `feature/005-ventas` está pusheada, con el PR #16 a `develop` abierto. Falta que el CI dé verde y que el usuario lo mergee. `develop` todavía no se pasó a `main`.
+- **Git:** el PR #16 está mergeado. La 006 está en curso en `feature/006-dashboard`, creada desde `develop` el 2026-12-22, con la planificación commiteada y sin push. `develop` todavía no se pasó a `main`.
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante la prueba manual de la 005.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Mergear el PR #16** si el CI está en verde, y actualizar `develop` en local (`git switch develop`, `git pull`).
-2. Opcional: probar "Nueva venta" en un celular real (`cd frontend && npm start -- --host 0.0.0.0`). Es lo único de la 005 que no se probó.
-3. **Planificar la 006 (dashboard y alertas de stock bajo):** rama nueva `feature/006-dashboard` desde `develop`. Claude Code escribe `spec.md`, `plan.md` y `tasks.md`, cada uno aprobado antes del siguiente. Lo charlado hasta ahora:
-   - alertas de variantes agotadas o con pocas unidades, con acceso directo a la prenda;
-   - ventas del día y del mes, y prendas más vendidas;
-   - sin gráficos complejos, ganancia (007) ni exportar a CSV.
+1. **Implementar la 006, desde la T01** (`specs/006-dashboard/tasks.md`). La spec, el plan y las tareas están aprobados (2026-12-22). T01 a T07 las hace Antigravity, de a una.
+2. Al terminar la T07, Claude Code hace el code review y el cierre (T08).
+3. Falta probar "Nueva venta" en un celular real: es lo único de la 005 que no se probó. Quedó incluido en la T07.
 
 ### Después
 - La 007 (ganancia). El deploy (Fase 6), cuando se quiera publicar; antes va el límite de intentos de login (backlog).
@@ -112,8 +109,8 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | ✅ (PR #10, 2026-12-18) |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ✅ (PR #12, 2026-12-18) |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ✅ (PR #15, 2026-12-21) |
-| 005 | Registro de ventas | `specs/005-ventas/` | ✅ (PR #16 abierto, 2026-12-21) |
-| 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ⬜ |
+| 005 | Registro de ventas | `specs/005-ventas/` | ✅ (PR #16, 2026-12-21) |
+| 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | 🔨 |
 
 **Hito:** al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
 

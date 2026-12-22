@@ -4,6 +4,31 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-22: Spec de la 006 (dashboard)
+
+- **Stock bajo es 2 unidades o menos por variante**, con el mismo número para todas las prendas.
+  *Motivo:* coincide con el aviso de "Últimas unidades" del catálogo público, y no le pide a la dueña configurar nada.
+- **El dashboard es la pantalla de inicio del panel (`/admin`), con un botón "Inicio" en la barra de abajo**, que pasa a tener cinco.
+  *Motivo:* una alerta sirve si se ve sin buscarla. Se descartaron una sección aparte (quedaba a un toque) y repartir los datos entre Prendas y Ventas (no hay un resumen de un vistazo).
+- **Las más vendidas son las 5 primeras del mes actual, por unidades.**
+  *Motivo:* muestra qué conviene reponer ahora. Por plata no se puede: con el total cambiado a mano, no se sabe cuánto se cobró por cada prenda.
+- **Las alertas cuentan solo prendas activas.** Para dejar de ver la alerta de una prenda que no se repone, se la desactiva.
+  *Motivo:* evita avisos de lo que ya no se vende, sin sumar una opción para silenciarlos.
+- **Primero van las prendas por agotarse (1 o 2 unidades) y después las agotadas.**
+  *Motivo:* las agotadas viejas se acumulan y taparían lo que todavía se puede reponer a tiempo.
+- **Se quita "Ver mis prendas" del inicio.** *Motivo:* "Prendas" ya está en la barra.
+
+## 2026-12-22: Plan de la 006 (dashboard)
+
+- **Un solo endpoint, `GET /api/admin/dashboard`, calculado en el momento.** Sin migraciones ni dependencias nuevas.
+  *Motivo:* con un pedido por sección habría cuatro estados de carga y de error, y con mala señal la pantalla quedaría a medias.
+- **El inicio se actualiza al volver de otra app (`visibilitychange`), y si falla conserva los datos anteriores con un aviso.**
+  *Motivo:* el celular deja la página dormida, y al día siguiente "Hoy" mostraría las ventas de ayer.
+- **El período de la lista de ventas pasa a la URL** (`/admin/ventas?periodo=mes`), como los filtros del catálogo.
+  *Motivo:* las tarjetas del inicio la abren ya filtrada, y recargar o volver atrás conserva el período.
+- **Se quita el saludo con el email del inicio** y se borra `AdminApi` del frontend. El endpoint `/api/admin/me` queda.
+  *Motivo:* era otro pedido, con su propio error, solo para mostrar el email.
+
 ## 2026-12-21: Cierre de la 005 (registro de ventas)
 
 - **La 005 quedó terminada** y va a `develop` con el PR #16. T01 a T09 las implementó Antigravity; la T10 (los hallazgos de los code reviews), Claude Code, a pedido del usuario.
