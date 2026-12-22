@@ -56,6 +56,25 @@ public class Variante {
         this.stock = stock;
     }
 
+    /** Descuenta stock al registrar una venta. Nunca deja el stock negativo (RN-1). */
+    public void descontar(int cantidad) {
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad a descontar debe ser mayor que 0");
+        }
+        if (cantidad > stock) {
+            throw new IllegalStateException("No alcanza el stock: quedan " + stock + " y se pidieron " + cantidad);
+        }
+        this.stock -= cantidad;
+    }
+
+    /** Devuelve stock al anular una venta. */
+    public void reponer(int cantidad) {
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad a reponer debe ser mayor que 0");
+        }
+        this.stock += cantidad;
+    }
+
     /** Solo lo usan los métodos ayudantes de Prenda, por eso no es público. */
     void asignarPrenda(Prenda prenda) {
         this.prenda = prenda;

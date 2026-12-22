@@ -34,14 +34,14 @@ El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
 El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026-12-21).
 
 Además:
-- **Tests:** 218 de backend y 178 de frontend, en verde.
-- **Git:** el PR #15 está mergeado. La rama en curso es `feature/005-ventas`, con la planificación de la 005 commiteada y sin pushear. `develop` todavía no se pasó a `main`.
+- **Tests:** 229 de backend y 178 de frontend, en verde.
+- **Git:** el PR #15 está mergeado. La rama en curso es `feature/005-ventas`, con la planificación de la 005 commiteada y la T01 implementada (sin commit ni push). `develop` todavía no se pasó a `main`.
 - **Base local:** hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva).
 
 ### ⭐ Lo primero de la próxima sesión
-**La 005 (registro de ventas) tiene la spec, el plan y las tareas aprobados. Falta implementarla.** El usuario eligió seguir con la 005 y la 006: no hay apuro por el deploy.
-1. Antigravity implementa `specs/005-ventas/tasks.md` (9 tareas), de a una, empezando por la T01.
-2. Al terminar, Claude Code hace el `/code-review` y cierra la documentación, igual que en la 004.
+**La 005 (registro de ventas) está en implementación (T01 lista, faltan T02 a T09).** El usuario eligió seguir con la 005 y la 006: no hay apuro por el deploy.
+1. Antigravity sigue con `specs/005-ventas/tasks.md` desde la **T02** (Registrar una venta), de a una.
+2. Al terminar las 9 tareas, Claude Code hace el `/code-review` y cierra la documentación, igual que en la 004.
 
 ### Después
 - La 006 (dashboard) y la 007 (ganancia). El deploy (Fase 6), cuando se quiera publicar; antes va el límite de intentos de login (backlog).

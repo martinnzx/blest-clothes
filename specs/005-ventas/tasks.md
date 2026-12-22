@@ -22,7 +22,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ## Backend
 
-- [ ] **T01: Tablas, entidades y repositorios.** 💡 🧪
+- [x] **T01: Tablas, entidades y repositorios.** 💡 🧪
   - **Concepto:** relación cabecera-detalle, y por qué el detalle copia el nombre y el precio.
   - **Archivos:** crea `backend/src/main/resources/db/migration/V4__crear_tablas_ventas.sql`; `ventas/domain/Venta.java`, `DetalleVenta.java` y `MedioPago.java`; `ventas/repository/VentaRepository.java`; `catalogo/repository/VarianteRepository.java`. Toca `catalogo/domain/Variante.java`.
   - **Qué hacer:**
@@ -35,6 +35,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     - `VentaRepository`: `findByClave(UUID)` y `findDetalleById(Long)`, los dos con `@EntityGraph` de detalles.
   - **Cómo se prueba:** `VarianteTest` (descontar, descontar de más, reponer) y `VentaRepositoryIntegrationTest`: guarda una venta con 2 detalles y la vuelve a leer; la base rechaza una clave repetida, una cantidad 0 y borrar una variante vendida; `buscarPrendaIds` no repite y ordena.
   - **Terminada cuando:** la app arranca (`ddl-auto: validate` acepta las entidades) y `./mvnw verify` está en verde.
+  - **Resultado (2026-12-21):** `./mvnw verify` en verde (**229** tests de backend, +11: 4 en `VarianteTest` y 7 en `VentaRepositoryIntegrationTest`). La app arranca con `ddl-auto: validate` validando la `V4` y las nuevas entidades. Sin diferencias con el plan; como guarda defensiva, `Variante.descontar`/`reponer` rechazan cantidades ≤ 0 con `IllegalArgumentException` y `Venta.anular` lanza `IllegalStateException` si ya estaba anulada.
 
 - [ ] **T02: Registrar una venta.** 💡 🧪
   - **Conceptos:** bloqueo pesimista y deadlocks; idempotencia; "hoy" según la zona horaria.
