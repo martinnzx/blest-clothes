@@ -1,6 +1,6 @@
 # Tasks 006: Dashboard y alertas de stock bajo
 
-**Estado:** 🔨 en curso (T01–T02 listas, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
+**Estado:** 🔨 en curso (T01–T03 listas, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
 
 T01 a T07 las hace **Antigravity**, de a una, con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. preguntarle al usuario qué conceptos de la tarea no conoce, y explicarlos en el chat cuando dé el sí;
@@ -64,7 +64,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ## Frontend
 
-- [ ] **T03: El período de la lista de ventas, en la URL.** 🧪 📱
+- [x] **T03: El período de la lista de ventas, en la URL.** 🧪 📱
   - **Archivos:** toca `features/admin/ventas/lista/lista.ts` y `lista.spec.ts`. El `.html` no debería cambiar.
   - **Qué hacer** (plan, "Período en la URL"):
     - `periodo` deja de ser un `signal` que se escribe: sale de `ActivatedRoute.queryParamMap` con `toSignal` (`requireSync: true`). Si falta o no es uno de los cuatro de `PERIODOS`, vale `'hoy'`. El modelo es `features/catalogo/grilla/grilla.ts`;
@@ -72,6 +72,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     - el resto no cambia: `consulta` ya depende de `periodo()`, y de ahí salen la recarga y el descarte del "Ver más" viejo.
   - **Cómo se prueba:** los tests actuales siguen en verde, sin borrar ninguno. Nuevos: con `?periodo=mes` pide `mes` y marca ese chip; con `?periodo=cualquiera` pide `hoy`; tocar "Esta semana" deja `?periodo=semana` en la URL; navegar a la misma ruta sin parámetro vuelve a `hoy`. Si hace falta una ruta real, usar `RouterTestingHarness`, como en `grilla.spec.ts`.
   - **Terminada cuando:** `/admin/ventas?periodo=mes` abre filtrada, recargar la página conserva el período, y `npm test` y `npm run build` están en verde.
+  - **Resultado (2026-12-22):** `periodo` pasó a leerse de `ActivatedRoute.queryParamMap` con `toSignal(..., { requireSync: true })` y `elegirPeriodo` actualiza la URL con `replaceUrl: true`. Adaptados los tests de `lista.spec.ts` a `RouterTestingHarness` y sumados los 3 nuevos casos de URL. `npm test`: 243 tests en verde; `npm run build`: verde. Sin diferencias con el plan.
 
 - [ ] **T04: El inicio, con sus estados y las ventas.** 💡 🧪 📱
   - **Conceptos:** `visibilitychange` y por qué el celular deja la página dormida; por qué el error se atrapa **adentro** del `switchMap`.
