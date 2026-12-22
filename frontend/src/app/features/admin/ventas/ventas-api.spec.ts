@@ -1,8 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { TimeoutError } from 'rxjs';
 
-import { PedidoVenta, VentasApi } from './ventas-api';
+import { ESPERA_MAXIMA, PedidoVenta, VentasApi } from './ventas-api';
 
 describe('VentasApi', () => {
   let api: VentasApi;
@@ -55,5 +56,20 @@ describe('VentasApi', () => {
 
     api.anular(42).subscribe();
     backend.expectOne({ method: 'POST', url: '/api/admin/ventas/42/anulacion' }).flush({});
+  });
+
+  it('si la conexión queda colgada, corta la espera y avisa que algo pudo cambiar', () => {
+    vi.useFakeTimers();
+    const antes = api.cambios();
+    let error: unknown;
+    api.anular(1).subscribe({ error: (e: unknown) => (error = e) });
+    const pedido = backend.expectOne('/api/admin/ventas/1/anulacion');
+
+    vi.advanceTimersByTime(ESPERA_MAXIMA);
+
+    expect(error).toBeInstanceOf(TimeoutError);
+    expect(pedido.cancelled).toBe(true);
+    expect(api.cambios()).toBe(antes + 1);
+    vi.useRealTimers();
   });
 });

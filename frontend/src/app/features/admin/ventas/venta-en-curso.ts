@@ -1,6 +1,7 @@
 import { computed, signal } from '@angular/core';
 
 import { hoyEnArgentina } from '../../../shared/fecha';
+import { generarUuid } from '../../../shared/uuid';
 import { MedioPago, PedidoVenta } from './ventas-api';
 
 export interface ItemParaAgregar {
@@ -65,7 +66,7 @@ export class VentaEnCurso {
 
   constructor(
     fechaInicial: string = hoyEnArgentina(),
-    private readonly generarClave: () => string = () => crypto.randomUUID(),
+    private readonly generarClave: () => string = generarUuid,
   ) {
     this._fecha = signal(fechaInicial);
     this.fecha = this._fecha.asReadonly();
@@ -73,11 +74,14 @@ export class VentaEnCurso {
     this.clave = this._clave.asReadonly();
   }
 
-  /** Agrega la combinación con cantidad 1, o suma 1 si ya estaba (sin pasar el stock ni 999). */
-  agregar(item: ItemParaAgregar): void {
+  /**
+   * Agrega la combinación con cantidad 1, o suma 1 si ya estaba (sin pasar el stock ni 999).
+   * Devuelve false si no cambió nada, porque ya está todo el stock en la venta.
+   */
+  agregar(item: ItemParaAgregar): boolean {
     const tope = Math.min(item.stock, CANTIDAD_MAXIMA);
     if (tope < 1) {
-      return;
+      return false;
     }
 
     const existentes = this._lineas();
@@ -85,7 +89,7 @@ export class VentaEnCurso {
 
     if (actual) {
       if (actual.cantidad >= tope) {
-        return;
+        return false;
       }
       this._lineas.set(
         existentes.map((l) =>
@@ -97,6 +101,7 @@ export class VentaEnCurso {
     }
 
     this.alCambiarLineas();
+    return true;
   }
 
   /** Cambia la cantidad de una línea, acotándola entre 1 y min(stock, 999). */
@@ -163,6 +168,27 @@ export class VentaEnCurso {
   /** Tocar el medio ya elegido lo deselecciona (CA-12). */
   alternarMedioPago(medioPago: MedioPago): void {
     this.elegirMedioPago(this._medioPago() === medioPago ? null : medioPago);
+  }
+
+  /** Vuelve a mostrar una venta ya enviada, tal como estaba y con su misma clave (ver VentaPendienteStorage). */
+  restaurar(pedido: PedidoVenta, lineas: LineaEnCurso[]): void {
+    this._lineas.set(lineas);
+    this._fecha.set(pedido.fecha);
+    this._medioPago.set(pedido.medioPago);
+    const conDescuento = pedido.total !== this.subtotal();
+    this._totalEditado.set({ activo: conDescuento, valor: conDescuento ? pedido.total : null });
+    this._avisoDescuento.set(false);
+    this._clave.set(pedido.clave);
+  }
+
+  /** Empieza otra venta desde cero, con una clave nueva. */
+  vaciar(fecha: string): void {
+    this._lineas.set([]);
+    this._fecha.set(fecha);
+    this._medioPago.set(null);
+    this._totalEditado.set({ activo: false, valor: null });
+    this._avisoDescuento.set(false);
+    this.renovarClave();
   }
 
   /** Arma el cuerpo listo para enviar a POST /api/admin/ventas. */

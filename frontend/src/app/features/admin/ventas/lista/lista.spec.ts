@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { Pagina } from '../../../../core/api/pagina';
-import { ResumenVentas, VentaTarjeta } from '../ventas-api';
+import { ResumenVentas, VentaTarjeta, VentasApi } from '../ventas-api';
 import { Lista } from './lista';
 
 describe('Lista de ventas', () => {
@@ -99,11 +99,10 @@ describe('Lista de ventas', () => {
 
     tocarPeriodo('Este mes');
     await estable();
-    await responderPeriodo(
-      'mes',
-      pagina([tarjeta(1), tarjeta(2), tarjeta(3)]),
-      { cantidad: 3, total: 54000 },
-    );
+    await responderPeriodo('mes', pagina([tarjeta(1), tarjeta(2), tarjeta(3)]), {
+      cantidad: 3,
+      total: 54000,
+    });
 
     expect(texto()).toContain('3 ventas · $ 54.000');
   });
@@ -161,5 +160,45 @@ describe('Lista de ventas', () => {
 
     await responderPeriodo('hoy', pagina([tarjeta(5)]), { cantidad: 1, total: 18000 });
     expect(pantalla().querySelectorAll('li')).toHaveLength(1);
+  });
+
+  it('se recarga si termina un registro mientras está abierta, aunque haya fallado (T10)', async () => {
+    fixture = TestBed.createComponent(Lista);
+    await estable();
+    await responderPeriodo('hoy', pagina([]), { cantidad: 0, total: 0 });
+
+    TestBed.inject(VentasApi)
+      .registrar({ clave: 'c', fecha: '2026-12-21', total: 1, medioPago: null, lineas: [] })
+      .subscribe({ error: () => undefined });
+    backend
+      .expectOne({ method: 'POST', url: '/api/admin/ventas' })
+      .error(new ProgressEvent('error'));
+    await estable();
+
+    await responderPeriodo('hoy', pagina([]), { cantidad: 0, total: 0 });
+  });
+
+  it('descarta un "Ver más" pedido antes de una recarga', async () => {
+    fixture = TestBed.createComponent(Lista);
+    await estable();
+    const venta = { id: 5, fecha: '2026-12-21', total: 777, unidades: 1, anulada: false };
+    await responderPeriodo(
+      'hoy',
+      { ...pagina([{ ...venta, id: 6, total: 100 }]), ultima: false },
+      { cantidad: 1, total: 100 },
+    );
+    [...fixture.nativeElement.querySelectorAll('button')]
+      .find((b: HTMLButtonElement) => b.textContent?.includes('Ver más'))
+      .click();
+    const vieja = backend.expectOne((r) => r.params.get('page') === '1');
+
+    TestBed.inject(VentasApi).anular(9).subscribe();
+    backend.expectOne('/api/admin/ventas/9/anulacion').flush({});
+    await estable();
+    await responderPeriodo('hoy', pagina([]), { cantidad: 0, total: 0 });
+    vieja.flush(pagina([venta]));
+    await estable();
+
+    expect(fixture.nativeElement.textContent).not.toContain('777');
   });
 });

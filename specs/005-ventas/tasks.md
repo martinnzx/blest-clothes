@@ -1,6 +1,6 @@
 # Tasks 005: Registro de ventas
 
-**Estado:** ✅ implementadas (T01–T09, 2026-12-21), lista para `/code-review` · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/005-ventas`
+**Estado:** ✅ T01 a T10 terminadas (2026-12-21); falta el PR · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/005-ventas`
 
 Las implementa **Antigravity**, de a una, con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. preguntarle al usuario qué conceptos de la tarea no conoce, y explicarlos en el chat cuando dé el sí;
@@ -165,5 +165,43 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     7. Protección al intentar borrar prenda vendida y quitar variante vendida (incluso anulada): OK.
     8. Aviso amarillo en fila al bajar stock a mano con link a Nueva venta: OK.
     9. Mobile-first a 360 px (y 320 px): sin scroll horizontal y botones cómodos al tacto (≥ 44 px): OK. Sin hallazgos.
+
+- [x] **T10: Hallazgos del code review.** 🧪 📱
+  - La implementa **Claude Code**, a pedido del usuario. Los 7 hallazgos son de la pantalla "Nueva venta"; el backend no tuvo ninguno.
+  - **Archivos** (relativos a `frontend/src/app/`): toca `features/admin/ventas/nueva/`, `features/admin/ventas/venta-en-curso.ts` y `shared/ui/aviso.ts`, con sus tests. Crea `shared/uuid.ts` y su test.
+  - **Qué hacer:**
+    1. **Editar con el pedido en vuelo podía duplicar la venta:** guardar el pedido enviado y bloquear toda la edición (`<fieldset [disabled]>`) hasta tener respuesta;
+    2. **Editar después de un corte podía duplicar la venta:** con resultado incierto, la edición sigue bloqueada y solo se reenvía el mismo pedido con la misma clave (plan: "Clave de idempotencia");
+    3. **El total mostrado podía no ser el que se guardaba:** al agregar una combinación que ya llegó al tope de stock, conservar el total escrito y avisar que no hay más;
+    4. **La pantalla no abría por HTTP desde la red local:** `crypto.randomUUID` solo existe con HTTPS o en localhost; si no está, armar el UUID con `crypto.getRandomValues`;
+    5. **El buscador mostraba solo 20 prendas:** sumar "Ver más";
+    6. **La fecha quedaba vieja si la pantalla seguía abierta de un día para el otro:** actualizar "hoy" al volver a la pestaña y al confirmar, y la fecha de la venta solo si la dueña no la eligió;
+    7. **Salir con el pedido en vuelo:** no sacar a la dueña de la pantalla en la que esté, y avisarle el resultado. Si falló, el aviso queda hasta que lo cierre.
+  - **Cómo se prueba:** al menos un test por hallazgo, y `npm test` y `npm run build`.
+  - **Terminada cuando:** los 7 hallazgos tienen su test y todo está en verde.
+  - **Resultado (2026-12-21):** los 7 hallazgos corregidos. `npm test` en verde (**230** tests en 37 archivos, +16: 12 en `nueva.spec.ts`, 2 en `uuid.spec.ts`, 1 en `aviso.spec.ts` y 1 en `lista.spec.ts`) y `npm run build` sin errores. El backend no cambió (275 tests en verde al empezar el review). `Avisos` suma `mostrarError`, que queda visible hasta que se cierra.
+  - **Prueba en el navegador (2026-12-21):** la hizo Claude Code con Chrome sin ventana a 360 px, el build de producción y una base temporal. Todo OK:
+    1. confirmar en "Offline": la venta queda bloqueada, y no se registra nada;
+    2. venta guardada pero con la respuesta perdida: al volver a confirmar queda una sola venta y un solo descuento;
+    3. red lenta y pasar a Prendas: la app no salta de pantalla y aparece "Venta registrada";
+    4. conexión cortada después de pasar a Prendas: el aviso queda hasta cerrarlo y no tapa la barra;
+    5. venta por HTTP con la IP de la red local, sin `crypto.randomUUID` (desde la misma PC, no desde un celular);
+    6. sin scroll horizontal a 360 ni a 320 px.
+  - **Segundo code review, sobre la T10 (2026-12-21):** 5 hallazgos, todos sobre avisos que se perdían o confundían al salir de "Nueva venta". Corregidos **después** de la prueba en el navegador, y cubiertos por tests:
+    1. con la sesión vencida, el aviso se perdía al ir al login: ahora sobrevive;
+    2. si la otra pantalla todavía se estaba descargando, no contaba como haber salido;
+    3. la lista de ventas abierta no se recargaba al terminar el registro (`VentasApi.cambios`);
+    4. el aviso mandaba a revisar la lista, que abre en "Hoy": ahora dice que mire "Todas";
+    5. un segundo error tapaba al primero: ahora se muestran todos.
+  - **Tercer code review, de la 005 completa (2026-12-21):** 8 hallazgos, corregidos y con tests:
+    1. si se salía del detalle con una anulación en vuelo y fallaba, no había aviso, y la lista abierta no se recargaba;
+    2. si se cortaba la conexión al anular, la venta seguía figurando activa: ahora se vuelve a pedir y se muestra su estado real;
+    3. guardar un stock a mano con la pantalla vieja borraba el descuento de una venta: ahora da 409 (CA-28);
+    4. la venta incierta se perdía al recargar o al salir: ahora queda guardada en el celular (`venta-pendiente.ts`);
+    5. se aceptaba un año mal escrito (0026): la fecha mínima es el 1/1/2020;
+    6. después de registrar, el botón decía "Volver a confirmar" mientras se abría la lista;
+    7. una conexión colgada bloqueaba la pantalla: ahora se espera 30 segundos como máximo;
+    8. un "Ver más" viejo podía mezclarse con la lista recargada.
+  - **Resultado final (2026-12-21):** **278** tests de backend y **240** de frontend, y el build, en verde. Se repitió la prueba en el navegador a 360 px con base temporal: los 6 puntos de arriba, más la venta recuperada después de recargar, la anulación con la respuesta perdida y el stock viejo que no pisa una venta. Todo OK.
 
 Después de la T09, Claude Code hace el `/code-review` de la feature completa y cierra la documentación antes del PR a `develop`.

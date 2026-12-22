@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -99,7 +100,7 @@ export class Variantes {
     const anterior = variante.stock;
     this.ocupado.set(true);
     this.marcarGuardando(variante.id, true);
-    this.api.cambiarStock(this.prenda().id, variante.id, Number(valor)).subscribe({
+    this.api.cambiarStock(this.prenda().id, variante.id, Number(valor), anterior).subscribe({
       next: (actualizada) => {
         this.ocupado.set(false);
         this.marcarGuardando(variante.id, false);
@@ -118,7 +119,20 @@ export class Variantes {
         this.ocupado.set(false);
         this.marcarGuardando(variante.id, false);
         this.errorFila(variante.id, erroresPorCampo(e)['stock'] ?? mensajeDeError(e));
+        if (e instanceof HttpErrorResponse && e.status === 409) this.traerStockActual(variante.id);
       },
+    });
+  }
+
+  /** El stock cambió mientras la pantalla estaba abierta (por ejemplo, por una venta): muestra el actual. */
+  private traerStockActual(varianteId: number): void {
+    this.api.detalle(this.prenda().id).subscribe({
+      next: ({ variantes }) => {
+        this.stockEscrito.update(({ [varianteId]: _, ...resto }) => resto);
+        this.limpiarAvisoBaja(varianteId);
+        this.cambio.emit({ ...this.prenda(), variantes });
+      },
+      error: () => undefined, // el mensaje de la fila ya dice cuál es el stock actual
     });
   }
 

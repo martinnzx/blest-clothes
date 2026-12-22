@@ -20,6 +20,16 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
   *Motivo:* es el mismo candado que la edición de stock, y el orden fijo evita que dos ventas se traben entre sí.
 - **Cada venta lleva una clave de idempotencia** (un UUID con índice único).
   *Motivo:* si se corta la conexión después de guardar, reintentar no registra la venta ni descuenta el stock dos veces.
+- **Una venta enviada no se puede editar hasta saber si se registró** (T10). Si el resultado es incierto, solo se reenvía el mismo pedido con la misma clave.
+  *Motivo (code review de la 005):* el plan original renovaba la clave con cada cambio, también con el pedido en vuelo. Editar y reintentar podía duplicar la venta.
+- **La venta incierta se guarda en `localStorage`** hasta saber si se registró, y "Nueva venta" la recupera (T10).
+  *Motivo:* el celular puede descartar la pestaña al pasar a WhatsApp. Sin la clave, cargar la venta de nuevo la duplica.
+- **Editar el stock a mano manda también el stock que se veía** (`stockAnterior`), y el backend responde 409 si ya cambió (T10, CA-28).
+  *Motivo:* el número nuevo pisa al actual. Desde que las ventas también lo cambian, una pantalla vieja podía borrar un descuento. El bloqueo no alcanza: ordena los pedidos, pero no detecta el dato viejo.
+- **La fecha mínima de una venta es el 1/1/2020** (T10).
+  *Motivo:* escribir el año con dos cifras guardaba el 0026, y la venta no aparecía en ningún período.
+- **`Avisos.mostrarError` queda en pantalla hasta que se cierra** (T10), y es solo para algo que termina cuando la dueña ya está en otra pantalla.
+  *Motivo:* un aviso de 3 segundos se puede perder, y creería que la venta quedó registrada.
 - **La ganancia va en una feature futura (007)**, después de la 006.
   *Motivo:* le permite a la dueña controlar el negocio, pero necesita cargar el precio de costo de cada prenda. Se deja afuera de la 005 para no agrandarla.
 

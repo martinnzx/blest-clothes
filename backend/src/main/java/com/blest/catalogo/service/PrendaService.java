@@ -48,6 +48,7 @@ public class PrendaService {
     static final String COLOR_INEXISTENTE = "El color elegido ya no existe. Recargá la pantalla y elegí otro.";
     static final String COMBINACION_REPETIDA = "Esa combinación de talle y color ya existe";
     static final String ULTIMA_VARIANTE = "Es la última variante de una prenda activa. Desactivá la prenda primero.";
+    static final String STOCK_CAMBIADO = "El stock cambió mientras tanto: ahora es %d. Revisalo y, si hace falta, corregilo de nuevo.";
     static final String BORRAR_ACTIVA = "Desactivala antes de borrarla";
     static final String BORRAR_VENDIDA = "Esta prenda tiene ventas, así que no se puede borrar. Dejala inactiva.";
     static final String QUITAR_VARIANTE_VENDIDA = "Esta variante tiene ventas, así que no se puede quitar. Dejá su stock en 0.";
@@ -175,11 +176,17 @@ public class PrendaService {
         return aVariante(variante);
     }
 
-    /** Cambia el stock de una variante (CA-14). */
+    /**
+     * Cambia el stock de una variante (CA-14). El stock nuevo pisa al actual, así que solo vale si la dueña
+     * vio el actual: si cambió mientras tanto (una venta, otra pestaña), 409 y tiene que volver a mirarlo.
+     */
     @Transactional
     public VarianteResponse cambiarStock(Long prendaId, Long varianteId, StockRequest request) {
         Prenda prenda = buscarParaModificar(prendaId);
         Variante variante = buscarVariante(prenda, varianteId);
+        if (request.stockAnterior().compareTo(BigDecimal.valueOf(variante.getStock())) != 0) {
+            throw new ConflictoException(STOCK_CAMBIADO.formatted(variante.getStock()));
+        }
         variante.cambiarStock(entero(request.stock()));
         prenda.registrarCambio(clock.instant());
         return aVariante(variante);

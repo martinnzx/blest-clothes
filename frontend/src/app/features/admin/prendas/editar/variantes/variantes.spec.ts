@@ -126,7 +126,7 @@ describe('Variantes', () => {
     await estable();
     boton(fila(), 'Guardar').click();
     const pedido = backend.expectOne({ method: 'PUT', url: '/api/admin/prendas/7/variantes/10' });
-    expect(pedido.request.body).toEqual({ stock: 0 });
+    expect(pedido.request.body).toEqual({ stock: 0, stockAnterior: 3 });
     pedido.flush({ ...sNegro, stock: 0 });
     await estable();
 
@@ -225,7 +225,7 @@ describe('Variantes', () => {
     boton(pantalla().querySelector('li')!, 'Guardar')?.click();
 
     const pedido = backend.expectOne({ method: 'PUT', url: '/api/admin/prendas/7/variantes/10' });
-    expect(pedido.request.body).toEqual({ stock: 7 });
+    expect(pedido.request.body).toEqual({ stock: 7, stockAnterior: 3 });
     pedido.flush({ ...sNegro, stock: 7 });
     await estable();
 
@@ -238,6 +238,24 @@ describe('Variantes', () => {
     pantalla().querySelector('[aria-label="Stock de S Negro"]')!.dispatchEvent(new Event('change'));
 
     backend.expectNone('/api/admin/prendas/7/variantes/10');
+  });
+
+  it('si el stock cambió mientras tanto (una venta), lo dice y muestra el actual sin pisarlo', async () => {
+    await abrir(prendaDePrueba({ variantes: [sNegro] })); // muestra 3
+    escribir('[aria-label="Stock de S Negro"]', '8');
+    await estable();
+    boton(pantalla().querySelector('li')!, 'Guardar').click();
+    backend
+      .expectOne({ method: 'PUT', url: '/api/admin/prendas/7/variantes/10' })
+      .flush(...conflicto('El stock cambió mientras tanto: ahora es 1.'));
+    backend
+      .expectOne('/api/admin/prendas/7')
+      .flush(prendaDePrueba({ variantes: [{ ...sNegro, stock: 1 }] }));
+    await estable();
+
+    expect(avisada!.variantes[0].stock).toBe(1);
+    expect(texto()).toContain('ahora es 1');
+    expect(pantalla().querySelector('li [role="status"]')).toBeNull(); // no pregunta si fue una venta
   });
 
   // ---- Aviso al bajar el stock a mano (CA-27) ----

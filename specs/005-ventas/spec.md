@@ -63,6 +63,7 @@ Que la dueña registre cada venta desde el celular, en pocos toques, y que el st
 - **CA-23:** **Dado** una prenda con ventas, **cuando** intento borrarla, **entonces** no se borra y el mensaje me sugiere dejarla inactiva (completa el CA-27 de la 002).
 - **CA-24:** **Dado** una variante con ventas, **cuando** intento quitarla, **entonces** no se quita y el mensaje me sugiere dejar su stock en 0. Una variante que nunca se vendió se puede quitar como hasta ahora (CA-16 de la 002).
 - **CA-27:** **Dado** una variante, **cuando** bajo su stock a mano y se guarda, **entonces** veo en esa fila un aviso que pregunta si fue una venta y me lleva a "Nueva venta". No bloquea el cambio: si era una corrección, lo ignoro.
+- **CA-28:** **Dado** que tengo abierta una prenda y mientras tanto cambió su stock (por ejemplo, por una venta), **cuando** guardo un stock a mano, **entonces** no se pisa el cambio: veo cuál es el stock actual y decido de nuevo.
 
 ## Reglas de negocio
 - **RN-1:** registrar y anular son operaciones de todo o nada (constitution, principio 5).
@@ -70,7 +71,7 @@ Que la dueña registre cada venta desde el celular, en pocos toques, y que el st
 - **RN-3:** el total cobrado es un entero mayor que 0, en pesos. Puede ser distinto del subtotal.
 - **RN-4:** una venta no se edita. Si está mal, se anula y se carga de nuevo.
 - **RN-5:** se puede vender una prenda inactiva: que no esté en el catálogo no impide venderla.
-- **RN-6:** la fecha de la venta es un día, sin hora: por defecto hoy, y puede ser anterior pero no futura. "Hoy", "Esta semana" (de lunes a domingo) y "Este mes" usan esa fecha y la hora de Argentina.
+- **RN-6:** la fecha de la venta es un día, sin hora: por defecto hoy, y puede ser anterior (desde 2020, para atajar errores al escribir el año) pero no futura. "Hoy", "Esta semana" (de lunes a domingo) y "Este mes" usan esa fecha y la hora de Argentina.
 - **RN-7:** una venta anulada cuenta como venta para el CA-23 y el CA-24, porque sigue en el historial.
 - **RN-8:** solo un admin con login accede a las ventas. Las pantallas siguen la constitution §7.
 - **RN-9:** una venta común (una prenda, sin descuento) se tiene que poder registrar con una mano y en pocos toques.

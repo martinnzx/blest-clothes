@@ -96,6 +96,9 @@ Cuerpo del alta:
 - Validación: entre 1 y 50 líneas, cantidad de 1 a 999, total entero mayor que 0. `medioPago` puede ser `null`.
 - El 409 de stock nombra **todas** las líneas que fallan: "No alcanza el stock de Top Morley (M · Negro): quedan 1."
 
+### Stock a mano (cambio sobre la 002)
+`PUT /api/admin/prendas/{id}/variantes/{vid}` ahora recibe `{stock, stockAnterior}`. Si `stockAnterior` no es el stock actual, responde 409 con el actual (CA-28).
+
 ### Anular
 En una transacción: bloquea la venta (así dos anulaciones a la vez no devuelven el stock dos veces), controla que no esté anulada, bloquea las prendas por id ascendente, devuelve el stock y completa `anulada_en`.
 
@@ -121,7 +124,12 @@ En una transacción: bloquea la venta (así dos anulaciones a la vez no devuelve
 
 La venta común queda en: buscar, tocar la prenda, tocar la combinación y confirmar (RN-9).
 
-**Clave de idempotencia:** se mantiene mientras la venta no cambie y se renueva si cambia algún dato. Si se corta la conexión, el mensaje dice que puede volver a tocar "Confirmar" sin que se duplique, y que revise la lista antes de cambiar algo.
+**Clave de idempotencia** (corregido en la T10, después del code review): se renueva si cambia algún dato de la venta, pero **solo antes de enviarla**. El pedido enviado se guarda tal cual, y mientras viaja la venta no se puede editar. Según la respuesta:
+- **registrada:** aviso y a la lista de ventas;
+- **rechazada** (por ejemplo, un 409 por stock): no se registró, así que se puede corregir y confirmar de nuevo;
+- **resultado incierto** (se cortó la conexión o un 5xx): la venta sigue bloqueada y solo se puede reenviar **el mismo pedido, con la misma clave**. También queda guardada en el celular (`localStorage`), así que sigue ahí si se sale de la pantalla o se recarga la página. Se puede descartar, con una confirmación.
+
+La primera versión del plan dejaba editar en los dos casos: la clave cambiaba y el reintento podía registrar la venta dos veces.
 
 ## Tests
 **Backend**

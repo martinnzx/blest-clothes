@@ -34,13 +34,15 @@ El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
 El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026-12-21).
 
 Además:
-- **Tests:** 275 de backend y 214 de frontend, en verde (build del frontend también en verde).
-- **Git:** el PR #15 está mergeado. La rama en curso es `feature/005-ventas`, con la planificación y T01–T09 commiteadas (sin push todavía). `develop` todavía no se pasó a `main`.
+- **Tests:** 278 de backend y 240 de frontend, en verde (build del frontend también en verde).
+- **Git:** el PR #15 está mergeado. La rama en curso es `feature/005-ventas`, con la planificación y T01–T09 commiteadas, y la T10 sin commitear (nada pusheado todavía). `develop` todavía no se pasó a `main`.
 - **Base local:** hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva).
 
 ### ⭐ Lo primero de la próxima sesión
-**La 005 (registro de ventas) tiene todas sus tareas terminadas (T01–T09), incluida la prueba manual a 360 px sin hallazgos.**
-1. Claude Code hace el `/code-review` de la feature completa, resuelve cualquier hallazgo, cierra la documentación y se abre el PR `feature/005-ventas` → `develop`.
+**La 005 (registro de ventas) está implementada (T01–T10).** El `/code-review` encontró 7 errores en la pantalla "Nueva venta", ya corregidos en la T10; dos podían registrar una venta dos veces. Un segundo review, sobre la T10, encontró 5 más, y un tercero, de la feature completa, otros 8. Están todos corregidos.
+La T10 también está probada en el navegador.
+1. Commit de la T10, push y PR `feature/005-ventas` → `develop`.
+2. Con el PR mergeado, planificar la 006 (dashboard).
 
 ### Después
 - La 006 (dashboard) y la 007 (ganancia). El deploy (Fase 6), cuando se quiera publicar; antes va el límite de intentos de login (backlog).
@@ -48,7 +50,7 @@ Además:
 
 ### Notas técnicas de la 002 (algunas siguen vigentes para la 005)
 Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
-- **Variantes y ventas:** cuando las ventas (005) apunten a las variantes, borrar una variante va a chocar con la clave foránea. En la 002 la variante se borra del todo; la 005 revisa si conviene desactivarla en vez de borrarla.
+- **Variantes y ventas:** cuando las ventas (005) apunten a las variantes, borrar una variante va a chocar con la clave foránea. En la 002 la variante se borra del todo; → **resuelto en la 005:** una variante vendida no se puede quitar, queda con stock 0.
 - **Paginación:**
   - bajar `max-page-size` (por defecto es 2000);
   - aceptar `sort` solo con una lista blanca de campos;

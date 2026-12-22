@@ -231,7 +231,7 @@ class PrendaServiceTest {
     void cambiaElStock() { // CA-14
         Prenda top = topConUnaVariante();
 
-        VarianteResponse cambiada = service.cambiarStock(7L, 10L, new StockRequest(new BigDecimal("8")));
+        VarianteResponse cambiada = service.cambiarStock(7L, 10L, new StockRequest(new BigDecimal("8"), new BigDecimal("3")));
 
         assertThat(cambiada.stock()).isEqualTo(8);
         assertThat(top.getActualizadoEn()).isEqualTo(HOY);
@@ -241,7 +241,7 @@ class PrendaServiceTest {
     void unaVarianteDeOtraPrendaDa404() { // ruta anidada
         topConUnaVariante();
 
-        assertThatThrownBy(() -> service.cambiarStock(7L, 99L, new StockRequest(BigDecimal.ONE)))
+        assertThatThrownBy(() -> service.cambiarStock(7L, 99L, new StockRequest(BigDecimal.ONE, BigDecimal.ONE)))
                 .isInstanceOf(RecursoNoEncontradoException.class)
                 .hasMessage("No existe la variante");
     }
@@ -330,7 +330,7 @@ class PrendaServiceTest {
     void lasModificacionesBloqueanLaPrendaAntesDeLeerla() {
         topConUnaVariante();
 
-        service.cambiarStock(7L, 10L, new StockRequest(new BigDecimal("4")));
+        service.cambiarStock(7L, 10L, new StockRequest(new BigDecimal("4"), new BigDecimal("3")));
 
         InOrder orden = inOrder(prendaRepository);
         orden.verify(prendaRepository).bloquear(7L);

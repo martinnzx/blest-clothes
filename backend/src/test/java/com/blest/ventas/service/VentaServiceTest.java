@@ -190,6 +190,17 @@ class VentaServiceTest {
     }
 
     @Test
+    void rechazaUnAnioMalEscrito() { // 20/12/26 en un navegador de escritorio llega como 0026-12-20
+        VentaRequest vieja = new VentaRequest(UUID.randomUUID(), LocalDate.of(26, 12, 20), BigDecimal.valueOf(18000),
+                null, List.of(linea(1L, 1)));
+
+        assertThatThrownBy(() -> service.registrar(vieja))
+                .isInstanceOf(DatosInvalidosException.class)
+                .hasMessage(VentaService.FECHA_MUY_VIEJA);
+        verifyNoInteractions(varianteRepository, prendaRepository, ventaRepository);
+    }
+
+    @Test
     void rechazaVarianteRepetidaSinTocarRepositorios() {
         VentaRequest request = new VentaRequest(UUID.randomUUID(), HOY_ARG, BigDecimal.valueOf(36000), null,
                 List.of(linea(1L, 1), linea(1L, 2)));

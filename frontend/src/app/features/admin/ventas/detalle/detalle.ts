@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { mensajeDeError } from '../../../../core/api/errores';
 import { formatearFecha } from '../../../../shared/fecha';
@@ -11,6 +11,11 @@ import { MedioPago, VentaDetalle, VentasApi } from '../ventas-api';
 
 const CONFIRMAR_ANULACION =
   '¿Anular esta venta? El stock vuelve a las prendas y no se puede deshacer.';
+const NO_SE_ANULO = 'No se pudo anular la venta. Probá de nuevo.';
+const ANULACION_INCIERTA =
+  'No sabemos si la venta se anuló. Tocá "Reintentar" para ver cómo quedó, antes de cambiar el stock a mano.';
+const ANULACION_INCIERTA_AFUERA =
+  'No sabemos si la venta se anuló. Buscala en la lista de ventas, en "Todas", antes de cambiar el stock a mano.';
 
 /**
  * Detalle completo de una venta con sus líneas históricas y la acción de anular (CA-18, CA-19,
@@ -24,6 +29,8 @@ const CONFIRMAR_ANULACION =
 export class Detalle {
   private readonly api = inject(VentasApi);
   private readonly avisos = inject(Avisos);
+  private readonly router = inject(Router);
+  private destruida = false;
   protected readonly formatearPrecio = formatearPrecio;
   protected readonly formatearFecha = formatearFecha;
 
@@ -49,12 +56,14 @@ export class Detalle {
   });
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => (this.destruida = true));
     this.cargar();
   }
 
   protected cargar(): void {
     if (this.id === null) return;
     this.estado.set('cargando');
+    this.errorAnulacion.set(null);
     this.api.detalle(this.id).subscribe({
       next: (venta) => {
         this.venta.set(venta);
@@ -82,10 +91,44 @@ export class Detalle {
         this.venta.set(anulada);
         this.avisos.mostrar('Venta anulada');
       },
-      error: (error: unknown) => {
+      error: (error: unknown) => this.alFallarAnulacion(actual.id, error),
+    });
+  }
+
+  /**
+   * Un error no alcanza para saber si se anuló: pudo anularse y perderse la respuesta. Por eso se vuelve a
+   * pedir la venta y se muestra su estado real, así la dueña no sube el stock a mano de más.
+   */
+  private alFallarAnulacion(id: number, error: unknown): void {
+    const sesionVencida = error instanceof HttpErrorResponse && error.status === 401;
+    if (sesionVencida || this.seEstaYendo()) {
+      this.anulando.set(false);
+      this.avisos.mostrarError(ANULACION_INCIERTA_AFUERA);
+      return;
+    }
+    this.api.detalle(id).subscribe({
+      next: (venta) => {
         this.anulando.set(false);
-        this.errorAnulacion.set(mensajeDeError(error));
+        this.venta.set(venta);
+        if (venta.anuladaEn !== null) {
+          this.avisos.mostrar('Venta anulada');
+        } else if (this.seEstaYendo()) {
+          this.avisos.mostrarError(ANULACION_INCIERTA_AFUERA);
+        } else {
+          this.errorAnulacion.set(mensajeDeError(error, NO_SE_ANULO));
+        }
+      },
+      error: () => {
+        this.anulando.set(false);
+        this.errorAnulacion.set(ANULACION_INCIERTA);
+        this.estado.set('error'); // "Reintentar" vuelve a pedir la venta
+        if (this.seEstaYendo()) this.avisos.mostrarError(ANULACION_INCIERTA_AFUERA);
       },
     });
+  }
+
+  /** true si ya salió de la pantalla o está saliendo (la otra puede tardar en descargarse). */
+  private seEstaYendo(): boolean {
+    return this.destruida || this.router.currentNavigation() !== null;
   }
 }

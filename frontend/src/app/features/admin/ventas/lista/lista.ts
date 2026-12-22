@@ -43,6 +43,7 @@ export class Lista {
   private readonly consulta = computed(() => ({
     periodo: this.periodo(),
     recarga: this.recargas(),
+    cambios: this.api.cambios(), // si termina un registro o una anulación con la lista abierta, se recarga
   }));
 
   protected readonly estado = signal<'cargando' | 'listo' | 'error'>('cargando');
@@ -65,14 +66,16 @@ export class Lista {
         tap(() => {
           this.estado.set('cargando');
           this.errorMas.set(false);
+          this.cargandoMas.set(false);
         }),
         switchMap(({ periodo }) =>
           forkJoin({
             pagina: this.api.listar(periodo, 0),
             resumen: this.api.resumen(periodo),
           }).pipe(
-            map((resultado): { pagina: Pagina<VentaTarjeta>; resumen: ResumenVentas } | null =>
-              resultado,
+            map(
+              (resultado): { pagina: Pagina<VentaTarjeta>; resumen: ResumenVentas } | null =>
+                resultado,
             ),
             catchError(() => of(null)),
           ),
@@ -101,19 +104,21 @@ export class Lista {
   }
 
   protected verMas(): void {
-    const periodoPedido = this.periodo();
+    // Cada carga tiene su propia consulta: si cambió, esta página es de una lista que ya no se muestra
+    const consulta = this.consulta();
     this.cargandoMas.set(true);
     this.errorMas.set(false);
 
-    this.api.listar(periodoPedido, this.pagina() + 1).subscribe({
+    this.api.listar(consulta.periodo, this.pagina() + 1).subscribe({
       next: (pagina) => {
+        if (consulta !== this.consulta()) return;
         this.cargandoMas.set(false);
-        if (periodoPedido !== this.periodo()) return;
         this.tarjetas.update((anteriores) => [...anteriores, ...pagina.contenido]);
         this.pagina.set(pagina.pagina);
         this.ultima.set(pagina.ultima);
       },
       error: () => {
+        if (consulta !== this.consulta()) return;
         this.cargandoMas.set(false);
         this.errorMas.set(true);
       },

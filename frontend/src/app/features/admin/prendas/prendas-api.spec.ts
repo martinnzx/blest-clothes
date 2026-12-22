@@ -50,10 +50,10 @@ describe('PrendasApi', () => {
       stock: 5,
     });
 
-    api.cambiarStock(7, 10, 0).subscribe();
+    api.cambiarStock(7, 10, 0, 3).subscribe();
     expect(
       backend.expectOne({ method: 'PUT', url: '/api/admin/prendas/7/variantes/10' }).request.body,
-    ).toEqual({ stock: 0 });
+    ).toEqual({ stock: 0, stockAnterior: 3 });
 
     api.ordenarFotos(7, [3, 1]).subscribe();
     expect(

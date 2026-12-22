@@ -27,4 +27,25 @@ describe('Aviso', () => {
 
     expect(avisos.mensaje()).toBe('Orden guardado');
   });
+
+  it('un error queda hasta que se cierra, aunque aparezca otro aviso', async () => {
+    const fixture = TestBed.createComponent(Aviso);
+    const avisos = TestBed.inject(Avisos);
+
+    avisos.mostrarError('La venta no se registró.');
+    avisos.mostrarError('Otro error.');
+    avisos.mostrar('Stock guardado');
+    await fixture.whenStable();
+    expect(avisos.errores()).toEqual(['La venta no se registró.', 'Otro error.']); // no se pisan
+    const alerta = () => fixture.nativeElement.querySelector('[role=alert]') as HTMLElement | null;
+    expect(alerta()?.textContent).toContain('La venta no se registró.');
+
+    alerta()!.querySelector('button')!.click();
+    await fixture.whenStable();
+    expect(alerta()?.textContent).toContain('Otro error.');
+    alerta()!.querySelector('button')!.click();
+    await fixture.whenStable();
+    expect(alerta()).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('✓ Stock guardado');
+  });
 });

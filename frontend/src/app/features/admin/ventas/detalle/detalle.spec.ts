@@ -148,13 +148,68 @@ describe('Detalle de venta', () => {
 
     backend
       .expectOne({ method: 'POST', url: '/api/admin/ventas/42/anulacion' })
-      .flush(
-        { detail: 'Esta venta ya está anulada.' },
-        { status: 409, statusText: 'Conflict' },
-      );
+      .flush({ detail: 'Esta venta ya está anulada.' }, { status: 409, statusText: 'Conflict' });
+    // Vuelve a pedir la venta y muestra cómo quedó
+    backend
+      .expectOne('/api/admin/ventas/42')
+      .flush(ventaBase({ anuladaEn: '2026-12-21T19:00:00Z' }));
     await estable();
 
-    expect(texto()).toContain('Esta venta ya está anulada.');
+    expect(texto()).toContain('Anulada');
+    expect(texto()).not.toContain('Anular venta');
+  });
+
+  describe('si se corta la conexión al anular', () => {
+    const anular = async () => {
+      crear('42');
+      await estable();
+      backend.expectOne('/api/admin/ventas/42').flush(ventaBase());
+      await estable();
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      [...pantalla().querySelectorAll('button')]
+        .find((b) => b.textContent?.includes('Anular venta'))!
+        .click();
+      await estable();
+      return backend.expectOne({ method: 'POST', url: '/api/admin/ventas/42/anulacion' });
+    };
+    const corte = () => new ProgressEvent('error');
+
+    it('muestra que se anuló si el backend llegó a hacerlo', async () => {
+      (await anular()).error(corte());
+      backend
+        .expectOne('/api/admin/ventas/42')
+        .flush(ventaBase({ anuladaEn: '2026-12-21T19:00:00Z' }));
+      await estable();
+
+      expect(avisos.mensaje()).toBe('Venta anulada');
+      expect(texto()).not.toContain('Anular venta');
+    });
+
+    it('dice que no se anuló si la venta sigue igual', async () => {
+      (await anular()).error(corte());
+      backend.expectOne('/api/admin/ventas/42').flush(ventaBase());
+      await estable();
+
+      expect(texto()).toContain('No se pudo anular la venta');
+      expect(texto()).toContain('Anular venta');
+    });
+
+    it('si tampoco puede consultarla, avisa que no se sabe', async () => {
+      (await anular()).error(corte());
+      backend.expectOne('/api/admin/ventas/42').error(corte());
+      await estable();
+
+      expect(texto()).toContain('No sabemos si la venta se anuló');
+      expect(texto()).toContain('Reintentar');
+    });
+
+    it('si ya salió de la pantalla, el aviso queda visible', async () => {
+      const post = await anular();
+      fixture.destroy();
+      post.error(corte());
+
+      expect(avisos.errores()[0]).toContain('No sabemos si la venta se anuló');
+    });
   });
 
   it('si el backend responde 404 muestra que la venta no existe', async () => {

@@ -39,7 +39,11 @@ import com.blest.ventas.repository.VentaRepository;
 @Service
 public class VentaService {
 
+    /** Ataja errores al escribir el año (0026 en vez de 2026): esa venta no aparecería en ningún período. */
+    static final LocalDate FECHA_MINIMA = LocalDate.of(2020, 1, 1);
+
     static final String FECHA_FUTURA = "La fecha de la venta no puede ser futura.";
+    static final String FECHA_MUY_VIEJA = "Revisá el año de la fecha: no puede ser anterior a 2020.";
     static final String VARIANTE_REPETIDA = "No se puede repetir la misma combinación en una venta.";
     static final String VARIANTE_INEXISTENTE = "Una de las prendas elegidas ya no existe. Quitala de la venta y elegila de nuevo.";
     static final String YA_ANULADA = "Esta venta ya está anulada.";
@@ -68,6 +72,9 @@ public class VentaService {
         LocalDate hoy = ZonaNegocio.hoy(clock);
         if (request.fecha().isAfter(hoy)) {
             throw new DatosInvalidosException(FECHA_FUTURA);
+        }
+        if (request.fecha().isBefore(FECHA_MINIMA)) {
+            throw new DatosInvalidosException(FECHA_MUY_VIEJA);
         }
 
         List<Long> varianteIds = extraerVariantesSinRepetir(request.lineas());

@@ -13,7 +13,11 @@
         role="alert"
         class="flex flex-col gap-3 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
       >
-        <p>No pudimos cargar la venta. Revisá la conexión y probá de nuevo.</p>
+        <p>
+          {{
+            errorAnulacion() ?? 'No pudimos cargar la venta. Revisá la conexión y probá de nuevo.'
+          }}
+        </p>
         <button appBoton variante="peligro" type="button" (click)="cargar()" class="self-start">
           Reintentar
         </button>
@@ -68,7 +72,9 @@
               {{ formatearPrecio(v.total) }}
             </span>
           </div>
-          <div class="flex items-center justify-between border-t border-borde pt-2 text-sm text-tinta-suave">
+          <div
+            class="flex items-center justify-between border-t border-borde pt-2 text-sm text-tinta-suave"
+          >
             <span>Medio de pago</span>
             <span class="text-tinta">{{ textoMedioPago() }}</span>
           </div>
