@@ -60,7 +60,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - **Terminada cuando:** se cumplen CA-6, CA-8, CA-10, CA-12 a CA-14, CA-25 y CA-26 del lado del backend, con `./mvnw verify` en verde.
   - **Resultado (2026-12-21):** `./mvnw verify` en verde (**252** tests de backend, +23: 9 en `VentaServiceTest`, 12 en `RegistrarVentaIntegrationTest` y 2 en `VentaConcurrenteIntegrationTest`). Sin diferencias con el plan; en `LineaVentaRequest.cantidad` se usó `@Digits(integer = 9, fraction = 0)` junto con `@Max(999)` para que `1000` dispare solo el mensaje de tope y no el de entero.
 
-- [ ] **T03: Lista, resumen y detalle.** 💡 🧪
+- [x] **T03: Lista, resumen y detalle.** 💡 🧪
   - **Concepto:** consultas de agregación (`COUNT`, `SUM`, `GROUP BY`) con proyecciones.
   - **Archivos:** crea `ventas/service/Periodo.java`, `ventas/service/VentaConsultaService.java`, `ventas/controller/PeriodoConverter.java`, `ventas/dto/VentaTarjetaResponse.java` y `ResumenVentasResponse.java`. Toca `VentaRepository` y `VentaController`.
   - **Qué hacer:**
@@ -70,6 +70,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     - `GET /{id}`: el detalle, o 404 "No existe la venta".
   - **Cómo se prueba:** `PeriodoTest` (un lunes, un domingo, el día 1, y una semana que cruza de mes) y `ConsultarVentasIntegrationTest`: orden, paginación, cada período, resumen sin anuladas, período vacío, período inválido → 400, 404, y el detalle que conserva nombre y precio después de editar la prenda (CA-19).
   - **Terminada cuando:** se cumplen CA-16 a CA-19 del lado del backend, con `./mvnw verify` en verde.
+  - **Resultado (2026-12-21):** `./mvnw verify` en verde (**265** tests de backend, +13: 5 en `PeriodoTest` y 8 en `ConsultarVentasIntegrationTest`). Sin diferencias con el plan; en `VentaRepository` se agregó `findDetalleConVariantesById` solo para lectura (`GET /{id}`, evita N+1 al armar `prendaId`) manteniendo `findDetalleById` sin variantes para la anulación de la T04.
 
 - [ ] **T04: Anular, y proteger lo vendido.** 💡 🧪
   - **Concepto:** invertir una dependencia con una interfaz, para que `catalogo` no dependa de `ventas`.

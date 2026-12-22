@@ -34,13 +34,13 @@ El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
 El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026-12-21).
 
 Además:
-- **Tests:** 252 de backend y 178 de frontend, en verde.
-- **Git:** el PR #15 está mergeado. La rama en curso es `feature/005-ventas`, con la planificación y la T01 commiteadas (`123d938`) y la T02 implementada (sin commit ni push). `develop` todavía no se pasó a `main`.
+- **Tests:** 265 de backend y 178 de frontend, en verde.
+- **Git:** el PR #15 está mergeado. La rama en curso es `feature/005-ventas`, con la planificación, la T01 (`123d938`) y la T02 (`f2ce420`) commiteadas y la T03 implementada (sin commit ni push). `develop` todavía no se pasó a `main`.
 - **Base local:** hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva).
 
 ### ⭐ Lo primero de la próxima sesión
-**La 005 (registro de ventas) está en implementación (T01 y T02 listas, faltan T03 a T09).** El usuario eligió seguir con la 005 y la 006: no hay apuro por el deploy.
-1. Antigravity sigue con `specs/005-ventas/tasks.md` desde la **T03** (Lista, resumen y detalle), de a una.
+**La 005 (registro de ventas) está en implementación (T01 a T03 listas, faltan T04 a T09).** El usuario eligió seguir con la 005 y la 006: no hay apuro por el deploy.
+1. Antigravity sigue con `specs/005-ventas/tasks.md` desde la **T04** (Anular, y proteger lo vendido), de a una.
 2. Al terminar las 9 tareas, Claude Code hace el `/code-review` y cierra la documentación, igual que en la 004.
 
 ### Después
