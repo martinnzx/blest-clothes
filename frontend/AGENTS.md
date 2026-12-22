@@ -22,7 +22,7 @@ src/app/
 ├── features/      una carpeta por feature (catalogo/, admin/...)
 └── shared/ui/     componentes visuales reutilizables (botones, tarjetas...)
 ```
-- Las pantallas no usan `HttpClient` directo: cada feature tiene su `*-api.ts` (`AdminApi`, `ListasApi`, `PrendasApi`).
+- Las pantallas no usan `HttpClient` directo: cada feature tiene su `*-api.ts` (`DashboardApi`, `ListasApi`, `PrendasApi`).
 - Los errores del backend se muestran con `core/api/errores.ts`: `mensajeDeError` (el `detail` de los 4xx, o un mensaje genérico) y `erroresPorCampo` (los `errores` de un 400, para marcar cada campo).
 - Ayudantes de los tests en `src/testing/`: `jwtDePrueba`, `prendaDePrueba` (admin) y `prendaCatalogo` / `variante` (catálogo público).
 - `shared/precio.ts`: `formatearPrecio` ("$ 18.000"), común al panel y al catálogo.
@@ -48,6 +48,7 @@ src/app/
   - `<input appEntrada>`, que también sirve para `select` y `textarea`;
   - `<button appChip [seleccionado] [tachado]>` (tachado: deshabilitado y tachado, para un talle sin stock);
   - `<app-campo etiqueta para [error]>`, que envuelve al control;
+  - `<app-miniatura [url]>`, la foto cuadrada de 80 px de una prenda, o "Sin foto" si es `null`;
   - `<app-logo>`.
   
   Una pantalla nueva los usa, no repite las clases.

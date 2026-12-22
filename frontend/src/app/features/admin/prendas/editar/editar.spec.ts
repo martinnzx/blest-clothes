@@ -334,22 +334,43 @@ describe('Editar prenda: datos', () => {
   it('si falla cargar las categorías muestra el error y "Reintentar" vuelve a pedir', async () => {
     harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/admin/prendas/nueva');
-    backend
-      .expectOne('/api/admin/categorias')
-      .flush(null, { status: 500, statusText: 'Error' });
+    backend.expectOne('/api/admin/categorias').flush(null, { status: 500, statusText: 'Error' });
     await estable();
 
     expect(texto()).toContain('No pudimos cargar las categorías');
     expect(pantalla().querySelector('#categoria')).toBeNull();
 
     pantalla().querySelector<HTMLButtonElement>('[role=alert] button')!.click();
+    await estable();
+    // Mientras carga lo dice, en vez de mostrar un desplegable vacío
+    const cargando = pantalla().querySelector<HTMLSelectElement>('#categoria')!;
+    expect(cargando.disabled).toBe(true);
+    expect(cargando.textContent).toContain('Cargando categorías…');
+
     backend
       .expectOne('/api/admin/categorias')
       .flush([{ id: 1, nombre: 'Tops', cantidadPrendas: 1 }]);
     await estable();
 
     expect(pantalla().querySelector('[role=alert]')).toBeNull();
-    expect(pantalla().querySelector('#categoria')).not.toBeNull();
+    expect(pantalla().querySelector<HTMLSelectElement>('#categoria')!.disabled).toBe(false);
     expect(texto()).toContain('Tops');
+  });
+
+  it('al editar, si las categorías llegan después que la prenda, queda elegida la suya', async () => {
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/admin/prendas/7');
+    backend.expectOne('/api/admin/prendas/7').flush(prendaDePrueba({ id: 7 }));
+    await consumirSecciones();
+    const { categoria } = prendaDePrueba({ id: 7 });
+
+    backend.expectOne('/api/admin/categorias').flush([
+      { id: categoria.id + 1, nombre: 'Otra', cantidadPrendas: 0 },
+      { id: categoria.id, nombre: categoria.nombre, cantidadPrendas: 1 },
+    ]);
+    await estable();
+
+    const select = pantalla().querySelector<HTMLSelectElement>('#categoria')!;
+    expect(select.selectedOptions[0].textContent).toContain(categoria.nombre);
   });
 });

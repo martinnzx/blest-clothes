@@ -35,6 +35,22 @@ describe('PrendasApi', () => {
     expect(params.get('page')).toBe('2');
   });
 
+  it('avisa en "cambios" al terminar una escritura, bien o mal, y no al leer', () => {
+    api.detalle(7).subscribe();
+    backend.expectOne('/api/admin/prendas/7').flush({});
+    expect(api.cambios()).toBe(0);
+
+    api.cambiarActiva(7, false).subscribe();
+    const pedido = backend.expectOne('/api/admin/prendas/7/activa');
+    expect(api.cambios()).toBe(0); // todavía viaja
+    pedido.flush({});
+    expect(api.cambios()).toBe(1);
+
+    api.borrar(7).subscribe({ error: () => undefined });
+    backend.expectOne('/api/admin/prendas/7').error(new ProgressEvent('error'));
+    expect(api.cambios()).toBe(2);
+  });
+
   it('activar, variantes y fotos van a sus URLs', () => {
     api.cambiarActiva(7, true).subscribe();
     expect(

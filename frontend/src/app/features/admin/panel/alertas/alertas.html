@@ -38,13 +38,7 @@
     </ul>
 
     @if (hayMas()) {
-      <button
-        appBoton
-        variante="secundario"
-        ancho="completo"
-        type="button"
-        (click)="verTodas()"
-      >
+      <button appBoton variante="secundario" ancho="completo" type="button" (click)="verTodas()">
         Ver todas ({{ alertas().length }})
       </button>
     }

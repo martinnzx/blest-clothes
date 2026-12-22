@@ -105,6 +105,7 @@ Tres signals: `datos` (la última respuesta buena, o `null`), `cargando` y `erro
 | no hay | falló | "No pudimos cargar el inicio. Revisá la conexión y probá de nuevo." y "Reintentar" | 20 |
 | hay | cargando | Los datos anteriores, sin parpadeo | 22 |
 | hay | falló | Los datos anteriores y arriba "No pudimos actualizar: estos datos pueden estar viejos." con "Reintentar" | 23 |
+| hay | reintentando después de un fallo | Lo mismo, con el botón en "Actualizando…" hasta que llegue la respuesta (corregido en la T08) | 23 |
 | hay | todo bien | Los datos | — |
 
 "Registrar una venta" y "Cargar una prenda" están fuera de esos estados: se ven siempre.
@@ -113,6 +114,7 @@ Tres signals: `datos` (la última respuesta buena, o `null`), `cargando` y `erro
 - Al crear el componente. Angular lo crea de nuevo cada vez que se entra a `/admin`, así que cubre el CA-21.
 - Cuando `document` pasa a visible (`visibilitychange`).
 - Cuando cambia `VentasApi.cambios()`, como ya hace la lista de ventas.
+- Cuando cambia `PrendasApi.cambios()`, que sube al terminar cualquier cambio de una prenda (agregado en la T08). El stock se guarda al salir del campo: al tocar "Inicio" enseguida, el inicio podía leer antes de que se guardara y dejar la alerta vieja (CA-8).
 - Con "Reintentar".
 
 Todo entra en el mismo `switchMap`, y el error se atrapa **adentro**: si se atrapa afuera, el primer error corta el flujo y no se vuelve a pedir nada. Todo se limpia al salir de la pantalla (`takeUntilDestroyed`). Un 401 lo maneja el interceptor (CA-25).

@@ -74,6 +74,7 @@ export class Editar {
     this.id === null ? 'listo' : 'cargando',
   );
   protected readonly categorias = signal<Categoria[]>([]);
+  protected readonly cargandoCategorias = signal(true);
   protected readonly errorCategorias = signal(false);
 
   protected readonly intentoEnviar = signal(false);
@@ -87,10 +88,17 @@ export class Editar {
   }
 
   protected cargarCategorias(): void {
+    this.cargandoCategorias.set(true);
     this.errorCategorias.set(false);
     this.listasApi.categorias().subscribe({
-      next: (lista) => this.categorias.set(lista),
-      error: () => this.errorCategorias.set(true),
+      next: (lista) => {
+        this.cargandoCategorias.set(false);
+        this.categorias.set(lista);
+      },
+      error: () => {
+        this.cargandoCategorias.set(false);
+        this.errorCategorias.set(true);
+      },
     });
   }
 

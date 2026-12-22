@@ -41,16 +41,25 @@ El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026
 
 El detalle está en `specs/005-ventas/`, y las decisiones en `MEMORY.md` (2026-12-21).
 
+**006, dashboard y alertas de stock bajo** (terminada el 2026-12-22, falta el PR a `develop`):
+- el inicio del panel muestra las prendas activas con 2 unidades o menos, las ventas de hoy y del mes, y las 5 más vendidas del mes, con un solo pedido (`GET /api/admin/dashboard`);
+- se actualiza al entrar, al volver de otra app y al terminar una venta o un cambio de prenda. Si falla, conserva los datos con un aviso;
+- la barra suma "Inicio", y el período de la lista de ventas vive en la URL;
+- T01 a T07 las hizo Antigravity, y la T08, Claude Code: 4 hallazgos, todos corregidos.
+
+El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (2026-12-22).
+
 Además:
-- **Tests:** 291 de backend y 260 de frontend, en verde (build del frontend también en verde).
-- **Git:** el PR #16 está mergeado. La 006 está en curso en `feature/006-dashboard`, creada desde `develop` el 2026-12-22, con la planificación y T01–T07 commiteadas (sin push). `develop` todavía no se pasó a `main`.
-- **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante la prueba manual de la 005.
+- **Tests:** 291 de backend y 263 de frontend, en verde (build del frontend también en verde).
+- **Git:** la 006 está completa en `feature/006-dashboard`, sin push ni PR. `develop` todavía no se pasó a `main`.
+- **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005 y la 006.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Hacer la T08 de la 006 con Claude Code** (`specs/006-dashboard/tasks.md`): `/code-review` de la feature completa, cierre de la documentación (incluyendo proponer la actualización de `frontend/AGENTS.md` por el borrado de `AdminApi` y el alta de `<app-miniatura>`) y PR a `develop`. T01 a T07 (implementación + prueba manual en DevTools a 360/320 px y celular real, incluida "Nueva venta" pendiente de la 005) ya quedaron terminadas y commiteadas.
+1. **Abrir el PR de la 006 a `develop`** y mergearlo con el CI en verde. Después, actualizar `develop` en local.
+2. **Decidir qué sigue, con el MVP completo:** planificar la 007 (ganancia, en el backlog) o preparar el deploy (Fase 6), que necesita antes el límite de intentos de login.
 
 ### Después
-- La 007 (ganancia). El deploy (Fase 6), cuando se quiera publicar; antes va el límite de intentos de login (backlog).
+- La que quede de las dos: la 007 o el deploy.
 - Los pendientes chicos de abajo, por ejemplo Lighthouse con el build de producción y Prettier.
 
 ### Notas técnicas de la 002 (algunas siguen vigentes para la 005)
@@ -108,7 +117,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ✅ (PR #12, 2026-12-18) |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ✅ (PR #15, 2026-12-21) |
 | 005 | Registro de ventas | `specs/005-ventas/` | ✅ (PR #16, 2026-12-21) |
-| 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | 🔨 |
+| 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ✅ (falta el PR, 2026-12-22) |
 
 **Hito:** al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
 

@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { PrendasApi } from '../prendas/prendas-api';
 import { VentasApi } from '../ventas/ventas-api';
 import { Dashboard } from './dashboard-api';
 import { Panel } from './panel';
@@ -87,9 +88,7 @@ describe('Panel de inicio', () => {
 
   it('si falla la carga inicial muestra error sin ceros y "Reintentar" vuelve a pedir', async () => {
     await crear();
-    backend
-      .expectOne('/api/admin/dashboard')
-      .flush(null, { status: 500, statusText: 'Error' });
+    backend.expectOne('/api/admin/dashboard').flush(null, { status: 500, statusText: 'Error' });
     await estable();
 
     expect(texto()).toContain('No pudimos cargar el inicio. Revisá la conexión y probá de nuevo.');
@@ -109,7 +108,9 @@ describe('Panel de inicio', () => {
 
   it('al volver a ser visible recarga sin borrar los datos anteriores y al ocultarse no pide nada', async () => {
     await crear();
-    backend.expectOne('/api/admin/dashboard').flush(dashboard({ hoy: { cantidad: 1, total: 10000 } }));
+    backend
+      .expectOne('/api/admin/dashboard')
+      .flush(dashboard({ hoy: { cantidad: 1, total: 10000 } }));
     await estable();
 
     const espia = vi.spyOn(document, 'visibilityState', 'get');
@@ -136,14 +137,14 @@ describe('Panel de inicio', () => {
 
   it('si falla una recarga conserva los datos con aviso y "Reintentar" actualiza', async () => {
     await crear();
-    backend.expectOne('/api/admin/dashboard').flush(dashboard({ hoy: { cantidad: 1, total: 15000 } }));
+    backend
+      .expectOne('/api/admin/dashboard')
+      .flush(dashboard({ hoy: { cantidad: 1, total: 15000 } }));
     await estable();
 
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
     document.dispatchEvent(new Event('visibilitychange'));
-    backend
-      .expectOne('/api/admin/dashboard')
-      .flush(null, { status: 500, statusText: 'Error' });
+    backend.expectOne('/api/admin/dashboard').flush(null, { status: 500, statusText: 'Error' });
     await estable();
 
     expect(texto()).toContain('No pudimos actualizar: estos datos pueden estar viejos.');
@@ -151,6 +152,13 @@ describe('Panel de inicio', () => {
     tieneBotonesPrincipales();
 
     pantalla().querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
+    await estable();
+    // Mientras viaja, los datos siguen viejos: el aviso no se va
+    expect(texto()).toContain('estos datos pueden estar viejos');
+    const boton = pantalla().querySelector<HTMLButtonElement>('[role="alert"] button')!;
+    expect(boton.textContent).toContain('Actualizando…');
+    expect(boton.disabled).toBe(true);
+
     backend
       .expectOne('/api/admin/dashboard')
       .flush(dashboard({ hoy: { cantidad: 2, total: 30000 } }));
@@ -196,6 +204,29 @@ describe('Panel de inicio', () => {
       .flush(dashboard({ hoy: { cantidad: 1, total: 20000 } }));
     await estable();
     expect(texto()).toContain('$ 20.000');
+  });
+
+  it('se recarga si el stock se termina de guardar con el inicio ya abierto (CA-8)', async () => {
+    // La dueña escribe el stock y toca "Inicio": el PUT sale antes y termina después que el GET
+    TestBed.inject(PrendasApi).cambiarStock(7, 3, 5, 1).subscribe();
+    const guardado = backend.expectOne('/api/admin/prendas/7/variantes/3');
+    await crear();
+    const alerta = {
+      prendaId: 7,
+      nombre: 'Top Morley',
+      portadaUrl: null,
+      variantes: [{ talle: 'S', color: 'Negro', stock: 1 }],
+    };
+    backend.expectOne('/api/admin/dashboard').flush(dashboard({ alertas: [alerta] }));
+    await estable();
+    expect(texto()).toContain('S · Negro: queda 1');
+
+    guardado.flush({});
+    await estable();
+
+    backend.expectOne('/api/admin/dashboard').flush(dashboard({ alertas: [] }));
+    await estable();
+    expect(texto()).toContain('No hay nada para reponer.');
   });
 
   it('al destruir el componente visibilitychange ya no pide nada', async () => {

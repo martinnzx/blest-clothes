@@ -62,9 +62,7 @@ describe('Lista de ventas', () => {
 
   function chipPeriodo(etiqueta: string): HTMLButtonElement {
     const grupo = pantalla().querySelector('[role="group"][aria-label="Período"]')!;
-    return [...grupo.querySelectorAll('button')].find(
-      (b) => b.textContent?.trim() === etiqueta,
-    )!;
+    return [...grupo.querySelectorAll('button')].find((b) => b.textContent?.trim() === etiqueta)!;
   }
 
   function tocarPeriodo(etiqueta: string) {

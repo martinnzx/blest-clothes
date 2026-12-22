@@ -7,14 +7,15 @@ import { Subject, catchError, filter, fromEvent, merge, of, skip, switchMap, tap
 import { formatearPrecio } from '../../../shared/precio';
 import { Boton } from '../../../shared/ui/boton';
 import { Miniatura } from '../../../shared/ui/miniatura';
+import { PrendasApi } from '../prendas/prendas-api';
 import { VentasApi } from '../ventas/ventas-api';
 import { Alertas } from './alertas/alertas';
 import { Dashboard, DashboardApi } from './dashboard-api';
 
 /**
  * El inicio del panel (HU-006.1 a HU-006.5): muestra el estado del negocio en un solo pedido y se
- * actualiza al entrar, al volver de otra app (visibilitychange), al terminar una venta en vuelo y
- * con "Reintentar", conservando los últimos datos buenos mientras refresca.
+ * actualiza al entrar, al volver de otra app (visibilitychange), al terminar una venta o un cambio de
+ * prenda que estaba en vuelo y con "Reintentar", conservando los últimos datos buenos mientras refresca.
  */
 @Component({
   selector: 'app-panel',
@@ -24,6 +25,7 @@ import { Dashboard, DashboardApi } from './dashboard-api';
 export class Panel {
   private readonly api = inject(DashboardApi);
   private readonly ventasApi = inject(VentasApi);
+  private readonly prendasApi = inject(PrendasApi);
   private readonly documento = inject(DOCUMENT);
   private readonly recargas = new Subject<void>();
 
@@ -37,14 +39,16 @@ export class Panel {
       filter(() => this.documento.visibilityState === 'visible'),
     );
     const porCambiosDeVentas$ = toObservable(this.ventasApi.cambios).pipe(skip(1));
+    const porCambiosDePrendas$ = toObservable(this.prendasApi.cambios).pipe(skip(1));
 
     // Todo entra en un solo switchMap: un pedido nuevo cancela el anterior y el catchError adentro
     // evita que un fallo corte las recargas futuras. Si responde 401, el interceptor manda al login.
-    merge(of(undefined), this.recargas, alVolverVisible$, porCambiosDeVentas$)
+    merge(of(undefined), this.recargas, alVolverVisible$, porCambiosDeVentas$, porCambiosDePrendas$)
       .pipe(
         tap(() => {
           this.cargando.set(true);
-          this.error.set(false);
+          // Con datos en pantalla el aviso sigue hasta que lleguen los nuevos: todavía son viejos (CA-23)
+          if (this.datos() === null) this.error.set(false);
         }),
         switchMap(() => this.api.obtener().pipe(catchError(() => of(null)))),
         takeUntilDestroyed(),

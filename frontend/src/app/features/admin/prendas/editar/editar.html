@@ -104,6 +104,11 @@
                 Reintentar
               </button>
             </div>
+          } @else if (cargandoCategorias()) {
+            <!-- Mismo alto que el de verdad: el formulario no salta cuando llegan las categorías -->
+            <select appEntrada id="categoria" disabled>
+              <option>Cargando categorías…</option>
+            </select>
           } @else {
             <select
               appEntrada

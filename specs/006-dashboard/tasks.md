@@ -1,6 +1,6 @@
 # Tasks 006: Dashboard y alertas de stock bajo
 
-**Estado:** 🔨 en curso (T01–T07 listas, falta code review y cierre T08, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
+**Estado:** ✅ T01 a T08 terminadas (2026-12-22), falta el PR a `develop` · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
 
 T01 a T07 las hace **Antigravity**, de a una, con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. preguntarle al usuario qué conceptos de la tarea no conoce, y explicarlos en el chat cuando dé el sí;
@@ -140,7 +140,14 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
       2. Con el backend apagado, en `/admin/prendas/nueva` la carga de categorías fallaba en silencio dejando el desplegable vacío: agregado manejo de error con aviso y botón "Reintentar" en `prendas/editar/editar.ts` y `.html` (+1 test en `editar.spec.ts`), manteniendo el botón "Crear prenda" habilitado por UX de formularios.
     - `npm test`: 260 tests en verde; `npm run build`: verde.
 
-- [ ] **T08: Code review y cierre** (Claude Code).
+- [x] **T08: Code review y cierre** (Claude Code).
   - **Archivos:** los que toquen los hallazgos, y la documentación.
   - **Qué hacer:** `/code-review` de la feature completa; resolver los hallazgos con el usuario; actualizar `tasks.md`, `specs/roadmap.md`, `MEMORY.md` y la memoria de Claude Code, y abrir el PR a `develop` cuando el usuario lo pida. `frontend/AGENTS.md` nombra a `AdminApi`, que se borra en la T04, y no menciona `<app-miniatura>`: proponerle al usuario el cambio, porque ese archivo no se edita sin su pedido.
   - **Terminada cuando:** se cumple la definición de terminado de la constitution §6.
+  - **Resultado (2026-12-22):** `/code-review` de la feature completa, incluidos los dos arreglos de la T07: 1 hallazgo importante. Se sumaron 3 menores de la lectura del código. Los cuatro, corregidos:
+    1. **Alerta vieja después de reponer (CA-8, importante; venía del plan).** El stock se guarda al salir del campo: al tocar "Inicio" enseguida, el inicio podía leer antes que el guardado, y nada lo recargaba. Ahora `PrendasApi` tiene `cambios`, igual que `VentasApi`, y el inicio se recarga cuando termina cualquier cambio de una prenda.
+    2. **El aviso de datos viejos desaparecía al tocar "Reintentar"**, con los datos todavía viejos. Ahora sigue hasta que llega la respuesta, con el botón en "Actualizando…".
+    3. **Al reintentar las categorías en "Nueva prenda", el desplegable aparecía vacío.** Ahora dice "Cargando categorías…", también en la primera carga.
+    4. **Formato:** Prettier en los archivos de la 006 que no lo cumplían. `styles.css` ya venía sin formatear y no se tocó.
+    - `frontend/AGENTS.md` actualizado con el sí del usuario: `DashboardApi` en lugar de `AdminApi`, y `<app-miniatura>`.
+    - Tests: 291 de backend y **263** de frontend (+3), y `npm run build`, en verde. Las correcciones 1 a 3 están cubiertas por tests, pero no se volvieron a probar en el celular.

@@ -4,6 +4,27 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-22: Cierre de la 006 (dashboard)
+
+- **La 006 quedó terminada**, y con ella el MVP. T01 a T07 las hizo Antigravity; la T08 (code review, sus arreglos y el cierre), Claude Code.
+- **`PrendasApi` avisa cuando termina un cambio** (`cambios`), igual que `VentasApi`, y el inicio del panel se recarga (T08).
+  *Motivo:* el stock se guarda al salir del campo, así que el pedido puede seguir viajando cuando la dueña ya está en el inicio. Sin el aviso, la alerta quedaba con el número viejo.
+- **Una pantalla que muestra datos que se cambian en otra tiene que recargarse cuando ese cambio termina, no solo al entrar.**
+  *Motivo:* el plan de la 006 lo preveía para las ventas y se olvidó del stock. Tenerlo en cuenta en los próximos planes.
+- **`input[type='date']` lleva `appearance: none` en `styles.css`** (T07).
+  *Motivo:* en el celular real, su ancho mínimo nativo desbordaba la pantalla de "Nueva venta". DevTools no lo muestra.
+
+## 2026-12-22: Plan de la 006 (dashboard)
+
+- **Un solo endpoint, `GET /api/admin/dashboard`, calculado en el momento.** Sin migraciones ni dependencias nuevas.
+  *Motivo:* con un pedido por sección habría cuatro estados de carga y de error, y con mala señal la pantalla quedaría a medias.
+- **El inicio se actualiza al volver de otra app (`visibilitychange`), y si falla conserva los datos anteriores con un aviso.**
+  *Motivo:* el celular deja la página dormida, y al día siguiente "Hoy" mostraría las ventas de ayer.
+- **El período de la lista de ventas pasa a la URL** (`/admin/ventas?periodo=mes`), como los filtros del catálogo.
+  *Motivo:* las tarjetas del inicio la abren ya filtrada, y recargar o volver atrás conserva el período.
+- **Se quita el saludo con el email del inicio** y se borra `AdminApi` del frontend. El endpoint `/api/admin/me` queda.
+  *Motivo:* era otro pedido, con su propio error, solo para mostrar el email.
+
 ## 2026-12-22: Spec de la 006 (dashboard)
 
 - **Stock bajo es 2 unidades o menos por variante**, con el mismo número para todas las prendas.
@@ -17,17 +38,6 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 - **Primero van las prendas por agotarse (1 o 2 unidades) y después las agotadas.**
   *Motivo:* las agotadas viejas se acumulan y taparían lo que todavía se puede reponer a tiempo.
 - **Se quita "Ver mis prendas" del inicio.** *Motivo:* "Prendas" ya está en la barra.
-
-## 2026-12-22: Plan de la 006 (dashboard)
-
-- **Un solo endpoint, `GET /api/admin/dashboard`, calculado en el momento.** Sin migraciones ni dependencias nuevas.
-  *Motivo:* con un pedido por sección habría cuatro estados de carga y de error, y con mala señal la pantalla quedaría a medias.
-- **El inicio se actualiza al volver de otra app (`visibilitychange`), y si falla conserva los datos anteriores con un aviso.**
-  *Motivo:* el celular deja la página dormida, y al día siguiente "Hoy" mostraría las ventas de ayer.
-- **El período de la lista de ventas pasa a la URL** (`/admin/ventas?periodo=mes`), como los filtros del catálogo.
-  *Motivo:* las tarjetas del inicio la abren ya filtrada, y recargar o volver atrás conserva el período.
-- **Se quita el saludo con el email del inicio** y se borra `AdminApi` del frontend. El endpoint `/api/admin/me` queda.
-  *Motivo:* era otro pedido, con su propio error, solo para mostrar el email.
 
 ## 2026-12-21: Cierre de la 005 (registro de ventas)
 

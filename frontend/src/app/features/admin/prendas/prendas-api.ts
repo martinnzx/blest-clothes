@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Service, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Service, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 
 import { Pagina } from '../../../core/api/pagina';
 
@@ -67,6 +67,14 @@ const URL = '/api/admin/prendas';
 export class PrendasApi {
   private readonly http = inject(HttpClient);
 
+  private readonly _cambios = signal(0);
+  /**
+   * Sube cada vez que termina un cambio en una prenda, sus variantes o sus fotos, bien o mal (si falló,
+   * igual puede haberse guardado). El inicio del panel la mira: el stock se guarda al salir del campo, así
+   * que el pedido puede seguir viajando cuando la dueña ya está en otra pantalla (CA-8 de la 006).
+   */
+  readonly cambios = this._cambios.asReadonly();
+
   /** Una página del listado. Solo viajan los filtros que tienen valor. */
   listar(filtros: FiltrosPrendas, pagina: number): Observable<Pagina<PrendaTarjeta>> {
     let params = new HttpParams().set('page', pagina);
@@ -81,21 +89,21 @@ export class PrendasApi {
   }
 
   crear(datos: DatosPrenda): Observable<PrendaDetalle> {
-    return this.http.post<PrendaDetalle>(URL, datos);
+    return this.alTerminar(this.http.post<PrendaDetalle>(URL, datos));
   }
 
   editar(id: number, datos: DatosPrenda): Observable<PrendaDetalle> {
-    return this.http.put<PrendaDetalle>(`${URL}/${id}`, datos);
+    return this.alTerminar(this.http.put<PrendaDetalle>(`${URL}/${id}`, datos));
   }
 
   /** 409 con lo que le falta si no se puede activar (CA-24). */
   cambiarActiva(id: number, activa: boolean): Observable<PrendaDetalle> {
-    return this.http.put<PrendaDetalle>(`${URL}/${id}/activa`, { activa });
+    return this.alTerminar(this.http.put<PrendaDetalle>(`${URL}/${id}/activa`, { activa }));
   }
 
   /** Solo prendas inactivas; si está activa, 409 (CA-27). */
   borrar(id: number): Observable<void> {
-    return this.http.delete<void>(`${URL}/${id}`);
+    return this.alTerminar(this.http.delete<void>(`${URL}/${id}`));
   }
 
   // ---- Variantes ----
@@ -106,7 +114,9 @@ export class PrendasApi {
     colorId: number,
     stock: number,
   ): Observable<Variante> {
-    return this.http.post<Variante>(`${URL}/${prendaId}/variantes`, { talleId, colorId, stock });
+    return this.alTerminar(
+      this.http.post<Variante>(`${URL}/${prendaId}/variantes`, { talleId, colorId, stock }),
+    );
   }
 
   /** stockAnterior es el que se ve en pantalla: si ya no es el actual, 409 (no se pisa una venta). */
@@ -116,14 +126,16 @@ export class PrendasApi {
     stock: number,
     stockAnterior: number,
   ): Observable<Variante> {
-    return this.http.put<Variante>(`${URL}/${prendaId}/variantes/${varianteId}`, {
-      stock,
-      stockAnterior,
-    });
+    return this.alTerminar(
+      this.http.put<Variante>(`${URL}/${prendaId}/variantes/${varianteId}`, {
+        stock,
+        stockAnterior,
+      }),
+    );
   }
 
   quitarVariante(prendaId: number, varianteId: number): Observable<void> {
-    return this.http.delete<void>(`${URL}/${prendaId}/variantes/${varianteId}`);
+    return this.alTerminar(this.http.delete<void>(`${URL}/${prendaId}/variantes/${varianteId}`));
   }
 
   // ---- Fotos ----
@@ -132,16 +144,21 @@ export class PrendasApi {
   subirFoto(prendaId: number, foto: Blob): Observable<Foto> {
     const formulario = new FormData();
     formulario.append('archivo', foto, 'foto.jpg');
-    return this.http.post<Foto>(`${URL}/${prendaId}/fotos`, formulario);
+    return this.alTerminar(this.http.post<Foto>(`${URL}/${prendaId}/fotos`, formulario));
   }
 
   /** Manda todos los ids en el orden nuevo; la primera pasa a ser la portada (CA-20). */
   ordenarFotos(prendaId: number, ids: number[]): Observable<Foto[]> {
-    return this.http.put<Foto[]>(`${URL}/${prendaId}/fotos/orden`, { ids });
+    return this.alTerminar(this.http.put<Foto[]>(`${URL}/${prendaId}/fotos/orden`, { ids }));
   }
 
   borrarFoto(prendaId: number, fotoId: number): Observable<void> {
-    return this.http.delete<void>(`${URL}/${prendaId}/fotos/${fotoId}`);
+    return this.alTerminar(this.http.delete<void>(`${URL}/${prendaId}/fotos/${fotoId}`));
+  }
+
+  private alTerminar<T>(pedido: Observable<T>): Observable<T> {
+    const termino = () => this._cambios.update((n) => n + 1);
+    return pedido.pipe(tap({ next: termino, error: termino }));
   }
 }
 

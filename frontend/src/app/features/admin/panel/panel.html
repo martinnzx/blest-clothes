@@ -15,9 +15,10 @@
           variante="secundario"
           type="button"
           (click)="reintentar()"
+          [disabled]="cargando()"
           class="self-start"
         >
-          Reintentar
+          {{ cargando() ? 'Actualizando…' : 'Reintentar' }}
         </button>
       </div>
     }
