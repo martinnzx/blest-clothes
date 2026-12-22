@@ -25,7 +25,7 @@ Ya están en `develop`, con el CI en verde:
 
 El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
 
-**004, botón de WhatsApp** (PR #15 a `develop`, abierto el 2026-12-21):
+**004, botón de WhatsApp** (PR #15, mergeado el 2026-12-21):
 - en el detalle, "Consultar por WhatsApp" abre `wa.me` con un mensaje que lleva el nombre, el precio, el talle y el color elegidos y el link de la prenda; sin stock dice "Consultar si vuelve a entrar";
 - el pie del catálogo tiene "Escribinos por WhatsApp", con un mensaje general (no aparece en el admin);
 - el número (`5493885255830`) y los textos viven en `frontend/src/app/features/catalogo/whatsapp.ts`;
@@ -35,19 +35,16 @@ El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026
 
 Además:
 - **Tests:** 218 de backend y 178 de frontend, en verde.
-- **Git:** `feature/004-whatsapp` está pusheada, con el PR #15 a `develop` abierto. Falta que el CI dé verde y que el usuario lo mergee. `develop` todavía no se pasó a `main`.
+- **Git:** el PR #15 está mergeado. La rama en curso es `feature/005-ventas`, con la planificación de la 005 commiteada y sin pushear. `develop` todavía no se pasó a `main`.
 - **Base local:** hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva).
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Mergear el PR #15** si el CI está en verde, y actualizar `develop` en local (`git switch develop`, `git pull`).
-2. **Con la 004 en `develop`, la app ya se puede usar con clientas reales.** Elegir con el usuario cómo seguir:
-   - **la 005 (registro de ventas):** rama nueva `feature/005-ventas` desde `develop`, y Claude Code escribe `spec.md`, `plan.md` y `tasks.md`, cada uno aprobado antes del siguiente. Ver abajo las "Notas técnicas de la 002" (variantes y ventas);
-   - **o publicar primero:** el deploy (Fase 6) y el límite de intentos de login (backlog), y después el PR de `develop` a `main` con la etiqueta `v0.1.0`.
-
-El flujo con dos agentes funcionó bien en la 004 (ver `MEMORY.md`), así que se repite igual: Claude Code planifica y revisa, y Antigravity implementa de a una tarea.
+**La 005 (registro de ventas) tiene la spec, el plan y las tareas aprobados. Falta implementarla.** El usuario eligió seguir con la 005 y la 006: no hay apuro por el deploy.
+1. Antigravity implementa `specs/005-ventas/tasks.md` (9 tareas), de a una, empezando por la T01.
+2. Al terminar, Claude Code hace el `/code-review` y cierra la documentación, igual que en la 004.
 
 ### Después
-- Siguen la 005 (registro de ventas) y la 006 (dashboard), y el deploy (Fase 6) cuando se quiera publicar.
+- La 006 (dashboard) y la 007 (ganancia). El deploy (Fase 6), cuando se quiera publicar; antes va el límite de intentos de login (backlog).
 - Los pendientes chicos de abajo, por ejemplo Lighthouse con el build de producción y Prettier.
 
 ### Notas técnicas de la 002 (algunas siguen vigentes para la 005)
@@ -104,7 +101,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | ✅ (PR #10, 2026-12-18) |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ✅ (PR #12, 2026-12-18) |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ✅ (PR #15, 2026-12-21) |
-| 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |
+| 005 | Registro de ventas | `specs/005-ventas/` | 🔨 |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ⬜ |
 
 **Hito:** al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
@@ -122,5 +119,5 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 - Preview linda al compartir el link de una prenda (Open Graph)
 - PWA (instalar la app en el celular)
 - Varios usuarios admin
-- Precio de costo de cada prenda (para calcular la ganancia en el dashboard)
+- **007, ganancia** (pedida por el usuario el 2026-12-21, para después de la 006): precio de costo de cada prenda y ganancia por venta y por mes. Cada venta tiene que guardar el costo del momento, como ya hace con el precio. Las ventas anteriores a la 007 no van a tener ese dato: decidir en su spec si se estiman o quedan afuera.
 - Límite de intentos de login (bloqueo temporal tras varios fallos). **Hacerlo antes del deploy (Fase 6).**

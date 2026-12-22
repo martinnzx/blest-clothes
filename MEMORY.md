@@ -4,6 +4,25 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-21: Qué sigue después de la 004 (ventas, dashboard y ganancia)
+
+- **Se siguen la 005 (ventas) y la 006 (dashboard) antes del deploy.**
+  *Motivo:* no hay apuro por publicar, y hoy la dueña no tiene registro de lo que vende: está todo en su cabeza.
+- **El total de una venta se puede cambiar a mano, y el medio de pago (efectivo o transferencia) es opcional.**
+  *Motivo:* el registro tiene que coincidir con lo que se cobró, también cuando hay un descuento, sin sumar pasos obligatorios.
+- **La fecha de una venta se puede elegir**: por defecto hoy, puede ser anterior y nunca futura. El stock baja al cargarla, no en esa fecha.
+  *Motivo:* la dueña suele estar ocupada y puede cargar la venta otro día. Con la fecha fija, los totales por día y por mes quedarían mal.
+- **Una variante con ventas no se puede quitar: queda con stock 0.** Las que nunca se vendieron se quitan como siempre.
+  *Motivo:* si se borrara, al anular la venta no habría a dónde devolver el stock.
+- **El stock se baja de dos formas, cada una para lo suyo:** las ventas desde Ventas, y a mano solo para reponer o corregir. Al bajarlo a mano, un aviso pregunta si fue una venta (CA-27).
+  *Motivo:* la edición a mano hace falta para reponer y para ajustar a lo que hay de verdad, pero usar las dos para una misma venta descuenta dos veces. Pedir un motivo y guardar los movimientos se descartó por ahora: suma una tabla y un paso a cada cambio.
+- **Las ventas usan el bloqueo pesimista de la 002**, sobre las prendas y siempre por id ascendente.
+  *Motivo:* es el mismo candado que la edición de stock, y el orden fijo evita que dos ventas se traben entre sí.
+- **Cada venta lleva una clave de idempotencia** (un UUID con índice único).
+  *Motivo:* si se corta la conexión después de guardar, reintentar no registra la venta ni descuenta el stock dos veces.
+- **La ganancia va en una feature futura (007)**, después de la 006.
+  *Motivo:* le permite a la dueña controlar el negocio, pero necesita cargar el precio de costo de cada prenda. Se deja afuera de la 005 para no agrandarla.
+
 ## 2026-12-21: Cierre de la 004 y primera feature con dos agentes
 
 - **La 004 (botón de WhatsApp) quedó terminada**: T01 a T04 implementadas por Antigravity, probadas en un celular de verdad, y el `/code-review` de Claude Code no tuvo hallazgos. Va a `develop` con el PR #15. Con ella, la app ya se puede usar con clientas reales.
