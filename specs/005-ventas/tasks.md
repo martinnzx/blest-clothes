@@ -72,7 +72,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - **Terminada cuando:** se cumplen CA-16 a CA-19 del lado del backend, con `./mvnw verify` en verde.
   - **Resultado (2026-12-21):** `./mvnw verify` en verde (**265** tests de backend, +13: 5 en `PeriodoTest` y 8 en `ConsultarVentasIntegrationTest`). Sin diferencias con el plan; en `VentaRepository` se agregó `findDetalleConVariantesById` solo para lectura (`GET /{id}`, evita N+1 al armar `prendaId`) manteniendo `findDetalleById` sin variantes para la anulación de la T04.
 
-- [ ] **T04: Anular, y proteger lo vendido.** 💡 🧪
+- [x] **T04: Anular, y proteger lo vendido.** 💡 🧪
   - **Concepto:** invertir una dependencia con una interfaz, para que `catalogo` no dependa de `ventas`.
   - **Archivos:** crea `catalogo/service/VariantesVendidas.java` y `ventas/service/VariantesVendidasEnVentas.java`. Toca `VentaRepository`, `VentaService`, `VentaController` y `catalogo/service/PrendaService.java`, con sus tests.
   - **Qué hacer:**
@@ -85,10 +85,11 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
       - `quitarVariante`, si se vendió (antes del control de la última variante): "Esta variante tiene ventas, así que no se puede quitar. Dejá su stock en 0.".
   - **Cómo se prueba:** en `VentaServiceTest`, anular y anular dos veces. En `PrendaServiceTest`, sumar el doble de `VariantesVendidas` y los dos casos nuevos. `AnularVentaIntegrationTest`: el stock vuelve, el resumen baja, la venta sigue en la lista, 409 la segunda vez, 404, y los 409 al borrar una prenda y quitar una variante vendidas (también con la venta anulada). Una variante que nunca se vendió se sigue pudiendo quitar.
   - **Terminada cuando:** se cumplen CA-21 a CA-24 del lado del backend, y `./mvnw verify` está en verde. En `catalogo` no hay ningún `import com.blest.ventas`.
+  - **Resultado (2026-12-21):** `./mvnw verify` en verde (**275** tests de backend, +10: 3 en `VentaServiceTest`, 2 en `PrendaServiceTest` y 5 en `AnularVentaIntegrationTest`). Verificado que `catalogo` no tiene ningún `import com.blest.ventas`. Sin diferencias con el plan; el backend de la 005 quedó completo.
 
 ## Frontend
 
-- [ ] **T05: API, fechas y la lógica de la venta en curso.** 🧪
+- [x] **T05: API, fechas y la lógica de la venta en curso.** 🧪
   - **Archivos:** crea `features/admin/ventas/ventas-api.ts`, `features/admin/ventas/venta-en-curso.ts` y `shared/fecha.ts`, cada uno con su `.spec.ts`.
   - **Qué hacer:**
     - `ventas-api.ts`: `@Service()` con `registrar`, `listar(periodo, pagina)`, `resumen(periodo)`, `detalle(id)` y `anular(id)`, y las interfaces de las respuestas. Mismo estilo que `prendas-api.ts`;
@@ -101,8 +102,9 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
       - `aPedido()`: el cuerpo del POST.
   - **Cómo se prueba:** todas las reglas anteriores; en `fecha.spec.ts`, `2026-12-22T01:00:00Z` da `2026-12-21`.
   - **Terminada cuando:** `npm test` está en verde.
+  - **Resultado (2026-12-21):** `npm test` en verde (**193** tests de frontend en 33 archivos, +15: 3 en `fecha.spec.ts`, 3 en `ventas-api.spec.ts` y 9 en `venta-en-curso.spec.ts`). Sin diferencias con el plan.
 
-- [ ] **T06: Pantalla "Nueva venta".** 🧪 📱
+- [x] **T06: Pantalla "Nueva venta".** 🧪 📱
   - **Archivos:** crea `features/admin/ventas/nueva/nueva.ts`, `nueva.html` y `nueva.spec.ts`. Toca `app.routes.ts` (`ventas/nueva`, lazy, con título "Nueva venta · Blest Clothes").
   - **Qué hacer** (plan: "Pantalla Nueva venta"):
     - buscador con `debounceTime(300)` y `switchMap` sobre `PrendasApi.listar`, como en `prendas/lista/lista.ts`, con los estados cargando, error y sin resultados. No filtrar por activas (RN-5);
@@ -114,6 +116,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     - si falla, conservar todo. Un 4xx muestra `mensajeDeError`. Un error de conexión o 5xx muestra "No sabemos si la venta se registró. Volvé a tocar Confirmar: no se va a duplicar. Antes de cambiar algo, revisá la lista de ventas.".
   - **Cómo se prueba:** agregar desde el buscador, combinación sin stock, dos prendas, cuerpo del POST, un solo pedido con doble toque, 409 que conserva las líneas, reintento con la misma clave después de un error de red. A 360 px: sin scroll horizontal y usable con una mano.
   - **Terminada cuando:** se cumplen CA-2 a CA-13, CA-25 y CA-26 en la pantalla, con `npm test` y `npm run build` en verde.
+  - **Resultado (2026-12-21):** `npm test` (**200** tests de frontend en 34 archivos, +7 en `nueva.spec.ts`) y `npm run build` en verde (chunk lazy `nueva`). Sin diferencias con el plan; prueba visual a 360 px se completa junto con el resto en la T09.
 
 - [ ] **T07: Lista, detalle, anular y navegación.** 🧪 📱
   - **Archivos:** crea `features/admin/ventas/lista/` y `features/admin/ventas/detalle/` (`.ts`, `.html` y `.spec.ts`). Toca `app.routes.ts`, `features/admin/layout/layout.html`, `features/admin/panel/panel.html`, `nueva.ts` y los tests afectados.

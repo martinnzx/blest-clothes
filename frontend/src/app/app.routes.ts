@@ -45,6 +45,11 @@ export const routes: Routes = [
         loadComponent: editarPrenda,
       },
       {
+        path: 'ventas/nueva',
+        title: 'Nueva venta · Blest Clothes',
+        loadComponent: () => import('./features/admin/ventas/nueva/nueva').then((m) => m.Nueva),
+      },
+      {
         path: 'listas',
         title: 'Listas · Blest Clothes',
         loadComponent: () => import('./features/admin/listas/listas').then((m) => m.Listas),
