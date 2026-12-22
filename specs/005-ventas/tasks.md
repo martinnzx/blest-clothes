@@ -37,7 +37,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - **Terminada cuando:** la app arranca (`ddl-auto: validate` acepta las entidades) y `./mvnw verify` está en verde.
   - **Resultado (2026-12-21):** `./mvnw verify` en verde (**229** tests de backend, +11: 4 en `VarianteTest` y 7 en `VentaRepositoryIntegrationTest`). La app arranca con `ddl-auto: validate` validando la `V4` y las nuevas entidades. Sin diferencias con el plan; como guarda defensiva, `Variante.descontar`/`reponer` rechazan cantidades ≤ 0 con `IllegalArgumentException` y `Venta.anular` lanza `IllegalStateException` si ya estaba anulada.
 
-- [ ] **T02: Registrar una venta.** 💡 🧪
+- [x] **T02: Registrar una venta.** 💡 🧪
   - **Conceptos:** bloqueo pesimista y deadlocks; idempotencia; "hoy" según la zona horaria.
   - **Archivos:** crea `shared/ZonaNegocio.java`; `ventas/dto/VentaRequest.java`, `LineaVentaRequest.java` y `VentaDetalleResponse.java`; `ventas/service/VentaService.java`; `ventas/controller/VentaController.java`.
   - **Qué hacer:**
@@ -58,6 +58,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     - `RegistrarVentaIntegrationTest`: 201 y stock descontado; total distinto del subtotal; 400 por cada validación; 409 con dos líneas sin stock, y ninguna variante descontada; misma clave dos veces → 201, 200 y un solo descuento; sin token → 401;
     - `VentaConcurrenteIntegrationTest`, **sin** `@Transactional` y con limpieza en `@AfterEach` (`detalle_venta`, `venta` y `prenda`, en ese orden; ver `BloqueoPrendaIntegrationTest`): dos hilos venden la última unidad → una venta, un `ConflictoException` y stock 0; dos hilos con la misma clave → una venta y un solo descuento.
   - **Terminada cuando:** se cumplen CA-6, CA-8, CA-10, CA-12 a CA-14, CA-25 y CA-26 del lado del backend, con `./mvnw verify` en verde.
+  - **Resultado (2026-12-21):** `./mvnw verify` en verde (**252** tests de backend, +23: 9 en `VentaServiceTest`, 12 en `RegistrarVentaIntegrationTest` y 2 en `VentaConcurrenteIntegrationTest`). Sin diferencias con el plan; en `LineaVentaRequest.cantidad` se usó `@Digits(integer = 9, fraction = 0)` junto con `@Max(999)` para que `1000` dispare solo el mensaje de tope y no el de entero.
 
 - [ ] **T03: Lista, resumen y detalle.** 💡 🧪
   - **Concepto:** consultas de agregación (`COUNT`, `SUM`, `GROUP BY`) con proyecciones.
