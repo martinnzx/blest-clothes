@@ -1,6 +1,6 @@
 # Tasks 005: Registro de ventas
 
-**Estado:** ✅ T01 a T10 terminadas (2026-12-21); falta el PR · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/005-ventas`
+**Estado:** ✅ terminada (2026-12-21), [PR #16](https://github.com/martinnzx/blest-clothes/pull/16) a `develop` · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/005-ventas`
 
 Las implementa **Antigravity**, de a una, con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. preguntarle al usuario qué conceptos de la tarea no conoce, y explicarlos en el chat cuando dé el sí;

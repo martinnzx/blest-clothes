@@ -4,6 +4,12 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-21: Cierre de la 005 (registro de ventas)
+
+- **La 005 quedó terminada** y va a `develop` con el PR #16. T01 a T09 las implementó Antigravity; la T10 (los hallazgos de los code reviews), Claude Code, a pedido del usuario.
+- **Las próximas specs y planes tienen que decir qué pasa cuando algo falla a mitad de camino:** se corta la conexión, se sale de la pantalla, se recarga la página o los datos cambiaron en otro lado.
+  *Motivo:* la prueba manual no encontró nada, pero tres code reviews encontraron 20 errores, casi todos de esos casos. Varios podían duplicar una venta, y los más graves venían del plan.
+
 ## 2026-12-21: Qué sigue después de la 004 (ventas, dashboard y ganancia)
 
 - **Se siguen la 005 (ventas) y la 006 (dashboard) antes del deploy.**
