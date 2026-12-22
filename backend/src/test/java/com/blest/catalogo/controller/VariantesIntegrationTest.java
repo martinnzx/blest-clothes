@@ -39,6 +39,9 @@ class VariantesIntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private jakarta.persistence.EntityManager entityManager;
+
     private Long prendaId;
     private String url;
 
@@ -114,10 +117,34 @@ class VariantesIntegrationTest {
         Long varianteId = agregar("M", "Blanco", "5");
 
         enviar(put(url + "/" + varianteId), """
-                {"stock": 0}
+                {"stock": 0, "stockAnterior": 5}
                 """)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stock").value(0));
+    }
+
+    @Test
+    void siElStockYaCambioNoLoPisa() throws Exception { // una venta entró con la pantalla de la prenda abierta
+        Long varianteId = agregar("M", "Blanco", "5");
+        jdbc.update("UPDATE variante SET stock = 3 WHERE id = ?", varianteId);
+        entityManager.clear(); // el test comparte la transacción: sin esto, JPA seguiría viendo el 5
+
+        enviar(put(url + "/" + varianteId), """
+                {"stock": 10, "stockAnterior": 5}
+                """)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("ahora es 3")));
+    }
+
+    @Test
+    void sinElStockAnteriorDa400() throws Exception {
+        Long varianteId = agregar("M", "Blanco", "5");
+
+        enviar(put(url + "/" + varianteId), """
+                {"stock": 10}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.stockAnterior").exists());
     }
 
     @Test
@@ -130,7 +157,7 @@ class VariantesIntegrationTest {
                 """, Long.class);
 
         enviar(put("/api/admin/prendas/" + otraPrenda + "/variantes/" + varianteId), """
-                {"stock": 1}
+                {"stock": 1, "stockAnterior": 5}
                 """)
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("No existe la variante"));

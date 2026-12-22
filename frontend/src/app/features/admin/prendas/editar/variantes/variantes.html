@@ -63,6 +63,23 @@
         @if (erroresFila()[variante.id]; as error) {
           <p role="alert" class="mt-2 text-sm text-error">{{ error }}</p>
         }
+        @if (stockAnteriorAlBajar()[variante.id]; as anterior) {
+          <div
+            role="status"
+            class="mt-2 flex flex-col gap-1 rounded-lg bg-alerta-suave px-3 py-2 text-sm text-alerta"
+          >
+            <p>
+              ¿Fue una venta? Volvé a poner {{ anterior }} y registrala en Ventas: el stock baja
+              solo.
+            </p>
+            <a
+              routerLink="/admin/ventas/nueva"
+              class="self-start font-medium underline underline-offset-4"
+            >
+              Ir a Nueva venta
+            </a>
+          </div>
+        }
       </li>
     }
   </ul>

@@ -4,6 +4,41 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-21: Cierre de la 005 (registro de ventas)
+
+- **La 005 quedó terminada** y va a `develop` con el PR #16. T01 a T09 las implementó Antigravity; la T10 (los hallazgos de los code reviews), Claude Code, a pedido del usuario.
+- **Las próximas specs y planes tienen que decir qué pasa cuando algo falla a mitad de camino:** se corta la conexión, se sale de la pantalla, se recarga la página o los datos cambiaron en otro lado.
+  *Motivo:* la prueba manual no encontró nada, pero tres code reviews encontraron 20 errores, casi todos de esos casos. Varios podían duplicar una venta, y los más graves venían del plan.
+
+## 2026-12-21: Qué sigue después de la 004 (ventas, dashboard y ganancia)
+
+- **Se siguen la 005 (ventas) y la 006 (dashboard) antes del deploy.**
+  *Motivo:* no hay apuro por publicar, y hoy la dueña no tiene registro de lo que vende: está todo en su cabeza.
+- **El total de una venta se puede cambiar a mano, y el medio de pago (efectivo o transferencia) es opcional.**
+  *Motivo:* el registro tiene que coincidir con lo que se cobró, también cuando hay un descuento, sin sumar pasos obligatorios.
+- **La fecha de una venta se puede elegir**: por defecto hoy, puede ser anterior y nunca futura. El stock baja al cargarla, no en esa fecha.
+  *Motivo:* la dueña suele estar ocupada y puede cargar la venta otro día. Con la fecha fija, los totales por día y por mes quedarían mal.
+- **Una variante con ventas no se puede quitar: queda con stock 0.** Las que nunca se vendieron se quitan como siempre.
+  *Motivo:* si se borrara, al anular la venta no habría a dónde devolver el stock.
+- **El stock se baja de dos formas, cada una para lo suyo:** las ventas desde Ventas, y a mano solo para reponer o corregir. Al bajarlo a mano, un aviso pregunta si fue una venta (CA-27).
+  *Motivo:* la edición a mano hace falta para reponer y para ajustar a lo que hay de verdad, pero usar las dos para una misma venta descuenta dos veces. Pedir un motivo y guardar los movimientos se descartó por ahora: suma una tabla y un paso a cada cambio.
+- **Las ventas usan el bloqueo pesimista de la 002**, sobre las prendas y siempre por id ascendente.
+  *Motivo:* es el mismo candado que la edición de stock, y el orden fijo evita que dos ventas se traben entre sí.
+- **Cada venta lleva una clave de idempotencia** (un UUID con índice único).
+  *Motivo:* si se corta la conexión después de guardar, reintentar no registra la venta ni descuenta el stock dos veces.
+- **Una venta enviada no se puede editar hasta saber si se registró** (T10). Si el resultado es incierto, solo se reenvía el mismo pedido con la misma clave.
+  *Motivo (code review de la 005):* el plan original renovaba la clave con cada cambio, también con el pedido en vuelo. Editar y reintentar podía duplicar la venta.
+- **La venta incierta se guarda en `localStorage`** hasta saber si se registró, y "Nueva venta" la recupera (T10).
+  *Motivo:* el celular puede descartar la pestaña al pasar a WhatsApp. Sin la clave, cargar la venta de nuevo la duplica.
+- **Editar el stock a mano manda también el stock que se veía** (`stockAnterior`), y el backend responde 409 si ya cambió (T10, CA-28).
+  *Motivo:* el número nuevo pisa al actual. Desde que las ventas también lo cambian, una pantalla vieja podía borrar un descuento. El bloqueo no alcanza: ordena los pedidos, pero no detecta el dato viejo.
+- **La fecha mínima de una venta es el 1/1/2020** (T10).
+  *Motivo:* escribir el año con dos cifras guardaba el 0026, y la venta no aparecía en ningún período.
+- **`Avisos.mostrarError` queda en pantalla hasta que se cierra** (T10), y es solo para algo que termina cuando la dueña ya está en otra pantalla.
+  *Motivo:* un aviso de 3 segundos se puede perder, y creería que la venta quedó registrada.
+- **La ganancia va en una feature futura (007)**, después de la 006.
+  *Motivo:* le permite a la dueña controlar el negocio, pero necesita cargar el precio de costo de cada prenda. Se deja afuera de la 005 para no agrandarla.
+
 ## 2026-12-21: Cierre de la 004 y primera feature con dos agentes
 
 - **La 004 (botón de WhatsApp) quedó terminada**: T01 a T04 implementadas por Antigravity, probadas en un celular de verdad, y el `/code-review` de Claude Code no tuvo hallazgos. Va a `develop` con el PR #15. Con ella, la app ya se puede usar con clientas reales.

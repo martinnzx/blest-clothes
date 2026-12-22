@@ -15,15 +15,25 @@
   class="fixed inset-x-0 bottom-0 z-20 border-t border-borde bg-superficie/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
 >
   <!-- La sección activa: routerLinkActive solo pone aria-current="page", y el estilo sale de la variante aria-[current=page]:, que gana siempre sobre el color de base -->
-  <ul class="mx-auto grid max-w-2xl grid-cols-3">
+  <ul class="mx-auto grid max-w-2xl grid-cols-4">
     <li>
       <a
         routerLink="/admin/prendas"
         routerLinkActive=""
         ariaCurrentWhenActive="page"
-        class="flex min-h-14 items-center justify-center text-base text-tinta-suave active:bg-fondo aria-[current=page]:font-semibold aria-[current=page]:text-marca"
+        class="flex min-h-14 items-center justify-center text-sm text-tinta-suave active:bg-fondo aria-[current=page]:font-semibold aria-[current=page]:text-marca sm:text-base"
       >
         Prendas
+      </a>
+    </li>
+    <li>
+      <a
+        routerLink="/admin/ventas"
+        routerLinkActive=""
+        ariaCurrentWhenActive="page"
+        class="flex min-h-14 items-center justify-center text-sm text-tinta-suave active:bg-fondo aria-[current=page]:font-semibold aria-[current=page]:text-marca sm:text-base"
+      >
+        Ventas
       </a>
     </li>
     <li>
@@ -31,7 +41,7 @@
         routerLink="/admin/listas"
         routerLinkActive=""
         ariaCurrentWhenActive="page"
-        class="flex min-h-14 items-center justify-center text-base text-tinta-suave active:bg-fondo aria-[current=page]:font-semibold aria-[current=page]:text-marca"
+        class="flex min-h-14 items-center justify-center text-sm text-tinta-suave active:bg-fondo aria-[current=page]:font-semibold aria-[current=page]:text-marca sm:text-base"
       >
         Listas
       </a>
@@ -40,7 +50,7 @@
       <button
         type="button"
         (click)="salir()"
-        class="flex min-h-14 w-full items-center justify-center text-base text-tinta-suave active:bg-fondo"
+        class="flex min-h-14 w-full items-center justify-center text-sm text-tinta-suave active:bg-fondo sm:text-base"
       >
         Salir
       </button>

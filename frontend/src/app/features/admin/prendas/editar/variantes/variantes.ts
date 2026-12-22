@@ -1,4 +1,6 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { erroresPorCampo, mensajeDeError } from '../../../../../core/api/errores';
 import { Boton } from '../../../../../shared/ui/boton';
@@ -22,7 +24,7 @@ const NUEVO = 'nuevo';
  */
 @Component({
   selector: 'app-variantes',
-  imports: [Boton, Entrada],
+  imports: [RouterLink, Boton, Entrada],
   templateUrl: './variantes.html',
 })
 export class Variantes {
@@ -42,6 +44,8 @@ export class Variantes {
   /** Lo escrito en el stock de cada fila, por id de variante (si no está, se muestra el guardado). */
   protected readonly stockEscrito = signal<Record<number, string>>({});
   protected readonly erroresFila = signal<Record<number, string>>({});
+  /** Stock anterior por id de variante cuando se bajó a mano, para el aviso del CA-27. */
+  protected readonly stockAnteriorAlBajar = signal<Record<number, number>>({});
   /** Las filas cuyo stock está viajando al backend. */
   private readonly guardandoStock = signal<ReadonlySet<number>>(new Set());
 
@@ -77,6 +81,7 @@ export class Variantes {
     const valor = (evento.target as HTMLInputElement).value;
     this.stockEscrito.update((escritos) => ({ ...escritos, [variante.id]: valor }));
     this.limpiarErrorFila(variante.id);
+    this.limpiarAvisoBaja(variante.id);
   }
 
   /**
@@ -92,13 +97,19 @@ export class Variantes {
       this.errorFila(variante.id, STOCK_INVALIDO);
       return;
     }
+    const anterior = variante.stock;
     this.ocupado.set(true);
     this.marcarGuardando(variante.id, true);
-    this.api.cambiarStock(this.prenda().id, variante.id, Number(valor)).subscribe({
+    this.api.cambiarStock(this.prenda().id, variante.id, Number(valor), anterior).subscribe({
       next: (actualizada) => {
         this.ocupado.set(false);
         this.marcarGuardando(variante.id, false);
         this.stockEscrito.update(({ [variante.id]: _, ...resto }) => resto);
+        if (actualizada.stock < anterior) {
+          this.stockAnteriorAlBajar.update((avisos) => ({ ...avisos, [variante.id]: anterior }));
+        } else {
+          this.limpiarAvisoBaja(variante.id);
+        }
         this.avisar(
           this.prenda().variantes.map((v) => (v.id === actualizada.id ? actualizada : v)),
           'Stock guardado',
@@ -108,7 +119,20 @@ export class Variantes {
         this.ocupado.set(false);
         this.marcarGuardando(variante.id, false);
         this.errorFila(variante.id, erroresPorCampo(e)['stock'] ?? mensajeDeError(e));
+        if (e instanceof HttpErrorResponse && e.status === 409) this.traerStockActual(variante.id);
       },
+    });
+  }
+
+  /** El stock cambió mientras la pantalla estaba abierta (por ejemplo, por una venta): muestra el actual. */
+  private traerStockActual(varianteId: number): void {
+    this.api.detalle(this.prenda().id).subscribe({
+      next: ({ variantes }) => {
+        this.stockEscrito.update(({ [varianteId]: _, ...resto }) => resto);
+        this.limpiarAvisoBaja(varianteId);
+        this.cambio.emit({ ...this.prenda(), variantes });
+      },
+      error: () => undefined, // el mensaje de la fila ya dice cuál es el stock actual
     });
   }
 
@@ -286,5 +310,9 @@ export class Variantes {
 
   private limpiarErrorFila(id: number): void {
     this.erroresFila.update(({ [id]: _, ...resto }) => resto);
+  }
+
+  private limpiarAvisoBaja(id: number): void {
+    this.stockAnteriorAlBajar.update(({ [id]: _, ...resto }) => resto);
   }
 }

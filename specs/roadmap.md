@@ -25,7 +25,7 @@ Ya están en `develop`, con el CI en verde:
 
 El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
 
-**004, botón de WhatsApp** (PR #15 a `develop`, abierto el 2026-12-21):
+**004, botón de WhatsApp** (PR #15, mergeado el 2026-12-21):
 - en el detalle, "Consultar por WhatsApp" abre `wa.me` con un mensaje que lleva el nombre, el precio, el talle y el color elegidos y el link de la prenda; sin stock dice "Consultar si vuelve a entrar";
 - el pie del catálogo tiene "Escribinos por WhatsApp", con un mensaje general (no aparece en el admin);
 - el número (`5493885255830`) y los textos viven en `frontend/src/app/features/catalogo/whatsapp.ts`;
@@ -33,26 +33,34 @@ El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
 
 El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026-12-21).
 
+**005, registro de ventas** ([PR #16](https://github.com/martinnzx/blest-clothes/pull/16) a `develop`, abierto el 2026-12-21):
+- la dueña registra ventas desde el celular (varias prendas, total editable, medio de pago opcional, fecha de hoy o anterior) y el stock baja solo;
+- lista por período con el total cobrado, detalle y anulación, que devuelve el stock;
+- lo vendido no se puede borrar, y el stock a mano ya no pisa un cambio hecho mientras tanto (CA-28, cambia la API de la 002);
+- T01 a T09 las hizo Antigravity, y la T10, Claude Code: los 20 hallazgos de tres code reviews, todos corregidos.
+
+El detalle está en `specs/005-ventas/`, y las decisiones en `MEMORY.md` (2026-12-21).
+
 Además:
-- **Tests:** 218 de backend y 178 de frontend, en verde.
-- **Git:** `feature/004-whatsapp` está pusheada, con el PR #15 a `develop` abierto. Falta que el CI dé verde y que el usuario lo mergee. `develop` todavía no se pasó a `main`.
-- **Base local:** hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva).
+- **Tests:** 278 de backend y 240 de frontend, en verde (build del frontend también en verde).
+- **Git:** `feature/005-ventas` está pusheada, con el PR #16 a `develop` abierto. Falta que el CI dé verde y que el usuario lo mergee. `develop` todavía no se pasó a `main`.
+- **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante la prueba manual de la 005.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Mergear el PR #15** si el CI está en verde, y actualizar `develop` en local (`git switch develop`, `git pull`).
-2. **Con la 004 en `develop`, la app ya se puede usar con clientas reales.** Elegir con el usuario cómo seguir:
-   - **la 005 (registro de ventas):** rama nueva `feature/005-ventas` desde `develop`, y Claude Code escribe `spec.md`, `plan.md` y `tasks.md`, cada uno aprobado antes del siguiente. Ver abajo las "Notas técnicas de la 002" (variantes y ventas);
-   - **o publicar primero:** el deploy (Fase 6) y el límite de intentos de login (backlog), y después el PR de `develop` a `main` con la etiqueta `v0.1.0`.
-
-El flujo con dos agentes funcionó bien en la 004 (ver `MEMORY.md`), así que se repite igual: Claude Code planifica y revisa, y Antigravity implementa de a una tarea.
+1. **Mergear el PR #16** si el CI está en verde, y actualizar `develop` en local (`git switch develop`, `git pull`).
+2. Opcional: probar "Nueva venta" en un celular real (`cd frontend && npm start -- --host 0.0.0.0`). Es lo único de la 005 que no se probó.
+3. **Planificar la 006 (dashboard y alertas de stock bajo):** rama nueva `feature/006-dashboard` desde `develop`. Claude Code escribe `spec.md`, `plan.md` y `tasks.md`, cada uno aprobado antes del siguiente. Lo charlado hasta ahora:
+   - alertas de variantes agotadas o con pocas unidades, con acceso directo a la prenda;
+   - ventas del día y del mes, y prendas más vendidas;
+   - sin gráficos complejos, ganancia (007) ni exportar a CSV.
 
 ### Después
-- Siguen la 005 (registro de ventas) y la 006 (dashboard), y el deploy (Fase 6) cuando se quiera publicar.
+- La 007 (ganancia). El deploy (Fase 6), cuando se quiera publicar; antes va el límite de intentos de login (backlog).
 - Los pendientes chicos de abajo, por ejemplo Lighthouse con el build de producción y Prettier.
 
 ### Notas técnicas de la 002 (algunas siguen vigentes para la 005)
 Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
-- **Variantes y ventas:** cuando las ventas (005) apunten a las variantes, borrar una variante va a chocar con la clave foránea. En la 002 la variante se borra del todo; la 005 revisa si conviene desactivarla en vez de borrarla.
+- **Variantes y ventas:** cuando las ventas (005) apunten a las variantes, borrar una variante va a chocar con la clave foránea. En la 002 la variante se borra del todo; → **resuelto en la 005:** una variante vendida no se puede quitar, queda con stock 0.
 - **Paginación:**
   - bajar `max-page-size` (por defecto es 2000);
   - aceptar `sort` solo con una lista blanca de campos;
@@ -104,7 +112,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | ✅ (PR #10, 2026-12-18) |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ✅ (PR #12, 2026-12-18) |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ✅ (PR #15, 2026-12-21) |
-| 005 | Registro de ventas | `specs/005-ventas/` | ⬜ |
+| 005 | Registro de ventas | `specs/005-ventas/` | ✅ (PR #16 abierto, 2026-12-21) |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ⬜ |
 
 **Hito:** al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
@@ -122,5 +130,5 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 - Preview linda al compartir el link de una prenda (Open Graph)
 - PWA (instalar la app en el celular)
 - Varios usuarios admin
-- Precio de costo de cada prenda (para calcular la ganancia en el dashboard)
+- **007, ganancia** (pedida por el usuario el 2026-12-21, para después de la 006): precio de costo de cada prenda y ganancia por venta y por mes. Cada venta tiene que guardar el costo del momento, como ya hace con el precio. Las ventas anteriores a la 007 no van a tener ese dato: decidir en su spec si se estiman o quedan afuera.
 - Límite de intentos de login (bloqueo temporal tras varios fallos). **Hacerlo antes del deploy (Fase 6).**

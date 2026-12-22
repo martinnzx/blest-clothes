@@ -109,8 +109,17 @@ export class PrendasApi {
     return this.http.post<Variante>(`${URL}/${prendaId}/variantes`, { talleId, colorId, stock });
   }
 
-  cambiarStock(prendaId: number, varianteId: number, stock: number): Observable<Variante> {
-    return this.http.put<Variante>(`${URL}/${prendaId}/variantes/${varianteId}`, { stock });
+  /** stockAnterior es el que se ve en pantalla: si ya no es el actual, 409 (no se pisa una venta). */
+  cambiarStock(
+    prendaId: number,
+    varianteId: number,
+    stock: number,
+    stockAnterior: number,
+  ): Observable<Variante> {
+    return this.http.put<Variante>(`${URL}/${prendaId}/variantes/${varianteId}`, {
+      stock,
+      stockAnterior,
+    });
   }
 
   quitarVariante(prendaId: number, varianteId: number): Observable<void> {

@@ -55,6 +55,7 @@ class PrendaServiceTest {
     private TalleRepository talleRepository;
     private ColorRepository colorRepository;
     private FotoService fotoService;
+    private VariantesVendidas variantesVendidas;
     private DespuesDeTransaccion despues;
     private PrendaService service;
 
@@ -68,9 +69,10 @@ class PrendaServiceTest {
         talleRepository = mock(TalleRepository.class);
         colorRepository = mock(ColorRepository.class);
         fotoService = mock(FotoService.class);
+        variantesVendidas = mock(VariantesVendidas.class);
         despues = mock(DespuesDeTransaccion.class);
         service = new PrendaService(prendaRepository, categoriaRepository, talleRepository, colorRepository,
-                fotoService, despues,
+                fotoService, variantesVendidas, despues,
                 Clock.fixed(HOY, ZoneOffset.UTC));
         when(categoriaRepository.findById(1L)).thenReturn(Optional.of(tops));
         when(categoriaRepository.findById(2L)).thenReturn(Optional.of(bodys));
@@ -229,7 +231,7 @@ class PrendaServiceTest {
     void cambiaElStock() { // CA-14
         Prenda top = topConUnaVariante();
 
-        VarianteResponse cambiada = service.cambiarStock(7L, 10L, new StockRequest(new BigDecimal("8")));
+        VarianteResponse cambiada = service.cambiarStock(7L, 10L, new StockRequest(new BigDecimal("8"), new BigDecimal("3")));
 
         assertThat(cambiada.stock()).isEqualTo(8);
         assertThat(top.getActualizadoEn()).isEqualTo(HOY);
@@ -239,7 +241,7 @@ class PrendaServiceTest {
     void unaVarianteDeOtraPrendaDa404() { // ruta anidada
         topConUnaVariante();
 
-        assertThatThrownBy(() -> service.cambiarStock(7L, 99L, new StockRequest(BigDecimal.ONE)))
+        assertThatThrownBy(() -> service.cambiarStock(7L, 99L, new StockRequest(BigDecimal.ONE, BigDecimal.ONE)))
                 .isInstanceOf(RecursoNoEncontradoException.class)
                 .hasMessage("No existe la variante");
     }
@@ -328,7 +330,7 @@ class PrendaServiceTest {
     void lasModificacionesBloqueanLaPrendaAntesDeLeerla() {
         topConUnaVariante();
 
-        service.cambiarStock(7L, 10L, new StockRequest(new BigDecimal("4")));
+        service.cambiarStock(7L, 10L, new StockRequest(new BigDecimal("4"), new BigDecimal("3")));
 
         InOrder orden = inOrder(prendaRepository);
         orden.verify(prendaRepository).bloquear(7L);
@@ -361,5 +363,30 @@ class PrendaServiceTest {
 
         verify(fotoService).borrarArchivos("foto-1");
         verify(fotoService).borrarArchivos("foto-2");
+    }
+
+    // ---- Proteger lo vendido (CA-23, CA-24) ----
+
+    @Test
+    void noBorraUnaPrendaConVentas() {
+        topConUnaVariante();
+        when(variantesVendidas.seVendioAlguna(7L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.borrar(7L))
+                .isInstanceOf(ConflictoException.class)
+                .hasMessage("Esta prenda tiene ventas, así que no se puede borrar. Dejala inactiva.");
+        verify(prendaRepository, never()).delete(any(Prenda.class));
+    }
+
+    @Test
+    void noQuitaUnaVarianteConVentasInclusoSiEsLaUltimaDeUnaPrendaActiva() {
+        Prenda top = topConUnaVariante();
+        ReflectionTestUtils.setField(top, "activa", true);
+        when(variantesVendidas.seVendio(10L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.quitarVariante(7L, 10L))
+                .isInstanceOf(ConflictoException.class)
+                .hasMessage("Esta variante tiene ventas, así que no se puede quitar. Dejá su stock en 0.");
+        assertThat(top.getVariantes()).hasSize(1);
     }
 }
