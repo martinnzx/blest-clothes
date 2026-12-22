@@ -1,6 +1,6 @@
 # Tasks 006: Dashboard y alertas de stock bajo
 
-**Estado:** 🔨 en curso (T01–T03 listas, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
+**Estado:** 🔨 en curso (T01–T04 listas, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
 
 T01 a T07 las hace **Antigravity**, de a una, con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. preguntarle al usuario qué conceptos de la tarea no conoce, y explicarlos en el chat cuando dé el sí;
@@ -74,7 +74,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - **Terminada cuando:** `/admin/ventas?periodo=mes` abre filtrada, recargar la página conserva el período, y `npm test` y `npm run build` están en verde.
   - **Resultado (2026-12-22):** `periodo` pasó a leerse de `ActivatedRoute.queryParamMap` con `toSignal(..., { requireSync: true })` y `elegirPeriodo` actualiza la URL con `replaceUrl: true`. Adaptados los tests de `lista.spec.ts` a `RouterTestingHarness` y sumados los 3 nuevos casos de URL. `npm test`: 243 tests en verde; `npm run build`: verde. Sin diferencias con el plan.
 
-- [ ] **T04: El inicio, con sus estados y las ventas.** 💡 🧪 📱
+- [x] **T04: El inicio, con sus estados y las ventas.** 💡 🧪 📱
   - **Conceptos:** `visibilitychange` y por qué el celular deja la página dormida; por qué el error se atrapa **adentro** del `switchMap`.
   - **Archivos:** crea `features/admin/panel/dashboard-api.ts`. Toca `features/admin/panel/panel.ts`, `panel.html` y `panel.spec.ts`. **Borra** `features/admin/admin-api.ts`, que solo lo usa el panel.
   - **Qué hacer:**
@@ -94,6 +94,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     - al destruir el componente, `visibilitychange` ya no pide nada;
     - los dos botones se ven cargando, con error y con datos.
   - **Terminada cuando:** se cumplen CA-11 a CA-13 y CA-19 a CA-25 en la pantalla, con `npm test` y `npm run build` en verde.
+  - **Resultado (2026-12-22):** creado `DashboardApi` con `timeout(ESPERA_MAXIMA)`, borrado `AdminApi`, actualizado `Panel` con un solo `switchMap` (`of`, `Subject`, `visibilitychange`, `VentasApi.cambios()` con `skip(1)`), estados sin borrar datos previos y tarjetas "Hoy" y "Este mes" con enlaces a `/admin/ventas?periodo=…`. Reescrito `panel.spec.ts` (8 tests). `npm test`: 249 tests en verde; `npm run build`: verde. Sin diferencias con el plan.
 
 - [ ] **T05: Alertas de stock y más vendidas.** 🧪 📱
   - **Archivos:** crea `shared/ui/miniatura.ts` y `miniatura.spec.ts`, y `features/admin/panel/alertas/` (`alertas.ts`, `.html` y `.spec.ts`). Toca `panel.ts`, `panel.html` y `panel.spec.ts`.
