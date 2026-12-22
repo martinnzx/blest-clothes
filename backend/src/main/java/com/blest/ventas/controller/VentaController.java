@@ -74,4 +74,10 @@ public class VentaController {
     public VentaDetalleResponse detalle(@PathVariable Long id) {
         return consulta.detalle(id);
     }
+
+    /** POST /{id}/anulacion → 200 con el detalle anulado, 404 si no existe, 409 si ya estaba anulada (CA-21, CA-22). */
+    @PostMapping("/{id}/anulacion")
+    public VentaDetalleResponse anular(@PathVariable Long id) {
+        return service.anular(id);
+    }
 }

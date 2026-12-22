@@ -22,6 +22,7 @@ import com.blest.catalogo.repository.PrendaRepository;
 import com.blest.catalogo.repository.VarianteRepository;
 import com.blest.shared.ConflictoException;
 import com.blest.shared.DatosInvalidosException;
+import com.blest.shared.RecursoNoEncontradoException;
 import com.blest.shared.ZonaNegocio;
 import com.blest.ventas.domain.DetalleVenta;
 import com.blest.ventas.domain.Venta;
@@ -41,6 +42,7 @@ public class VentaService {
     static final String FECHA_FUTURA = "La fecha de la venta no puede ser futura.";
     static final String VARIANTE_REPETIDA = "No se puede repetir la misma combinación en una venta.";
     static final String VARIANTE_INEXISTENTE = "Una de las prendas elegidas ya no existe. Quitala de la venta y elegila de nuevo.";
+    static final String YA_ANULADA = "Esta venta ya está anulada.";
 
     private final VentaRepository ventaRepository;
     private final VarianteRepository varianteRepository;
@@ -122,6 +124,46 @@ public class VentaService {
 
         Venta guardada = ventaRepository.save(venta);
         return new ResultadoRegistro(VentaDetalleResponse.de(guardada), true);
+    }
+
+    /**
+     * Anula una venta en una sola transacción (CA-21, CA-22, RN-1): bloquea la venta para evitar
+     * doble anulación concurrente, bloquea las prendas por id ascendente, recién ahí carga las
+     * variantes, devuelve el stock y marca anuladaEn.
+     */
+    @Transactional
+    public VentaDetalleResponse anular(Long id) {
+        ventaRepository.bloquear(id);
+        Venta venta = ventaRepository.findDetalleById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la venta"));
+        if (venta.isAnulada()) {
+            throw new ConflictoException(YA_ANULADA);
+        }
+
+        List<Long> varianteIds = venta.getDetalles().stream()
+                .map(d -> d.getVariante().getId())
+                .toList();
+        List<Long> prendaIds = varianteRepository.buscarPrendaIds(varianteIds);
+        for (Long prendaId : prendaIds) {
+            prendaRepository.bloquear(prendaId);
+        }
+
+        Map<Long, Variante> variantesPorId = varianteRepository.findAllByIdIn(varianteIds).stream()
+                .collect(Collectors.toMap(Variante::getId, Function.identity()));
+
+        Instant ahora = clock.instant();
+        Set<Prenda> prendasModificadas = new LinkedHashSet<>();
+        for (DetalleVenta detalle : venta.getDetalles()) {
+            Variante variante = variantesPorId.get(detalle.getVariante().getId());
+            variante.reponer(detalle.getCantidad());
+            prendasModificadas.add(variante.getPrenda());
+        }
+        for (Prenda prenda : prendasModificadas) {
+            prenda.registrarCambio(ahora);
+        }
+
+        venta.anular(ahora);
+        return VentaDetalleResponse.de(venta);
     }
 
     private List<Long> extraerVariantesSinRepetir(List<LineaVentaRequest> lineas) {

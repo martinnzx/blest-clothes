@@ -35,6 +35,7 @@ import com.blest.catalogo.repository.PrendaRepository;
 import com.blest.catalogo.repository.VarianteRepository;
 import com.blest.shared.ConflictoException;
 import com.blest.shared.DatosInvalidosException;
+import com.blest.shared.RecursoNoEncontradoException;
 import com.blest.ventas.domain.DetalleVenta;
 import com.blest.ventas.domain.MedioPago;
 import com.blest.ventas.domain.Venta;
@@ -290,5 +291,73 @@ class VentaServiceTest {
         assertThat(vFalta1.getStock()).isEqualTo(1);
         assertThat(vFalta2.getStock()).isZero();
         verify(ventaRepository, never()).save(any());
+    }
+
+    // ---- Anular (CA-21, CA-22) ----
+
+    @Test
+    void anularBloqueaVentaYPrendasEnOrdenReponeStockYMarcaAnuladaEn() {
+        Prenda prenda10 = spy(crearPrenda(10L, "Top Morley", 18000, true));
+        Prenda prenda20 = spy(crearPrenda(20L, "Vestido Satin", 35000, true));
+        Variante v1 = agregarVariante(prenda10, 1L, talleS, negro, 1);
+        Variante v2 = agregarVariante(prenda10, 2L, talleM, blanco, 0);
+        Variante v3 = agregarVariante(prenda20, 3L, talleS, negro, 2);
+
+        Venta venta = new Venta(UUID.randomUUID(), HOY_ARG, ANTES, 89000, 89000, MedioPago.EFECTIVO);
+        ReflectionTestUtils.setField(venta, "id", 50L);
+        venta.agregarDetalle(new DetalleVenta(v1, 2));
+        venta.agregarDetalle(new DetalleVenta(v2, 1));
+        venta.agregarDetalle(new DetalleVenta(v3, 3));
+
+        when(ventaRepository.findDetalleById(50L)).thenReturn(Optional.of(venta));
+        when(varianteRepository.buscarPrendaIds(List.of(1L, 2L, 3L))).thenReturn(List.of(10L, 20L));
+        when(varianteRepository.findAllByIdIn(List.of(1L, 2L, 3L))).thenReturn(List.of(v1, v2, v3));
+
+        var respuesta = service.anular(50L);
+
+        assertThat(respuesta.anuladaEn()).isEqualTo(AHORA);
+        assertThat(venta.isAnulada()).isTrue();
+        assertThat(v1.getStock()).isEqualTo(3);
+        assertThat(v2.getStock()).isEqualTo(1);
+        assertThat(v3.getStock()).isEqualTo(5);
+        verify(prenda10, times(1)).registrarCambio(AHORA);
+        verify(prenda20, times(1)).registrarCambio(AHORA);
+
+        InOrder orden = inOrder(ventaRepository, varianteRepository, prendaRepository);
+        orden.verify(ventaRepository).bloquear(50L);
+        orden.verify(ventaRepository).findDetalleById(50L);
+        orden.verify(varianteRepository).buscarPrendaIds(List.of(1L, 2L, 3L));
+        orden.verify(prendaRepository).bloquear(10L);
+        orden.verify(prendaRepository).bloquear(20L);
+        orden.verify(varianteRepository).findAllByIdIn(List.of(1L, 2L, 3L));
+    }
+
+    @Test
+    void anularDosVecesDa409YNoReponeStock() {
+        Prenda top = crearPrenda(10L, "Top Morley", 18000, true);
+        Variante v1 = agregarVariante(top, 1L, talleM, negro, 3);
+        Venta yaAnulada = new Venta(UUID.randomUUID(), HOY_ARG, ANTES, 18000, 18000, null);
+        ReflectionTestUtils.setField(yaAnulada, "id", 50L);
+        yaAnulada.agregarDetalle(new DetalleVenta(v1, 1));
+        yaAnulada.anular(ANTES);
+
+        when(ventaRepository.findDetalleById(50L)).thenReturn(Optional.of(yaAnulada));
+
+        assertThatThrownBy(() -> service.anular(50L))
+                .isInstanceOf(ConflictoException.class)
+                .hasMessage(VentaService.YA_ANULADA);
+
+        assertThat(v1.getStock()).isEqualTo(3);
+        verifyNoInteractions(varianteRepository, prendaRepository);
+    }
+
+    @Test
+    void anularVentaInexistenteDa404() {
+        when(ventaRepository.findDetalleById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.anular(99L))
+                .isInstanceOf(RecursoNoEncontradoException.class)
+                .hasMessage("No existe la venta");
+        verifyNoInteractions(varianteRepository, prendaRepository);
     }
 }

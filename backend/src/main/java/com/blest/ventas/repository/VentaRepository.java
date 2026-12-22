@@ -24,6 +24,10 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
     @EntityGraph(attributePaths = "detalles")
     Optional<Venta> findByClave(UUID clave);
 
+    /** Bloquea la fila de la venta hasta el fin de la transacción (evita doble anulación concurrente). */
+    @Query(value = "SELECT id FROM venta WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<Long> bloquear(Long id);
+
     /**
      * Trae una venta con sus detalles en una consulta.
      * No trae las variantes en el @EntityGraph para que, al anular, no queden cargadas en memoria
@@ -32,6 +36,12 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
     @EntityGraph(attributePaths = "detalles")
     @Query("SELECT v FROM Venta v WHERE v.id = :id")
     Optional<Venta> findDetalleById(Long id);
+
+    /** True si la variante aparece en alguna venta, incluidas las anuladas (CA-24, RN-7). */
+    boolean existsByDetallesVarianteId(Long varianteId);
+
+    /** True si alguna variante de la prenda aparece en alguna venta, incluidas las anuladas (CA-23, RN-7). */
+    boolean existsByDetallesVariantePrendaId(Long prendaId);
 
     /**
      * Trae una venta con sus detalles y la prenda de cada variante en una sola consulta,

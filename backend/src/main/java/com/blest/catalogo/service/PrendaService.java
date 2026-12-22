@@ -49,6 +49,8 @@ public class PrendaService {
     static final String COMBINACION_REPETIDA = "Esa combinación de talle y color ya existe";
     static final String ULTIMA_VARIANTE = "Es la última variante de una prenda activa. Desactivá la prenda primero.";
     static final String BORRAR_ACTIVA = "Desactivala antes de borrarla";
+    static final String BORRAR_VENDIDA = "Esta prenda tiene ventas, así que no se puede borrar. Dejala inactiva.";
+    static final String QUITAR_VARIANTE_VENDIDA = "Esta variante tiene ventas, así que no se puede quitar. Dejá su stock en 0.";
 
     /** Cómo se muestran las variantes: S, M, L... (orden del talle) y dentro de cada talle, por color. */
     private static final Comparator<Variante> ORDEN_VARIANTES = Comparator
@@ -60,17 +62,19 @@ public class PrendaService {
     private final TalleRepository talleRepository;
     private final ColorRepository colorRepository;
     private final FotoService fotoService;
+    private final VariantesVendidas variantesVendidas;
     private final DespuesDeTransaccion despues;
     private final Clock clock;
 
     public PrendaService(PrendaRepository prendaRepository, CategoriaRepository categoriaRepository,
             TalleRepository talleRepository, ColorRepository colorRepository, FotoService fotoService,
-            DespuesDeTransaccion despues, Clock clock) {
+            VariantesVendidas variantesVendidas, DespuesDeTransaccion despues, Clock clock) {
         this.prendaRepository = prendaRepository;
         this.categoriaRepository = categoriaRepository;
         this.talleRepository = talleRepository;
         this.colorRepository = colorRepository;
         this.fotoService = fotoService;
+        this.variantesVendidas = variantesVendidas;
         this.despues = despues;
         this.clock = clock;
     }
@@ -135,6 +139,9 @@ public class PrendaService {
     @Transactional
     public void borrar(Long id) {
         Prenda prenda = buscarParaModificar(id);
+        if (variantesVendidas.seVendioAlguna(id)) {
+            throw new ConflictoException(BORRAR_VENDIDA);
+        }
         if (prenda.isActiva()) {
             throw new ConflictoException(BORRAR_ACTIVA);
         }
@@ -186,6 +193,9 @@ public class PrendaService {
     public void quitarVariante(Long prendaId, Long varianteId) {
         Prenda prenda = buscarParaModificar(prendaId);
         Variante variante = buscarVariante(prenda, varianteId);
+        if (variantesVendidas.seVendio(varianteId)) {
+            throw new ConflictoException(QUITAR_VARIANTE_VENDIDA);
+        }
         if (prenda.isActiva() && prenda.getVariantes().size() == 1) {
             throw new ConflictoException(ULTIMA_VARIANTE);
         }
