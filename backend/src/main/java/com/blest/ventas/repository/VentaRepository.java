@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -74,8 +75,31 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
             """)
     ResumenVentasResponse resumirDesde(LocalDate desde);
 
+    /**
+     * Prendas más vendidas desde una fecha (inclusive), sumando unidades de ventas no anuladas,
+     * agrupadas por prenda actual y acotadas por límite en la base.
+     */
+    @Query("""
+            SELECT p.id AS prendaId, p.nombre AS nombre, p.activa AS activa, SUM(d.cantidad) AS unidades
+            FROM DetalleVenta d JOIN d.venta ve JOIN d.variante va JOIN va.prenda p
+            WHERE ve.fecha >= :desde AND ve.anuladaEn IS NULL
+            GROUP BY p.id, p.nombre, p.activa
+            ORDER BY SUM(d.cantidad) DESC, lower(p.nombre), p.id
+            """)
+    List<PrendaMasVendida> buscarMasVendidas(LocalDate desde, Limit limite);
+
     interface UnidadesDeVenta {
         Long getVentaId();
+
+        long getUnidades();
+    }
+
+    interface PrendaMasVendida {
+        Long getPrendaId();
+
+        String getNombre();
+
+        boolean isActiva();
 
         long getUnidades();
     }

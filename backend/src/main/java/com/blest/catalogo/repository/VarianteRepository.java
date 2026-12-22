@@ -31,4 +31,16 @@ public interface VarianteRepository extends JpaRepository<Variante, Long> {
     /** Trae las variantes con su prenda, talle y color en una sola consulta. */
     @EntityGraph(attributePaths = { "prenda", "talle", "color" })
     List<Variante> findAllByIdIn(Collection<Long> ids);
+
+    /**
+     * Variantes de prendas activas con stock menor o igual al máximo dado, ordenadas por nombre
+     * de prenda, talle y color. Trae prenda, talle y color en una sola consulta (sin N+1).
+     */
+    @EntityGraph(attributePaths = { "prenda", "talle", "color" })
+    @Query("""
+            SELECT v FROM Variante v
+            WHERE v.prenda.activa = true AND v.stock <= :maximo
+            ORDER BY lower(v.prenda.nombre), v.prenda.id, v.talle.orden, lower(v.color.nombre), v.id
+            """)
+    List<Variante> buscarConStockHasta(int maximo);
 }

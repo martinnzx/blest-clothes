@@ -1,6 +1,6 @@
 # Tasks 006: Dashboard y alertas de stock bajo
 
-**Estado:** ✅ aprobadas (2026-12-22), sin empezar · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
+**Estado:** 🔨 en curso (T01 lista, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
 
 T01 a T07 las hace **Antigravity**, de a una, con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. preguntarle al usuario qué conceptos de la tarea no conoce, y explicarlos en el chat cuando dé el sí;
@@ -22,7 +22,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ## Backend
 
-- [ ] **T01: Consultas de alertas y de más vendidas.** 💡 🧪
+- [x] **T01: Consultas de alertas y de más vendidas.** 💡 🧪
   - **Concepto:** agrupar, ordenar por una suma y cortar en la base (`GROUP BY`, `ORDER BY SUM(...)`, `Limit`), y por qué no se hace en Java.
   - **Archivos:** toca `catalogo/repository/VarianteRepository.java` y `ventas/repository/VentaRepository.java`. Tests: toca `ventas/repository/VentaRepositoryIntegrationTest.java`, que ya prueba los dos repositorios.
   - **Qué hacer** (las dos consultas están en el plan, "Consultas"):
@@ -32,6 +32,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     - alertas: con stock 0, 1, 2 y 3, y `maximo` 2, trae las tres primeras; no trae las de una prenda inactiva; respeta el orden por nombre de prenda y por orden del talle; prenda, talle y color vienen en **una** consulta (con `Statistics` de Hibernate, que la clase ya usa);
     - más vendidas: suma dos variantes de la misma prenda y dos ventas distintas; ordena por unidades y desempata por nombre; respeta el límite; no cuenta una venta anulada ni una anterior a `desde`, y sí una del mismo día `desde`; una prenda renombrada sale una sola vez, con el nombre actual; una inactiva sale con `activa` en `false`.
   - **Terminada cuando:** las dos consultas pasan esos casos contra Postgres real, con `./mvnw verify` en verde.
+  - **Resultado (2026-12-22):** implementadas `VarianteRepository.buscarConStockHasta(int)` y `VentaRepository.buscarMasVendidas(LocalDate, Limit)` con la proyección `PrendaMasVendida` (Spring Data resolvió `isActiva()` sin problemas). Sumados 2 tests de integración en `VentaRepositoryIntegrationTest`. `./mvnw verify`: 280 tests en verde (0 fallos). Sin diferencias con el plan.
 
 - [ ] **T02: `DashboardService` y el endpoint.** 🧪
   - **Archivos:** crea `dashboard/controller/DashboardController.java`, `dashboard/service/DashboardService.java` y, en `dashboard/dto/`, `DashboardResponse.java`, `AlertaStockResponse.java`, `VarianteEnAlertaResponse.java` y `MasVendidaResponse.java`. Tests: `dashboard/service/DashboardServiceTest.java` y `dashboard/controller/DashboardIntegrationTest.java`.
