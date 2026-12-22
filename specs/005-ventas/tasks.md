@@ -131,13 +131,14 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - **Terminada cuando:** se cumplen CA-1 y CA-16 a CA-22 en la pantalla, con `npm test` y `npm run build` en verde.
   - **Resultado (2026-12-21):** `npm test` (**211** tests de frontend en 36 archivos, +11: 5 en `lista.spec.ts` y 6 en `detalle.spec.ts`) y `npm run build` en verde. Sin diferencias con el plan; prueba visual a 320/360 px queda para la T09.
 
-- [ ] **T08: Avisos para no descontar dos veces.** 🧪 📱
+- [x] **T08: Avisos para no descontar dos veces.** 🧪 📱
   - **Archivos:** toca `features/admin/prendas/editar/variantes/` (`variantes.ts`, `.html` y `.spec.ts`) y `features/admin/ventas/nueva/` (ídem).
   - **Qué hacer:**
     - en `variantes.ts`, dentro del `next` de `guardarStock`: si el stock nuevo es **menor** que el que había, guardar el anterior en un signal por id de variante. La fila muestra: "¿Fue una venta? Volvé a poner {anterior} y registrala en Ventas: el stock baja solo.", con un link a `/admin/ventas/nueva`. Desaparece al volver a escribir en esa fila (CA-27). Va con `role="status"` y colores de `alerta`, no de error;
     - en "Nueva venta", si la fecha es anterior a hoy: "Si ya bajaste el stock a mano por esta venta, volvé a subirlo antes de confirmar.".
   - **Cómo se prueba:** bajar muestra el aviso con el número anterior; subir, no; un error al guardar, tampoco; volver a escribir lo saca. En "Nueva venta", aparece con la fecha de ayer y no con la de hoy.
   - **Terminada cuando:** se cumple el CA-27, con `npm test` en verde.
+  - **Resultado (2026-12-21):** `npm test` (**214** tests de frontend en 36 archivos, +3: 2 en `variantes.spec.ts` y 1 en `nueva.spec.ts`) y `npm run build` en verde. Sin diferencias con el plan; toda la implementación de código de la 005 (T01 a T08) está completa, falta solo la prueba manual a 360 px (T09).
 
 ## Cierre
 

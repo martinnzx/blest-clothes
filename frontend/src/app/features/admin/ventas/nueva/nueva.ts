@@ -41,6 +41,9 @@ export class Nueva {
   protected readonly formatearPrecio = formatearPrecio;
   protected readonly hoy = hoyEnArgentina();
   protected readonly venta = new VentaEnCurso(this.hoy);
+  protected readonly esFechaAnterior = computed(
+    () => this.venta.fecha() !== '' && this.venta.fecha() < this.hoy,
+  );
 
   // ---- Buscador de prendas (CA-2, CA-3, RN-5) ----
   protected readonly textoBusqueda = signal('');

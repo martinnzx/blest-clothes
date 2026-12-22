@@ -262,4 +262,23 @@ describe('Pantalla Nueva venta', () => {
     post.flush({ id: 2 });
     await estable();
   });
+
+  it('muestra el aviso de stock solo cuando se elige una fecha anterior a hoy (CA-27, RN-10)', async () => {
+    const avisoTexto =
+      'Si ya bajaste el stock a mano por esta venta, volvé a subirlo antes de confirmar.';
+    expect(texto()).not.toContain(avisoTexto);
+
+    const inputFecha = pantalla().querySelector<HTMLInputElement>('#fecha')!;
+    inputFecha.value = '2026-01-01';
+    inputFecha.dispatchEvent(new Event('input'));
+    await estable();
+
+    expect(texto()).toContain(avisoTexto);
+
+    inputFecha.value = inputFecha.max;
+    inputFecha.dispatchEvent(new Event('input'));
+    await estable();
+
+    expect(texto()).not.toContain(avisoTexto);
+  });
 });

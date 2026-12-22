@@ -272,6 +272,12 @@
         (input)="cambiarFecha($event)"
       />
     </app-campo>
+
+    @if (esFechaAnterior()) {
+      <p role="status" class="rounded-lg bg-alerta-suave px-3 py-2 text-sm text-alerta">
+        Si ya bajaste el stock a mano por esta venta, volvé a subirlo antes de confirmar.
+      </p>
+    }
   </div>
 
   <!-- 4. Error y confirmación -->
