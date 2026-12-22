@@ -1,0 +1,52 @@
+<section aria-labelledby="titulo-alertas" class="flex flex-col gap-3">
+  <div class="flex items-baseline justify-between gap-2">
+    <h3 id="titulo-alertas" class="text-lg font-semibold text-tinta">Stock bajo</h3>
+    @if (alertas().length > 0) {
+      <span class="text-sm text-tinta-suave">{{ cantidadTexto() }}</span>
+    }
+  </div>
+
+  @if (alertas().length === 0) {
+    <p class="rounded-lg border border-borde bg-superficie px-4 py-4 text-sm text-tinta-suave">
+      No hay nada para reponer.
+    </p>
+  } @else {
+    <ul class="flex flex-col gap-3">
+      @for (alerta of visibles(); track alerta.prendaId) {
+        <li>
+          <a
+            [routerLink]="['/admin/prendas', alerta.prendaId]"
+            class="flex gap-3 rounded-lg border border-borde bg-superficie p-3 active:bg-marca-suave"
+          >
+            <app-miniatura [url]="alerta.portadaUrl" />
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <p class="truncate font-medium text-tinta">{{ alerta.nombre }}</p>
+              <ul class="flex flex-col gap-0.5 text-sm">
+                @for (variante of alerta.variantes; track variante.talle + '-' + variante.color) {
+                  <li
+                    [class.text-error]="variante.stock === 0"
+                    [class.text-alerta]="variante.stock > 0"
+                  >
+                    {{ descripcionVariante(variante) }}
+                  </li>
+                }
+              </ul>
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+
+    @if (hayMas()) {
+      <button
+        appBoton
+        variante="secundario"
+        ancho="completo"
+        type="button"
+        (click)="verTodas()"
+      >
+        Ver todas ({{ alertas().length }})
+      </button>
+    }
+  }
+</section>

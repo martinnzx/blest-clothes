@@ -6,17 +6,19 @@ import { Subject, catchError, filter, fromEvent, merge, of, skip, switchMap, tap
 
 import { formatearPrecio } from '../../../shared/precio';
 import { Boton } from '../../../shared/ui/boton';
+import { Miniatura } from '../../../shared/ui/miniatura';
 import { VentasApi } from '../ventas/ventas-api';
+import { Alertas } from './alertas/alertas';
 import { Dashboard, DashboardApi } from './dashboard-api';
 
 /**
- * El inicio del panel (HU-006.1, HU-006.3, HU-006.5): muestra el estado del negocio en un solo
- * pedido y se actualiza al entrar, al volver de otra app (visibilitychange), al terminar una venta
- * en vuelo y con "Reintentar", conservando los últimos datos buenos mientras refresca.
+ * El inicio del panel (HU-006.1 a HU-006.5): muestra el estado del negocio en un solo pedido y se
+ * actualiza al entrar, al volver de otra app (visibilitychange), al terminar una venta en vuelo y
+ * con "Reintentar", conservando los últimos datos buenos mientras refresca.
  */
 @Component({
   selector: 'app-panel',
-  imports: [RouterLink, Boton],
+  imports: [RouterLink, Boton, Miniatura, Alertas],
   templateUrl: './panel.html',
 })
 export class Panel {
@@ -64,5 +66,9 @@ export class Panel {
 
   protected etiquetaVentas(cantidad: number): string {
     return cantidad === 1 ? '1 venta' : `${cantidad} ventas`;
+  }
+
+  protected etiquetaUnidades(cantidad: number): string {
+    return cantidad === 1 ? '1 unidad' : `${cantidad} unidades`;
   }
 }

@@ -22,6 +22,8 @@
       </div>
     }
 
+    <app-alertas [alertas]="d.alertas" />
+
     <section aria-labelledby="titulo-ventas" class="flex flex-col gap-3">
       <h3 id="titulo-ventas" class="text-lg font-semibold text-tinta">Ventas</h3>
       <div class="grid gap-3 sm:grid-cols-2">
@@ -48,6 +50,46 @@
           <span class="text-sm text-tinta-suave">{{ etiquetaVentas(d.mes.cantidad) }}</span>
         </a>
       </div>
+    </section>
+
+    <section aria-labelledby="titulo-mas-vendidas" class="flex flex-col gap-3">
+      <h3 id="titulo-mas-vendidas" class="text-lg font-semibold text-tinta">
+        Más vendidas del mes
+      </h3>
+      @if (d.masVendidas.length === 0) {
+        <p class="rounded-lg border border-borde bg-superficie px-4 py-4 text-sm text-tinta-suave">
+          Todavía no hay ventas este mes.
+        </p>
+      } @else {
+        <ol class="flex flex-col gap-3">
+          @for (prenda of d.masVendidas; track prenda.prendaId) {
+            <li>
+              <a
+                [routerLink]="['/admin/prendas', prenda.prendaId]"
+                class="flex items-center gap-3 rounded-lg border border-borde bg-superficie p-3 active:bg-marca-suave"
+              >
+                <span class="w-5 shrink-0 text-center text-sm font-semibold text-tinta-suave">
+                  {{ $index + 1 }}
+                </span>
+                <app-miniatura [url]="prenda.portadaUrl" />
+                <div class="flex min-w-0 flex-1 flex-col gap-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="truncate font-medium text-tinta">{{ prenda.nombre }}</p>
+                    @if (!prenda.activa) {
+                      <span
+                        class="rounded-full border border-borde px-2 py-0.5 text-sm text-tinta-tenue"
+                      >
+                        Inactiva
+                      </span>
+                    }
+                  </div>
+                  <p class="text-sm text-tinta-suave">{{ etiquetaUnidades(prenda.unidades) }}</p>
+                </div>
+              </a>
+            </li>
+          }
+        </ol>
+      }
     </section>
   } @else if (cargando()) {
     <p class="py-6 text-center text-tinta-suave" role="status">Cargando…</p>

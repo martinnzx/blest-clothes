@@ -1,6 +1,6 @@
 # Tasks 006: Dashboard y alertas de stock bajo
 
-**Estado:** 🔨 en curso (T01–T04 listas, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
+**Estado:** 🔨 en curso (T01–T05 listas, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
 
 T01 a T07 las hace **Antigravity**, de a una, con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. preguntarle al usuario qué conceptos de la tarea no conoce, y explicarlos en el chat cuando dé el sí;
@@ -96,7 +96,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - **Terminada cuando:** se cumplen CA-11 a CA-13 y CA-19 a CA-25 en la pantalla, con `npm test` y `npm run build` en verde.
   - **Resultado (2026-12-22):** creado `DashboardApi` con `timeout(ESPERA_MAXIMA)`, borrado `AdminApi`, actualizado `Panel` con un solo `switchMap` (`of`, `Subject`, `visibilitychange`, `VentasApi.cambios()` con `skip(1)`), estados sin borrar datos previos y tarjetas "Hoy" y "Este mes" con enlaces a `/admin/ventas?periodo=…`. Reescrito `panel.spec.ts` (8 tests). `npm test`: 249 tests en verde; `npm run build`: verde. Sin diferencias con el plan.
 
-- [ ] **T05: Alertas de stock y más vendidas.** 🧪 📱
+- [x] **T05: Alertas de stock y más vendidas.** 🧪 📱
   - **Archivos:** crea `shared/ui/miniatura.ts` y `miniatura.spec.ts`, y `features/admin/panel/alertas/` (`alertas.ts`, `.html` y `.spec.ts`). Toca `panel.ts`, `panel.html` y `panel.spec.ts`.
   - **Qué hacer:**
     - `<app-miniatura [url]>`: la foto cuadrada de 80 px, o "Sin foto" si `url` es `null`. Copiar el aspecto y los atributos (`width`, `height`, `loading="lazy"`, `alt=""`) de `prendas/lista/lista.html`. No cambiar esa pantalla ni `ventas/nueva`;
@@ -109,6 +109,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     - el orden final es el del CA-1: registrar, alertas, ventas, más vendidas, cargar una prenda. Las tres secciones del medio se ven solo si hay `datos`.
   - **Cómo se prueba:** `alertas.spec.ts`: los tres textos, 5 exactas sin botón, 6 con "Ver todas (6)", la lista que sigue abierta al cambiar los datos, el enlace y la lista vacía. `panel.spec.ts`: las más vendidas en orden, "Inactiva", el singular, el mensaje sin ventas y el orden de las secciones; si falla sin datos, no aparece "No hay nada para reponer". `miniatura.spec.ts`: con y sin foto.
   - **Terminada cuando:** se cumplen CA-1, CA-4 a CA-8, CA-10 y CA-14 a CA-18 en la pantalla, con `npm test` y `npm run build` en verde.
+  - **Resultado (2026-12-22):** creados `<app-miniatura>` (`miniatura.ts`, 2 tests) y `<app-alertas>` (`alertas.ts`/`.html`, 4 tests), e integrados junto con "Más vendidas del mes" en `Panel` en el orden del CA-1 (+2 tests en `panel.spec.ts`). `npm test`: 257 tests en verde; `npm run build`: verde. Sin diferencias con el plan.
 
 - [ ] **T06: "Inicio" en la barra de abajo.** 🧪 📱
   - **Archivos:** toca `features/admin/layout/layout.html`, `layout.ts` (el comentario que describe la barra) y `layout.spec.ts`.

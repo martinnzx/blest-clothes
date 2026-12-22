@@ -94,6 +94,7 @@ describe('Panel de inicio', () => {
 
     expect(texto()).toContain('No pudimos cargar el inicio. Revisá la conexión y probá de nuevo.');
     expect(texto()).not.toContain('$ 0');
+    expect(texto()).not.toContain('No hay nada para reponer.');
     tieneBotonesPrincipales();
 
     pantalla().querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
@@ -207,5 +208,61 @@ describe('Panel de inicio', () => {
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
     document.dispatchEvent(new Event('visibilitychange'));
     backend.expectNone('/api/admin/dashboard');
+  });
+
+  it('muestra las más vendidas en orden, con "Inactiva", singular/plural y enlace a la prenda', async () => {
+    await crear();
+    backend.expectOne('/api/admin/dashboard').flush(
+      dashboard({
+        masVendidas: [
+          {
+            prendaId: 7,
+            nombre: 'Top Morley',
+            portadaUrl: '/api/public/fotos/top-min.jpg',
+            activa: true,
+            unidades: 12,
+          },
+          {
+            prendaId: 9,
+            nombre: 'Body Satin',
+            portadaUrl: null,
+            activa: false,
+            unidades: 1,
+          },
+        ],
+      }),
+    );
+    await estable();
+
+    const items = [...pantalla().querySelectorAll('ol li')];
+    expect(items).toHaveLength(2);
+    expect(items[0].querySelector('a')!.getAttribute('href')).toBe('/admin/prendas/7');
+    expect(items[0].textContent).toContain('Top Morley');
+    expect(items[0].textContent).toContain('12 unidades');
+    expect(items[0].textContent).not.toContain('Inactiva');
+
+    expect(items[1].querySelector('a')!.getAttribute('href')).toBe('/admin/prendas/9');
+    expect(items[1].textContent).toContain('Body Satin');
+    expect(items[1].textContent).toContain('1 unidad');
+    expect(items[1].textContent).toContain('Inactiva');
+  });
+
+  it('sin ventas este mes muestra el mensaje en más vendidas y respeta el orden de las secciones (CA-1)', async () => {
+    await crear();
+    backend.expectOne('/api/admin/dashboard').flush(dashboard({ masVendidas: [] }));
+    await estable();
+
+    const contenido = texto();
+    expect(contenido).toContain('Todavía no hay ventas este mes.');
+
+    const posiciones = [
+      contenido.indexOf('Registrar una venta'),
+      contenido.indexOf('Stock bajo'),
+      contenido.indexOf('Ventas'),
+      contenido.indexOf('Más vendidas del mes'),
+      contenido.indexOf('Cargar una prenda'),
+    ];
+    expect(posiciones.every((i) => i >= 0)).toBe(true);
+    expect(posiciones).toEqual([...posiciones].sort((a, b) => a - b));
   });
 });
