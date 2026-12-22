@@ -2,6 +2,7 @@ package com.blest.ventas.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -17,6 +18,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Limit;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.blest.TestcontainersConfiguration;
@@ -231,5 +233,142 @@ class VentaRepositoryIntegrationTest {
         } finally {
             estadisticas.setStatisticsEnabled(false);
         }
+    }
+
+    @Test
+    void buscarConStockHastaFiltraActivasRespetaOrdenYTraeTodoEnUnaConsulta() {
+        Categoria tops = buscar(Categoria.class, "Tops");
+        Talle s = buscar(Talle.class, "S");
+        Talle m = buscar(Talle.class, "M");
+        Talle l = buscar(Talle.class, "L");
+        Color negro = buscar(Color.class, "Negro");
+        Color blanco = buscar(Color.class, "Blanco");
+
+        Prenda top = new Prenda("Top morley", null, 18000, tops, AHORA);
+        top.cambiarActiva(true, AHORA);
+        top.agregarVariante(new Variante(l, negro, 2));
+        top.agregarVariante(new Variante(s, negro, 0));
+        top.agregarVariante(new Variante(m, negro, 1));
+        top.agregarVariante(new Variante(m, blanco, 3));
+        prendaRepository.saveAndFlush(top);
+
+        Prenda body = new Prenda("body encaje", null, 22000, tops, AHORA);
+        body.cambiarActiva(true, AHORA);
+        body.agregarVariante(new Variante(m, blanco, 2));
+        body.agregarVariante(new Variante(s, negro, 1));
+        prendaRepository.saveAndFlush(body);
+
+        Prenda inactiva = new Prenda("Aro inactivo", null, 10000, tops, AHORA);
+        inactiva.agregarVariante(new Variante(s, negro, 0));
+        prendaRepository.saveAndFlush(inactiva);
+
+        em.clear();
+
+        Statistics estadisticas = em.getEntityManager().getEntityManagerFactory()
+                .unwrap(SessionFactory.class).getStatistics();
+        estadisticas.setStatisticsEnabled(true);
+        estadisticas.clear();
+
+        try {
+            List<Variante> resultado = varianteRepository.buscarConStockHasta(2);
+            em.clear();
+
+            assertThat(resultado)
+                    .extracting(v -> v.getPrenda().getNombre() + " " + v.getTalle().getNombre()
+                            + " " + v.getColor().getNombre() + " (" + v.getStock() + ")")
+                    .containsExactly(
+                            "body encaje S Negro (1)",
+                            "body encaje M Blanco (2)",
+                            "Top morley S Negro (0)",
+                            "Top morley M Negro (1)",
+                            "Top morley L Negro (2)");
+            assertThat(estadisticas.getPrepareStatementCount()).isEqualTo(1);
+        } finally {
+            estadisticas.setStatisticsEnabled(false);
+        }
+    }
+
+    @Test
+    void buscarMasVendidasAgrupaPorPrendaOrdenaRespetaLimiteYFiltraPorFechaYAnuladas() {
+        Categoria tops = buscar(Categoria.class, "Tops");
+        Talle s = buscar(Talle.class, "S");
+        Talle m = buscar(Talle.class, "M");
+        Color negro = buscar(Color.class, "Negro");
+        Color blanco = buscar(Color.class, "Blanco");
+
+        // Prenda activa que se vende en dos variantes y dos ventas distintas, y luego se renombra
+        Prenda top = new Prenda("Top viejo", null, 18000, tops, AHORA);
+        top.cambiarActiva(true, AHORA);
+        Variante topS = new Variante(s, negro, 10);
+        Variante topM = new Variante(m, blanco, 10);
+        top.agregarVariante(topS);
+        top.agregarVariante(topM);
+        prendaRepository.saveAndFlush(top);
+
+        // Prenda inactiva con 3 unidades (empata con Remera, viene antes por nombre)
+        Prenda body = new Prenda("Body satin", null, 20000, tops, AHORA);
+        Variante bodyS = new Variante(s, negro, 10);
+        body.agregarVariante(bodyS);
+        prendaRepository.saveAndFlush(body);
+
+        // Prenda activa con 3 unidades (desempate por nombre con Body satin)
+        Prenda remera = new Prenda("remera basica", null, 15000, tops, AHORA);
+        remera.cambiarActiva(true, AHORA);
+        Variante remeraS = new Variante(s, blanco, 10);
+        remera.agregarVariante(remeraS);
+        prendaRepository.saveAndFlush(remera);
+
+        // Cuarta prenda con 1 unidad (queda afuera con Limit.of(3))
+        Prenda shortPrenda = new Prenda("Short denim", null, 25000, tops, AHORA);
+        shortPrenda.cambiarActiva(true, AHORA);
+        Variante shortS = new Variante(s, negro, 10);
+        shortPrenda.agregarVariante(shortS);
+        prendaRepository.saveAndFlush(shortPrenda);
+
+        LocalDate desde = LocalDate.of(2026, 12, 1);
+
+        // Venta el mismo día "desde" con el nombre viejo del top (2 unidades) + body (3 unidades)
+        Venta v1 = new Venta(UUID.randomUUID(), desde, AHORA, 96000, 96000, MedioPago.EFECTIVO);
+        v1.agregarDetalle(new DetalleVenta(topS, 2));
+        v1.agregarDetalle(new DetalleVenta(bodyS, 3));
+        ventaRepository.saveAndFlush(v1);
+
+        // Renombrar top después de la primera venta
+        top.editar("Top nuevo", null, 18000, tops, AHORA.plusSeconds(60));
+        prendaRepository.saveAndFlush(top);
+
+        // Segunda venta dentro del período: otra variante del top (3 unidades -> total 5) + remera (3) + short (1)
+        Venta v2 = new Venta(UUID.randomUUID(), LocalDate.of(2026, 12, 15), AHORA, 124000, 124000, MedioPago.TRANSFERENCIA);
+        v2.agregarDetalle(new DetalleVenta(topM, 3));
+        v2.agregarDetalle(new DetalleVenta(remeraS, 3));
+        v2.agregarDetalle(new DetalleVenta(shortS, 1));
+        ventaRepository.saveAndFlush(v2);
+
+        // Venta anulada dentro del período: no debe sumar (le daría 10 a shortPrenda)
+        Venta anulada = new Venta(UUID.randomUUID(), LocalDate.of(2026, 12, 16), AHORA, 250000, 250000, MedioPago.EFECTIVO);
+        anulada.agregarDetalle(new DetalleVenta(shortS, 10));
+        anulada.anular(AHORA.plusSeconds(120));
+        ventaRepository.saveAndFlush(anulada);
+
+        // Venta anterior a "desde": no debe sumar (le daría 10 a shortPrenda)
+        Venta anterior = new Venta(UUID.randomUUID(), LocalDate.of(2026, 11, 30), AHORA, 250000, 250000, MedioPago.EFECTIVO);
+        anterior.agregarDetalle(new DetalleVenta(shortS, 10));
+        ventaRepository.saveAndFlush(anterior);
+
+        em.clear();
+
+        List<VentaRepository.PrendaMasVendida> resultado = ventaRepository.buscarMasVendidas(desde, Limit.of(3));
+
+        assertThat(resultado).hasSize(3);
+        assertThat(resultado)
+                .extracting(
+                        VentaRepository.PrendaMasVendida::getPrendaId,
+                        VentaRepository.PrendaMasVendida::getNombre,
+                        VentaRepository.PrendaMasVendida::isActiva,
+                        VentaRepository.PrendaMasVendida::getUnidades)
+                .containsExactly(
+                        tuple(top.getId(), "Top nuevo", true, 5L),
+                        tuple(body.getId(), "Body satin", false, 3L),
+                        tuple(remera.getId(), "remera basica", true, 3L));
     }
 }

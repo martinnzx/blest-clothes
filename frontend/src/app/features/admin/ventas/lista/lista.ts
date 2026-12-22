@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
-import { catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { catchError, distinctUntilChanged, forkJoin, map, of, switchMap, tap } from 'rxjs';
 
 import { Pagina } from '../../../../core/api/pagina';
 import { formatearFecha } from '../../../../shared/fecha';
@@ -22,6 +22,12 @@ const PERIODOS: OpcionPeriodo[] = [
   { valor: 'todas', etiqueta: 'Todas' },
 ];
 
+const PERIODOS_VALIDOS = new Set<string>(PERIODOS.map((p) => p.valor));
+
+function periodoDe(valor: string | null): PeriodoVentas {
+  return valor !== null && PERIODOS_VALIDOS.has(valor) ? (valor as PeriodoVentas) : 'hoy';
+}
+
 /**
  * Listado de ventas del panel (HU-005.4): filtros por período, resumen del período,
  * tarjetas ordenadas por fecha e id descendentes y "Ver más".
@@ -33,11 +39,19 @@ const PERIODOS: OpcionPeriodo[] = [
 })
 export class Lista {
   private readonly api = inject(VentasApi);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   protected readonly formatearPrecio = formatearPrecio;
   protected readonly formatearFecha = formatearFecha;
   protected readonly periodos = PERIODOS;
 
-  protected readonly periodo = signal<PeriodoVentas>('hoy');
+  protected readonly periodo = toSignal(
+    this.route.queryParamMap.pipe(
+      map((params) => periodoDe(params.get('periodo'))),
+      distinctUntilChanged(),
+    ),
+    { requireSync: true },
+  );
   private readonly recargas = signal(0);
 
   private readonly consulta = computed(() => ({
@@ -96,7 +110,11 @@ export class Lista {
   }
 
   protected elegirPeriodo(valor: PeriodoVentas): void {
-    this.periodo.set(valor);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { periodo: valor },
+      replaceUrl: true,
+    });
   }
 
   protected reintentar(): void {

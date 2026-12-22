@@ -1,32 +1,112 @@
 <section class="flex flex-col gap-6 pt-2">
-  <h2 class="font-serif text-3xl font-medium break-words text-tinta">
-    @if (email(); as email) {
-      Hola, {{ email }}
-    } @else {
-      Hola
-    }
-  </h2>
+  <h2 class="font-serif text-3xl font-medium text-tinta">Inicio</h2>
 
-  @if (error()) {
+  <a appBoton ancho="completo" routerLink="/admin/ventas/nueva">Registrar una venta</a>
+
+  @if (datos(); as d) {
+    @if (error()) {
+      <div
+        role="alert"
+        class="flex flex-col gap-3 rounded-lg bg-alerta-suave px-4 py-3 text-sm text-alerta"
+      >
+        <p>No pudimos actualizar: estos datos pueden estar viejos.</p>
+        <button
+          appBoton
+          variante="secundario"
+          type="button"
+          (click)="reintentar()"
+          [disabled]="cargando()"
+          class="self-start"
+        >
+          {{ cargando() ? 'Actualizando…' : 'Reintentar' }}
+        </button>
+      </div>
+    }
+
+    <app-alertas [alertas]="d.alertas" />
+
+    <section aria-labelledby="titulo-ventas" class="flex flex-col gap-3">
+      <h3 id="titulo-ventas" class="text-lg font-semibold text-tinta">Ventas</h3>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <a
+          routerLink="/admin/ventas"
+          [queryParams]="{ periodo: 'hoy' }"
+          class="flex min-h-20 flex-col gap-1 rounded-lg border border-borde bg-superficie p-4 active:bg-marca-suave"
+        >
+          <span class="text-sm text-tinta-suave">Hoy</span>
+          <span class="font-serif text-2xl font-medium text-tinta">
+            {{ formatearPrecio(d.hoy.total) }}
+          </span>
+          <span class="text-sm text-tinta-suave">{{ etiquetaVentas(d.hoy.cantidad) }}</span>
+        </a>
+        <a
+          routerLink="/admin/ventas"
+          [queryParams]="{ periodo: 'mes' }"
+          class="flex min-h-20 flex-col gap-1 rounded-lg border border-borde bg-superficie p-4 active:bg-marca-suave"
+        >
+          <span class="text-sm text-tinta-suave">Este mes</span>
+          <span class="font-serif text-2xl font-medium text-tinta">
+            {{ formatearPrecio(d.mes.total) }}
+          </span>
+          <span class="text-sm text-tinta-suave">{{ etiquetaVentas(d.mes.cantidad) }}</span>
+        </a>
+      </div>
+    </section>
+
+    <section aria-labelledby="titulo-mas-vendidas" class="flex flex-col gap-3">
+      <h3 id="titulo-mas-vendidas" class="text-lg font-semibold text-tinta">
+        Más vendidas del mes
+      </h3>
+      @if (d.masVendidas.length === 0) {
+        <p class="rounded-lg border border-borde bg-superficie px-4 py-4 text-sm text-tinta-suave">
+          Todavía no hay ventas este mes.
+        </p>
+      } @else {
+        <ol class="flex flex-col gap-3">
+          @for (prenda of d.masVendidas; track prenda.prendaId) {
+            <li>
+              <a
+                [routerLink]="['/admin/prendas', prenda.prendaId]"
+                class="flex items-center gap-3 rounded-lg border border-borde bg-superficie p-3 active:bg-marca-suave"
+              >
+                <span class="w-5 shrink-0 text-center text-sm font-semibold text-tinta-suave">
+                  {{ $index + 1 }}
+                </span>
+                <app-miniatura [url]="prenda.portadaUrl" />
+                <div class="flex min-w-0 flex-1 flex-col gap-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="truncate font-medium text-tinta">{{ prenda.nombre }}</p>
+                    @if (!prenda.activa) {
+                      <span
+                        class="rounded-full border border-borde px-2 py-0.5 text-sm text-tinta-tenue"
+                      >
+                        Inactiva
+                      </span>
+                    }
+                  </div>
+                  <p class="text-sm text-tinta-suave">{{ etiquetaUnidades(prenda.unidades) }}</p>
+                </div>
+              </a>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+  } @else if (cargando()) {
+    <p class="py-6 text-center text-tinta-suave" role="status">Cargando…</p>
+  } @else if (error()) {
     <div
       role="alert"
       class="flex flex-col gap-3 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
     >
-      <p>No pudimos cargar el panel. Revisá la conexión y probá de nuevo.</p>
-      <button appBoton variante="peligro" type="button" (click)="cargar()" class="self-start">
+      <p>No pudimos cargar el inicio. Revisá la conexión y probá de nuevo.</p>
+      <button appBoton variante="peligro" type="button" (click)="reintentar()" class="self-start">
         Reintentar
       </button>
     </div>
   }
 
-  <!-- Accesos rápidos: una columna en el celular, dos desde sm -->
-  <div class="grid gap-3 sm:grid-cols-2">
-    <a appBoton ancho="completo" routerLink="/admin/ventas/nueva">Registrar una venta</a>
-    <a appBoton variante="secundario" ancho="completo" routerLink="/admin/prendas/nueva">
-      Cargar una prenda
-    </a>
-    <a appBoton variante="secundario" ancho="completo" routerLink="/admin/prendas">
-      Ver mis prendas
-    </a>
-  </div>
+  <a appBoton variante="secundario" ancho="completo" routerLink="/admin/prendas/nueva">
+    Cargar una prenda
+  </a>
 </section>

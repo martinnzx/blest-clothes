@@ -27,7 +27,7 @@ import { Component, input } from '@angular/core';
       <p [id]="para() + '-error'" class="mt-1 text-sm text-error">{{ error }}</p>
     }
   `,
-  host: { class: 'block' },
+  host: { class: 'block min-w-0' },
 })
 export class Campo {
   readonly etiqueta = input.required<string>();

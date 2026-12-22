@@ -15,7 +15,18 @@
   class="fixed inset-x-0 bottom-0 z-20 border-t border-borde bg-superficie/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
 >
   <!-- La sección activa: routerLinkActive solo pone aria-current="page", y el estilo sale de la variante aria-[current=page]:, que gana siempre sobre el color de base -->
-  <ul class="mx-auto grid max-w-2xl grid-cols-4">
+  <ul class="mx-auto grid max-w-2xl grid-cols-5">
+    <li>
+      <a
+        routerLink="/admin"
+        routerLinkActive=""
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        class="flex min-h-14 items-center justify-center text-sm text-tinta-suave active:bg-fondo aria-[current=page]:font-semibold aria-[current=page]:text-marca sm:text-base"
+      >
+        Inicio
+      </a>
+    </li>
     <li>
       <a
         routerLink="/admin/prendas"

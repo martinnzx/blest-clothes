@@ -1,14 +1,15 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Pagina } from '../../../../core/api/pagina';
 import { ResumenVentas, VentaTarjeta, VentasApi } from '../ventas-api';
 import { Lista } from './lista';
 
 describe('Lista de ventas', () => {
-  let fixture: ComponentFixture<Lista>;
+  let harness: RouterTestingHarness;
   let backend: HttpTestingController;
 
   const tarjeta = (id: number, cambios: Partial<VentaTarjeta> = {}): VentaTarjeta => ({
@@ -33,9 +34,15 @@ describe('Lista de ventas', () => {
     ultima,
   });
 
-  const pantalla = () => fixture.nativeElement as HTMLElement;
+  const pantalla = () => harness.routeNativeElement as HTMLElement;
   const texto = () => pantalla().textContent ?? '';
-  const estable = () => fixture.whenStable();
+  const estable = () => harness.fixture.whenStable();
+  const url = () => TestBed.inject(Router).url;
+
+  async function abrir(ruta = '/admin/ventas') {
+    harness = await RouterTestingHarness.create(ruta);
+    await estable();
+  }
 
   async function responderPeriodo(
     esperado: string,
@@ -53,14 +60,26 @@ describe('Lista de ventas', () => {
     await estable();
   }
 
-  function tocarPeriodo(etiqueta: string) {
+  function chipPeriodo(etiqueta: string): HTMLButtonElement {
     const grupo = pantalla().querySelector('[role="group"][aria-label="Período"]')!;
-    [...grupo.querySelectorAll('button')].find((b) => b.textContent?.trim() === etiqueta)!.click();
+    return [...grupo.querySelectorAll('button')].find((b) => b.textContent?.trim() === etiqueta)!;
+  }
+
+  function tocarPeriodo(etiqueta: string) {
+    chipPeriodo(etiqueta).click();
   }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([
+          { path: 'admin/ventas', component: Lista },
+          { path: 'admin/ventas/nueva', children: [] },
+          { path: 'admin/ventas/:id', children: [] },
+        ]),
+      ],
     });
     backend = TestBed.inject(HttpTestingController);
   });
@@ -68,8 +87,7 @@ describe('Lista de ventas', () => {
   afterEach(() => backend.verify());
 
   it('arranca en Hoy, muestra resumen y tarjetas (incluyendo anuladas con total tachado)', async () => {
-    fixture = TestBed.createComponent(Lista);
-    await estable();
+    await abrir();
     await responderPeriodo(
       'hoy',
       pagina([
@@ -93,8 +111,7 @@ describe('Lista de ventas', () => {
   });
 
   it('cambia de período y vuelve a pedir lista y resumen', async () => {
-    fixture = TestBed.createComponent(Lista);
-    await estable();
+    await abrir();
     await responderPeriodo('hoy', pagina([]), { cantidad: 0, total: 0 });
 
     tocarPeriodo('Este mes');
@@ -107,9 +124,38 @@ describe('Lista de ventas', () => {
     expect(texto()).toContain('3 ventas · $ 54.000');
   });
 
-  it('"Ver más" trae la siguiente página y la suma abajo', async () => {
-    fixture = TestBed.createComponent(Lista);
+  it('abre con el período de la URL (?periodo=mes) y marca ese chip', async () => {
+    await abrir('/admin/ventas?periodo=mes');
+    await responderPeriodo('mes', pagina([tarjeta(1)]), { cantidad: 1, total: 18000 });
+
+    expect(chipPeriodo('Este mes').getAttribute('aria-pressed')).toBe('true');
+    expect(chipPeriodo('Hoy').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('si el período de la URL no es válido cae en Hoy', async () => {
+    await abrir('/admin/ventas?periodo=cualquiera');
+    await responderPeriodo('hoy', pagina([]), { cantidad: 0, total: 0 });
+
+    expect(chipPeriodo('Hoy').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('tocar "Esta semana" actualiza la URL a ?periodo=semana y navegar sin parámetro vuelve a Hoy', async () => {
+    await abrir();
+    await responderPeriodo('hoy', pagina([]), { cantidad: 0, total: 0 });
+
+    tocarPeriodo('Esta semana');
     await estable();
+    expect(url()).toBe('/admin/ventas?periodo=semana');
+    await responderPeriodo('semana', pagina([]), { cantidad: 0, total: 0 });
+
+    await harness.navigateByUrl('/admin/ventas');
+    await estable();
+    await responderPeriodo('hoy', pagina([]), { cantidad: 0, total: 0 });
+    expect(chipPeriodo('Hoy').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('"Ver más" trae la siguiente página y la suma abajo', async () => {
+    await abrir();
     await responderPeriodo('hoy', pagina([tarjeta(2)], 0, false, 2), { cantidad: 2, total: 36000 });
 
     const verMas = [...pantalla().querySelectorAll('button')].find((b) =>
@@ -129,8 +175,7 @@ describe('Lista de ventas', () => {
   });
 
   it('muestra mensaje cuando no hay ventas en el período', async () => {
-    fixture = TestBed.createComponent(Lista);
-    await estable();
+    await abrir();
     await responderPeriodo('hoy', pagina([]), { cantidad: 0, total: 0 });
 
     expect(texto()).toContain('No hay ventas registradas en este período.');
@@ -142,8 +187,7 @@ describe('Lista de ventas', () => {
   });
 
   it('si falla la carga muestra el error y "Reintentar" vuelve a pedir', async () => {
-    fixture = TestBed.createComponent(Lista);
-    await estable();
+    await abrir();
 
     backend
       .expectOne((r) => r.url === '/api/admin/ventas')
@@ -163,8 +207,7 @@ describe('Lista de ventas', () => {
   });
 
   it('se recarga si termina un registro mientras está abierta, aunque haya fallado (T10)', async () => {
-    fixture = TestBed.createComponent(Lista);
-    await estable();
+    await abrir();
     await responderPeriodo('hoy', pagina([]), { cantidad: 0, total: 0 });
 
     TestBed.inject(VentasApi)
@@ -179,16 +222,15 @@ describe('Lista de ventas', () => {
   });
 
   it('descarta un "Ver más" pedido antes de una recarga', async () => {
-    fixture = TestBed.createComponent(Lista);
-    await estable();
+    await abrir();
     const venta = { id: 5, fecha: '2026-12-21', total: 777, unidades: 1, anulada: false };
     await responderPeriodo(
       'hoy',
       { ...pagina([{ ...venta, id: 6, total: 100 }]), ultima: false },
       { cantidad: 1, total: 100 },
     );
-    [...fixture.nativeElement.querySelectorAll('button')]
-      .find((b: HTMLButtonElement) => b.textContent?.includes('Ver más'))
+    [...pantalla().querySelectorAll('button')]
+      .find((b: HTMLButtonElement) => b.textContent?.includes('Ver más'))!
       .click();
     const vieja = backend.expectOne((r) => r.params.get('page') === '1');
 
@@ -199,6 +241,6 @@ describe('Lista de ventas', () => {
     vieja.flush(pagina([venta]));
     await estable();
 
-    expect(fixture.nativeElement.textContent).not.toContain('777');
+    expect(texto()).not.toContain('777');
   });
 });

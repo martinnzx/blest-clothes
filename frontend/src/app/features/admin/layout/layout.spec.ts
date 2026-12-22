@@ -7,8 +7,14 @@ import { jwtDePrueba } from '../../../../testing/jwt-de-prueba';
 import { CLAVE_TOKEN } from '../../../core/auth/auth';
 import { Layout } from './layout';
 
-@Component({ template: '<p>pantalla de prendas</p>' })
+@Component({ selector: 'test-inicio', template: '<p>pantalla de inicio</p>' })
+class InicioFalso {}
+
+@Component({ selector: 'test-prendas', template: '<p>pantalla de prendas</p>' })
 class PrendasFalsa {}
+
+@Component({ selector: 'test-ventas', template: '<p>pantalla de ventas</p>' })
+class VentasFalsa {}
 
 describe('Layout del panel', () => {
   let harness: RouterTestingHarness;
@@ -22,7 +28,11 @@ describe('Layout del panel', () => {
           {
             path: 'admin',
             component: Layout,
-            children: [{ path: 'prendas', component: PrendasFalsa }],
+            children: [
+              { path: '', component: InicioFalso },
+              { path: 'prendas', component: PrendasFalsa },
+              { path: 'ventas', component: VentasFalsa },
+            ],
           },
           { path: 'admin/login', children: [] },
         ]),
@@ -33,19 +43,35 @@ describe('Layout del panel', () => {
   });
 
   const pantalla = () => harness.fixture.nativeElement as HTMLElement;
+  const enlace = (href: string) => pantalla().querySelector(`nav a[href="${href}"]`)!;
 
-  it('muestra la pantalla hija adentro y la barra con Prendas · Ventas · Listas · Salir', () => {
+  it('muestra la pantalla hija adentro y la barra con Inicio · Prendas · Ventas · Listas · Salir', () => {
     expect(pantalla().textContent).toContain('pantalla de prendas');
     const opciones = [...pantalla().querySelectorAll('nav li')].map((li) => li.textContent?.trim());
-    expect(opciones).toEqual(['Prendas', 'Ventas', 'Listas', 'Salir']);
+    expect(opciones).toEqual(['Inicio', 'Prendas', 'Ventas', 'Listas', 'Salir']);
   });
 
-  it('marca la sección en la que está', () => {
-    const prendas = pantalla().querySelector('nav a[href="/admin/prendas"]')!;
-    expect(prendas.getAttribute('aria-current')).toBe('page');
-    expect(
-      pantalla().querySelector('nav a[href="/admin/listas"]')!.getAttribute('aria-current'),
-    ).toBeNull();
+  it('en /admin marca solo "Inicio"', async () => {
+    await harness.navigateByUrl('/admin');
+
+    expect(enlace('/admin').getAttribute('aria-current')).toBe('page');
+    expect(enlace('/admin/prendas').getAttribute('aria-current')).toBeNull();
+    expect(enlace('/admin/ventas').getAttribute('aria-current')).toBeNull();
+    expect(enlace('/admin/listas').getAttribute('aria-current')).toBeNull();
+  });
+
+  it('en /admin/prendas marca solo "Prendas" y no "Inicio"', () => {
+    expect(enlace('/admin/prendas').getAttribute('aria-current')).toBe('page');
+    expect(enlace('/admin').getAttribute('aria-current')).toBeNull();
+    expect(enlace('/admin/listas').getAttribute('aria-current')).toBeNull();
+  });
+
+  it('en /admin/ventas?periodo=mes mantiene marcada "Ventas"', async () => {
+    await harness.navigateByUrl('/admin/ventas?periodo=mes');
+
+    expect(enlace('/admin/ventas').getAttribute('aria-current')).toBe('page');
+    expect(enlace('/admin').getAttribute('aria-current')).toBeNull();
+    expect(enlace('/admin/prendas').getAttribute('aria-current')).toBeNull();
   });
 
   it('"Salir" cierra la sesión y vuelve al login', async () => {

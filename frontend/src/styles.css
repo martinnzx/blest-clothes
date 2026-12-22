@@ -77,4 +77,13 @@
   textarea {
     font-size: max(16px, 1rem);
   }
+
+  /* En celulares (iOS/Android), input[type="date"] tiene un ancho mínimo nativo que desborda su contenedor */
+  input[type='date'] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
 }
