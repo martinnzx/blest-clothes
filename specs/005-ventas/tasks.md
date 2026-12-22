@@ -1,6 +1,6 @@
 # Tasks 005: Registro de ventas
 
-**Estado:** ✅ aprobadas (2026-12-21), en implementación · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/005-ventas`
+**Estado:** ✅ implementadas (T01–T09, 2026-12-21), lista para `/code-review` · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/005-ventas`
 
 Las implementa **Antigravity**, de a una, con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. preguntarle al usuario qué conceptos de la tarea no conoce, y explicarlos en el chat cuando dé el sí;
@@ -142,7 +142,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
 
 ## Cierre
 
-- [ ] **T09: Prueba manual a 360 px.** 📱
+- [x] **T09: Prueba manual a 360 px.** 📱
   - **Archivos:** solo documentación (`tasks.md` y `specs/roadmap.md`).
   - **Qué hacer:** con el backend y el frontend levantados (roadmap, "Para arrancar el entorno") y DevTools a 360 px, junto con el usuario:
     1. registrar una venta común y contar los toques (RN-9);
@@ -155,5 +155,15 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     8. bajar un stock a mano y ver el aviso;
     9. revisar que no haya scroll horizontal y que los botones midan 44 px o más.
   - **Terminada cuando:** cada punto tiene su resultado anotado acá, y los hallazgos están resueltos o anotados.
+  - **Resultado (2026-12-21):** probados por el usuario los 9 puntos en DevTools a 360 px (y barra a 320 px) con backend y frontend levantados contra Postgres local:
+    1. Venta común: OK.
+    2. Venta con dos prendas, descuento (total editado) y transferencia: OK.
+    3. Venta con fecha de ayer, aviso de fecha anterior y filtros de período: OK.
+    4. Venta de última unidad y reflejo sin stock en el catálogo público: OK.
+    5. Corte de conexión ("Offline") + reintento tras reconectar sin duplicar venta ni descuento: OK.
+    6. Anulación con confirmación, etiqueta "Anulada", total tachado, baja en resumen y reposición de stock: OK.
+    7. Protección al intentar borrar prenda vendida y quitar variante vendida (incluso anulada): OK.
+    8. Aviso amarillo en fila al bajar stock a mano con link a Nueva venta: OK.
+    9. Mobile-first a 360 px (y 320 px): sin scroll horizontal y botones cómodos al tacto (≥ 44 px): OK. Sin hallazgos.
 
 Después de la T09, Claude Code hace el `/code-review` de la feature completa y cierra la documentación antes del PR a `develop`.

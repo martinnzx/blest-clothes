@@ -34,14 +34,13 @@ El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
 El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026-12-21).
 
 Además:
-- **Tests:** 275 de backend y 214 de frontend, en verde.
-- **Git:** el PR #15 está mergeado. La rama en curso es `feature/005-ventas`, con la planificación y T01–T07 commiteadas y la T08 implementada (sin commit ni push). `develop` todavía no se pasó a `main`.
+- **Tests:** 275 de backend y 214 de frontend, en verde (build del frontend también en verde).
+- **Git:** el PR #15 está mergeado. La rama en curso es `feature/005-ventas`, con la planificación y T01–T09 commiteadas (sin push todavía). `develop` todavía no se pasó a `main`.
 - **Base local:** hay 14 prendas de prueba cargadas por SQL (13 activas y 1 inactiva).
 
 ### ⭐ Lo primero de la próxima sesión
-**La 005 (registro de ventas) tiene toda la implementación lista (T01–T08); falta la prueba manual a 360 px (T09).** El usuario eligió seguir con la 005 y la 006: no hay apuro por el deploy.
-1. Hacer la **T09** (prueba manual a 360 px con backend y frontend levantados) y anotar el resultado en `specs/005-ventas/tasks.md`.
-2. Después de la T09, Claude Code hace el `/code-review` de la feature completa y cierra la documentación antes del PR a `develop`.
+**La 005 (registro de ventas) tiene todas sus tareas terminadas (T01–T09), incluida la prueba manual a 360 px sin hallazgos.**
+1. Claude Code hace el `/code-review` de la feature completa, resuelve cualquier hallazgo, cierra la documentación y se abre el PR `feature/005-ventas` → `develop`.
 
 ### Después
 - La 006 (dashboard) y la 007 (ganancia). El deploy (Fase 6), cuando se quiera publicar; antes va el límite de intentos de login (backlog).
@@ -101,7 +100,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | ✅ (PR #10, 2026-12-18) |
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ✅ (PR #12, 2026-12-18) |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ✅ (PR #15, 2026-12-21) |
-| 005 | Registro de ventas | `specs/005-ventas/` | 🔨 |
+| 005 | Registro de ventas | `specs/005-ventas/` | 🔨 (T01–T09 listas, falta `/code-review` y PR) |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ⬜ |
 
 **Hito:** al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
