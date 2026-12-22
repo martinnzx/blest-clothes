@@ -1,6 +1,6 @@
 # Tasks 006: Dashboard y alertas de stock bajo
 
-**Estado:** 🔨 en curso (T01–T05 listas, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
+**Estado:** 🔨 en curso (T01–T06 listas, falta prueba manual T07, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
 
 T01 a T07 las hace **Antigravity**, de a una, con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. preguntarle al usuario qué conceptos de la tarea no conoce, y explicarlos en el chat cuando dé el sí;
@@ -111,11 +111,12 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - **Terminada cuando:** se cumplen CA-1, CA-4 a CA-8, CA-10 y CA-14 a CA-18 en la pantalla, con `npm test` y `npm run build` en verde.
   - **Resultado (2026-12-22):** creados `<app-miniatura>` (`miniatura.ts`, 2 tests) y `<app-alertas>` (`alertas.ts`/`.html`, 4 tests), e integrados junto con "Más vendidas del mes" en `Panel` en el orden del CA-1 (+2 tests en `panel.spec.ts`). `npm test`: 257 tests en verde; `npm run build`: verde. Sin diferencias con el plan.
 
-- [ ] **T06: "Inicio" en la barra de abajo.** 🧪 📱
+- [x] **T06: "Inicio" en la barra de abajo.** 🧪 📱
   - **Archivos:** toca `features/admin/layout/layout.html`, `layout.ts` (el comentario que describe la barra) y `layout.spec.ts`.
   - **Qué hacer:** `grid-cols-5`, con "Inicio" primero: un enlace a `/admin`, igual a los otros, más `[routerLinkActiveOptions]="{ exact: true }"`. Orden: Inicio · Prendas · Ventas · Listas · Salir.
   - **Cómo se prueba:** los cinco textos en orden; en `/admin`, "Inicio" tiene `aria-current="page"`; en `/admin/prendas`, solo "Prendas" lo tiene; con `/admin/ventas?periodo=mes`, "Ventas" sigue marcada. A 320 y 360 px: los textos entran sin cortarse y no hay scroll horizontal.
   - **Terminada cuando:** se cumplen CA-2 y CA-3, con `npm test` y `npm run build` en verde.
+  - **Resultado (2026-12-22):** barra actualizada a `grid-cols-5` con "Inicio" (`/admin`, `exact: true`) primero, comentario de `layout.ts` actualizado y `layout.spec.ts` ampliado a 6 tests (verificando `/admin`, `/admin/prendas` y `/admin/ventas?periodo=mes`). `npm test`: 259 tests en verde; `npm run build`: verde. La verificación visual a 320 y 360 px queda en la prueba manual (T07). Sin diferencias con el plan.
 
 ## Cierre
 

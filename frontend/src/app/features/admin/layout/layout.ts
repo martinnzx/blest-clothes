@@ -6,7 +6,7 @@ import { Aviso } from '../../../shared/ui/aviso';
 
 /**
  * El "marco" de todas las pantallas del panel: arriba el contenido de la pantalla actual
- * (<router-outlet>) y abajo una barra fija con Prendas · Listas · Salir.
+ * (<router-outlet>) y abajo una barra fija con Inicio · Prendas · Ventas · Listas · Salir.
  *
  * Es una ruta padre con hijas (app.routes.ts): Angular dibuja este componente una sola vez y va
  * cambiando solo lo de adentro del <router-outlet> cuando la dueña navega.
