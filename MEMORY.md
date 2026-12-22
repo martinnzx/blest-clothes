@@ -4,9 +4,24 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-22: Se rehace la estética de Blest
+
+- **Con el MVP completo, lo próximo es un rediseño visual de la app.** El orden queda: rediseño → deploy → 007 (ganancia), que el usuario dejó para más adelante.
+  *Motivo:* al usuario la app le resulta muy genérica y no quiere que parezca hecha por IA. El deploy va al final, porque quiere tomarse el tiempo de aprenderlo.
+- **La paleta de colores no cambia.** Lo demás de "Bordó satinado" (2026-12-17) queda abierto: tipografías, formas, composición y componentes.
+  *Motivo:* el usuario está conforme con los colores.
+- **Las tres primeras direcciones se descartaron:** "A. Afiche", "B. Etiqueta" y "C. Encaje" (lienzo: https://claude.ai/artifact/VJ6kKZuUYkaQqB2QNxYw4y).
+  *Motivo:* ninguna terminó de convencer al usuario. Falta que cuente qué le gustó y qué no.
+- **Va como mini feature sin número**, en `feature/rediseno-visual` y `specs/rediseno-visual/`, igual que la identidad visual. No se toca código hasta elegir una dirección y aprobar spec y plan.
+- **Se suman dos skills de diseño a Claude Code**, además de `frontend-design`, que ya estaba. Son de usuario (`~/.claude/skills/`): no están en el repo ni son dependencias de la app, y Antigravity no las tiene.
+  - `impeccable` 4.13.20 (https://github.com/pbakaus/impeccable): comandos para criticar y pulir, y un detector de rasgos típicos de IA. Usa un ejecutable propio en `~/.impeccable/bin/`.
+  - `design-taste-frontend` 2.6.0 (https://github.com/Leonxlnx/taste-skill): dirección de arte a partir del brief y revisión en el navegador. Se instaló el paquete compacto.
+
+  *Motivo:* las pidió el usuario. Antes de instalarlas se revisaron: Windows Defender no encontró amenazas, no había instrucciones ocultas, el ejecutable coincide con el hash publicado y está firmado, y el paquete compacto es idéntico al que se arma desde su código. Se instalaron **sin sus hooks**, que corren solos en cada edición o al final de cada turno.
+
 ## 2026-12-22: Cierre de la 006 (dashboard)
 
-- **La 006 quedó terminada**, y con ella el MVP. Va a `develop` con el PR #17. T01 a T07 las hizo Antigravity; la T08 (code review, sus arreglos y el cierre), Claude Code.
+- **La 006 quedó terminada**, y con ella el MVP. Se mergeó en `develop` con el PR #17. T01 a T07 las hizo Antigravity; la T08 (code review, sus arreglos y el cierre), Claude Code.
 - **`PrendasApi` avisa cuando termina un cambio** (`cambios`), igual que `VentasApi`, y el inicio del panel se recarga (T08).
   *Motivo:* el stock se guarda al salir del campo, así que el pedido puede seguir viajando cuando la dueña ya está en el inicio. Sin el aviso, la alerta quedaba con el número viejo.
 - **Una pantalla que muestra datos que se cambian en otra tiene que recargarse cuando ese cambio termina, no solo al entrar.**
