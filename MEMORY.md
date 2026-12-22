@@ -6,7 +6,7 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ## 2026-12-22: Cierre de la 006 (dashboard)
 
-- **La 006 quedó terminada**, y con ella el MVP. T01 a T07 las hizo Antigravity; la T08 (code review, sus arreglos y el cierre), Claude Code.
+- **La 006 quedó terminada**, y con ella el MVP. Va a `develop` con el PR #17. T01 a T07 las hizo Antigravity; la T08 (code review, sus arreglos y el cierre), Claude Code.
 - **`PrendasApi` avisa cuando termina un cambio** (`cambios`), igual que `VentasApi`, y el inicio del panel se recarga (T08).
   *Motivo:* el stock se guarda al salir del campo, así que el pedido puede seguir viajando cuando la dueña ya está en el inicio. Sin el aviso, la alerta quedaba con el número viejo.
 - **Una pantalla que muestra datos que se cambian en otra tiene que recargarse cuando ese cambio termina, no solo al entrar.**

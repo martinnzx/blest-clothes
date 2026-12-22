@@ -41,7 +41,7 @@ El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026
 
 El detalle está en `specs/005-ventas/`, y las decisiones en `MEMORY.md` (2026-12-21).
 
-**006, dashboard y alertas de stock bajo** (terminada el 2026-12-22, falta el PR a `develop`):
+**006, dashboard y alertas de stock bajo** ([PR #17](https://github.com/martinnzx/blest-clothes/pull/17) a `develop`, abierto el 2026-12-22):
 - el inicio del panel muestra las prendas activas con 2 unidades o menos, las ventas de hoy y del mes, y las 5 más vendidas del mes, con un solo pedido (`GET /api/admin/dashboard`);
 - se actualiza al entrar, al volver de otra app y al terminar una venta o un cambio de prenda. Si falla, conserva los datos con un aviso;
 - la barra suma "Inicio", y el período de la lista de ventas vive en la URL;
@@ -51,11 +51,11 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 
 Además:
 - **Tests:** 291 de backend y 263 de frontend, en verde (build del frontend también en verde).
-- **Git:** la 006 está completa en `feature/006-dashboard`, sin push ni PR. `develop` todavía no se pasó a `main`.
+- **Git:** `feature/006-dashboard` está pusheada, con el PR #17 a `develop` abierto. Falta que el CI dé verde y que el usuario lo mergee. `develop` todavía no se pasó a `main`.
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005 y la 006.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Abrir el PR de la 006 a `develop`** y mergearlo con el CI en verde. Después, actualizar `develop` en local.
+1. **Mergear el PR #17** si el CI está en verde, y actualizar `develop` en local (`git switch develop`, `git pull`).
 2. **Decidir qué sigue, con el MVP completo:** planificar la 007 (ganancia, en el backlog) o preparar el deploy (Fase 6), que necesita antes el límite de intentos de login.
 
 ### Después
@@ -117,7 +117,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ✅ (PR #12, 2026-12-18) |
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ✅ (PR #15, 2026-12-21) |
 | 005 | Registro de ventas | `specs/005-ventas/` | ✅ (PR #16, 2026-12-21) |
-| 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ✅ (falta el PR, 2026-12-22) |
+| 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ✅ (PR #17 abierto, 2026-12-22) |
 
 **Hito:** al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
 
