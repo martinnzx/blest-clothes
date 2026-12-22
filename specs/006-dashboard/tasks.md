@@ -1,6 +1,6 @@
 # Tasks 006: Dashboard y alertas de stock bajo
 
-**Estado:** 🔨 en curso (T01 lista, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
+**Estado:** 🔨 en curso (T01–T02 listas, 2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/006-dashboard`
 
 T01 a T07 las hace **Antigravity**, de a una, con el ciclo de `AGENTS.md` ("Si sos el implementador"):
 1. preguntarle al usuario qué conceptos de la tarea no conoce, y explicarlos en el chat cuando dé el sí;
@@ -34,7 +34,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - **Terminada cuando:** las dos consultas pasan esos casos contra Postgres real, con `./mvnw verify` en verde.
   - **Resultado (2026-12-22):** implementadas `VarianteRepository.buscarConStockHasta(int)` y `VentaRepository.buscarMasVendidas(LocalDate, Limit)` con la proyección `PrendaMasVendida` (Spring Data resolvió `isActiva()` sin problemas). Sumados 2 tests de integración en `VentaRepositoryIntegrationTest`. `./mvnw verify`: 280 tests en verde (0 fallos). Sin diferencias con el plan.
 
-- [ ] **T02: `DashboardService` y el endpoint.** 🧪
+- [x] **T02: `DashboardService` y el endpoint.** 🧪
   - **Archivos:** crea `dashboard/controller/DashboardController.java`, `dashboard/service/DashboardService.java` y, en `dashboard/dto/`, `DashboardResponse.java`, `AlertaStockResponse.java`, `VarianteEnAlertaResponse.java` y `MasVendidaResponse.java`. Tests: `dashboard/service/DashboardServiceTest.java` y `dashboard/controller/DashboardIntegrationTest.java`.
   - **Qué hacer:**
     - los DTOs son `record` con los campos exactos del JSON del plan ("Endpoint"). `hoy` y `mes` usan `ResumenVentasResponse`, de `ventas/dto`;
@@ -60,6 +60,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
       - sin datos: `[]` en las dos listas y 0 en los resúmenes;
       - sin token, 401.
   - **Terminada cuando:** se cumplen CA-4, CA-5, CA-9, CA-11, CA-12, CA-14, CA-15 y CA-17 del lado del backend, con `./mvnw verify` en verde.
+  - **Resultado (2026-12-22):** creados `DashboardController`, `DashboardService` y los 4 DTOs en `com.blest.dashboard`, más `DashboardServiceTest` (5 tests) y `DashboardIntegrationTest` (6 tests). `./mvnw verify`: 291 tests en verde (0 fallos). Sin diferencias con el plan.
 
 ## Frontend
 

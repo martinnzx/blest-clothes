@@ -42,12 +42,12 @@ El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026
 El detalle está en `specs/005-ventas/`, y las decisiones en `MEMORY.md` (2026-12-21).
 
 Además:
-- **Tests:** 280 de backend y 240 de frontend, en verde (build del frontend también en verde).
-- **Git:** el PR #16 está mergeado. La 006 está en curso en `feature/006-dashboard`, creada desde `develop` el 2026-12-22, con la planificación y la T01 commiteadas (sin push). `develop` todavía no se pasó a `main`.
+- **Tests:** 291 de backend y 240 de frontend, en verde (build del frontend también en verde).
+- **Git:** el PR #16 está mergeado. La 006 está en curso en `feature/006-dashboard`, creada desde `develop` el 2026-12-22, con la planificación y T01–T02 commiteadas (sin push). `develop` todavía no se pasó a `main`.
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante la prueba manual de la 005.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Seguir con la 006, desde la T02** (`specs/006-dashboard/tasks.md`): `DashboardService` y el endpoint `GET /api/admin/dashboard`. La T01 ya quedó lista y probada.
+1. **Seguir con la 006, desde la T03** (`specs/006-dashboard/tasks.md`): pasar el período de la lista de ventas a la URL. T01 y T02 (todo el backend) ya quedaron listas y probadas.
 2. Al terminar la T07, Claude Code hace el code review y el cierre (T08).
 3. Falta probar "Nueva venta" en un celular real: es lo único de la 005 que no se probó. Quedó incluido en la T07.
 
