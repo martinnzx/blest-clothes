@@ -221,7 +221,7 @@ export class Nueva {
       next: () => {
         this.enviando.set(false);
         this.avisos.mostrar('Venta registrada');
-        this.router.navigateByUrl('/admin/prendas');
+        this.router.navigateByUrl('/admin/ventas');
       },
       error: (error: unknown) => {
         this.enviando.set(false);

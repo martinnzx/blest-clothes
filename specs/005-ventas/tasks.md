@@ -118,7 +118,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
   - **Terminada cuando:** se cumplen CA-2 a CA-13, CA-25 y CA-26 en la pantalla, con `npm test` y `npm run build` en verde.
   - **Resultado (2026-12-21):** `npm test` (**200** tests de frontend en 34 archivos, +7 en `nueva.spec.ts`) y `npm run build` en verde (chunk lazy `nueva`). Sin diferencias con el plan; prueba visual a 360 px se completa junto con el resto en la T09.
 
-- [ ] **T07: Lista, detalle, anular y navegación.** 🧪 📱
+- [x] **T07: Lista, detalle, anular y navegación.** 🧪 📱
   - **Archivos:** crea `features/admin/ventas/lista/` y `features/admin/ventas/detalle/` (`.ts`, `.html` y `.spec.ts`). Toca `app.routes.ts`, `features/admin/layout/layout.html`, `features/admin/panel/panel.html`, `nueva.ts` y los tests afectados.
   - **Qué hacer:**
     - rutas `ventas` y `ventas/:id`, con `ventas/nueva` **antes** de `ventas/:id`;
@@ -129,6 +129,7 @@ Leyenda: 🧪 lleva tests · 📱 se prueba en 360 px · 💡 trae un concepto n
     - `nueva.ts`: al confirmar, navegar a `/admin/ventas`.
   - **Cómo se prueba:** cambio de período, "Ver más", vacío, error y reintento, detalle, anular aceptando y cancelando la confirmación, 409 al anular. A 320 y 360 px: los 4 textos de la barra entran.
   - **Terminada cuando:** se cumplen CA-1 y CA-16 a CA-22 en la pantalla, con `npm test` y `npm run build` en verde.
+  - **Resultado (2026-12-21):** `npm test` (**211** tests de frontend en 36 archivos, +11: 5 en `lista.spec.ts` y 6 en `detalle.spec.ts`) y `npm run build` en verde. Sin diferencias con el plan; prueba visual a 320/360 px queda para la T09.
 
 - [ ] **T08: Avisos para no descontar dos veces.** 🧪 📱
   - **Archivos:** toca `features/admin/prendas/editar/variantes/` (`variantes.ts`, `.html` y `.spec.ts`) y `features/admin/ventas/nueva/` (ídem).

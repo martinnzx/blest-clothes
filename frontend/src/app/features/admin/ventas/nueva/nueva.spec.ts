@@ -179,7 +179,7 @@ describe('Pantalla Nueva venta', () => {
     await estable();
 
     expect(avisos.mensaje()).toBe('Venta registrada');
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/admin/prendas');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/admin/ventas');
   });
 
   it('deshabilita Confirmar mientras viaja el pedido y un doble toque manda un solo POST (CA-8)', async () => {

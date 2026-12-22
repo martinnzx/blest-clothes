@@ -1,0 +1,98 @@
+<section class="flex flex-col gap-5 pt-2">
+  <a appBoton variante="texto" routerLink="/admin/ventas" class="self-start">← Volver a Ventas</a>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <p class="py-6 text-center text-tinta-suave" role="status">Cargando…</p>
+    }
+    @case ('no-existe') {
+      <p class="py-6 text-center text-tinta-suave">No encontramos esta venta.</p>
+    }
+    @case ('error') {
+      <div
+        role="alert"
+        class="flex flex-col gap-3 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
+      >
+        <p>No pudimos cargar la venta. Revisá la conexión y probá de nuevo.</p>
+        <button appBoton variante="peligro" type="button" (click)="cargar()" class="self-start">
+          Reintentar
+        </button>
+      </div>
+    }
+    @case ('listo') {
+      @if (venta(); as v) {
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="font-serif text-3xl font-medium text-tinta">
+            Venta del {{ formatearFecha(v.fecha) }}
+          </h2>
+          @if (v.anuladaEn !== null) {
+            <span class="rounded-full bg-error-suave px-3 py-1 text-sm font-medium text-error">
+              Anulada
+            </span>
+          }
+        </div>
+
+        <ul class="flex flex-col gap-2">
+          @for (linea of v.lineas; track $index) {
+            <li
+              class="flex items-start justify-between gap-3 rounded-lg border border-borde bg-superficie p-3"
+            >
+              <div class="min-w-0">
+                <p class="font-medium text-tinta">{{ linea.prenda }}</p>
+                <p class="text-sm text-tinta-suave">
+                  {{ linea.talle }} · {{ linea.color }} · {{ linea.cantidad }} ×
+                  {{ formatearPrecio(linea.precioUnitario) }}
+                </p>
+              </div>
+              <p class="shrink-0 font-medium text-tinta">
+                {{ formatearPrecio(linea.precioUnitario * linea.cantidad) }}
+              </p>
+            </li>
+          }
+        </ul>
+
+        <div class="flex flex-col gap-2 rounded-lg border border-borde bg-superficie p-4">
+          @if (v.total !== v.subtotal) {
+            <div class="flex items-center justify-between text-sm text-tinta-suave">
+              <span>Subtotal</span>
+              <span>{{ formatearPrecio(v.subtotal) }}</span>
+            </div>
+          }
+          <div class="flex items-center justify-between text-base font-medium">
+            <span class="text-tinta">Total cobrado</span>
+            <span
+              [class.line-through]="v.anuladaEn !== null"
+              [class.text-tinta-tenue]="v.anuladaEn !== null"
+              [class.text-tinta]="v.anuladaEn === null"
+            >
+              {{ formatearPrecio(v.total) }}
+            </span>
+          </div>
+          <div class="flex items-center justify-between border-t border-borde pt-2 text-sm text-tinta-suave">
+            <span>Medio de pago</span>
+            <span class="text-tinta">{{ textoMedioPago() }}</span>
+          </div>
+        </div>
+
+        @if (errorAnulacion(); as error) {
+          <div role="alert" class="rounded-lg bg-error-suave px-4 py-3 text-sm text-error">
+            {{ error }}
+          </div>
+        }
+
+        @if (v.anuladaEn === null) {
+          <button
+            appBoton
+            variante="peligro"
+            ancho="completo"
+            type="button"
+            [disabled]="anulando()"
+            (click)="anular()"
+          >
+            {{ anulando() ? 'Anulando…' : 'Anular venta' }}
+          </button>
+        }
+      }
+    }
+  }
+</section>

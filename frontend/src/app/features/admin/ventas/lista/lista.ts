@@ -1,0 +1,122 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
+
+import { Pagina } from '../../../../core/api/pagina';
+import { formatearFecha } from '../../../../shared/fecha';
+import { formatearPrecio } from '../../../../shared/precio';
+import { Boton } from '../../../../shared/ui/boton';
+import { Chip } from '../../../../shared/ui/chip';
+import { PeriodoVentas, ResumenVentas, VentaTarjeta, VentasApi } from '../ventas-api';
+
+interface OpcionPeriodo {
+  valor: PeriodoVentas;
+  etiqueta: string;
+}
+
+const PERIODOS: OpcionPeriodo[] = [
+  { valor: 'hoy', etiqueta: 'Hoy' },
+  { valor: 'semana', etiqueta: 'Esta semana' },
+  { valor: 'mes', etiqueta: 'Este mes' },
+  { valor: 'todas', etiqueta: 'Todas' },
+];
+
+/**
+ * Listado de ventas del panel (HU-005.4): filtros por período, resumen del período,
+ * tarjetas ordenadas por fecha e id descendentes y "Ver más".
+ */
+@Component({
+  selector: 'app-lista-ventas',
+  imports: [RouterLink, Boton, Chip],
+  templateUrl: './lista.html',
+})
+export class Lista {
+  private readonly api = inject(VentasApi);
+  protected readonly formatearPrecio = formatearPrecio;
+  protected readonly formatearFecha = formatearFecha;
+  protected readonly periodos = PERIODOS;
+
+  protected readonly periodo = signal<PeriodoVentas>('hoy');
+  private readonly recargas = signal(0);
+
+  private readonly consulta = computed(() => ({
+    periodo: this.periodo(),
+    recarga: this.recargas(),
+  }));
+
+  protected readonly estado = signal<'cargando' | 'listo' | 'error'>('cargando');
+  protected readonly tarjetas = signal<VentaTarjeta[]>([]);
+  protected readonly resumen = signal<ResumenVentas>({ cantidad: 0, total: 0 });
+  private readonly pagina = signal(0);
+  protected readonly ultima = signal(true);
+  protected readonly cargandoMas = signal(false);
+  protected readonly errorMas = signal(false);
+
+  protected readonly textoResumen = computed(() => {
+    const { cantidad, total } = this.resumen();
+    const etiqueta = cantidad === 1 ? '1 venta' : `${cantidad} ventas`;
+    return `${etiqueta} · ${formatearPrecio(total)}`;
+  });
+
+  constructor() {
+    toObservable(this.consulta)
+      .pipe(
+        tap(() => {
+          this.estado.set('cargando');
+          this.errorMas.set(false);
+        }),
+        switchMap(({ periodo }) =>
+          forkJoin({
+            pagina: this.api.listar(periodo, 0),
+            resumen: this.api.resumen(periodo),
+          }).pipe(
+            map((resultado): { pagina: Pagina<VentaTarjeta>; resumen: ResumenVentas } | null =>
+              resultado,
+            ),
+            catchError(() => of(null)),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((resultado) => {
+        if (resultado === null) {
+          this.estado.set('error');
+          return;
+        }
+        this.tarjetas.set(resultado.pagina.contenido);
+        this.resumen.set(resultado.resumen);
+        this.pagina.set(resultado.pagina.pagina);
+        this.ultima.set(resultado.pagina.ultima);
+        this.estado.set('listo');
+      });
+  }
+
+  protected elegirPeriodo(valor: PeriodoVentas): void {
+    this.periodo.set(valor);
+  }
+
+  protected reintentar(): void {
+    this.recargas.update((n) => n + 1);
+  }
+
+  protected verMas(): void {
+    const periodoPedido = this.periodo();
+    this.cargandoMas.set(true);
+    this.errorMas.set(false);
+
+    this.api.listar(periodoPedido, this.pagina() + 1).subscribe({
+      next: (pagina) => {
+        this.cargandoMas.set(false);
+        if (periodoPedido !== this.periodo()) return;
+        this.tarjetas.update((anteriores) => [...anteriores, ...pagina.contenido]);
+        this.pagina.set(pagina.pagina);
+        this.ultima.set(pagina.ultima);
+      },
+      error: () => {
+        this.cargandoMas.set(false);
+        this.errorMas.set(true);
+      },
+    });
+  }
+}

@@ -34,10 +34,10 @@ describe('Layout del panel', () => {
 
   const pantalla = () => harness.fixture.nativeElement as HTMLElement;
 
-  it('muestra la pantalla hija adentro y la barra con Prendas · Listas · Salir', () => {
+  it('muestra la pantalla hija adentro y la barra con Prendas · Ventas · Listas · Salir', () => {
     expect(pantalla().textContent).toContain('pantalla de prendas');
     const opciones = [...pantalla().querySelectorAll('nav li')].map((li) => li.textContent?.trim());
-    expect(opciones).toEqual(['Prendas', 'Listas', 'Salir']);
+    expect(opciones).toEqual(['Prendas', 'Ventas', 'Listas', 'Salir']);
   });
 
   it('marca la sección en la que está', () => {

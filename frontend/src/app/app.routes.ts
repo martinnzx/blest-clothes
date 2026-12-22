@@ -45,9 +45,21 @@ export const routes: Routes = [
         loadComponent: editarPrenda,
       },
       {
+        path: 'ventas',
+        title: 'Ventas · Blest Clothes',
+        loadComponent: () => import('./features/admin/ventas/lista/lista').then((m) => m.Lista),
+      },
+      // 'ventas/nueva' va antes que 'ventas/:id' para que "nueva" no se tome como un id.
+      {
         path: 'ventas/nueva',
         title: 'Nueva venta · Blest Clothes',
         loadComponent: () => import('./features/admin/ventas/nueva/nueva').then((m) => m.Nueva),
+      },
+      {
+        path: 'ventas/:id',
+        title: 'Venta · Blest Clothes',
+        loadComponent: () =>
+          import('./features/admin/ventas/detalle/detalle').then((m) => m.Detalle),
       },
       {
         path: 'listas',
