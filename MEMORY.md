@@ -35,6 +35,27 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 - **Al filtrar, el catálogo no vuelve arriba** (T10). En la computadora los filtros se aplican en el momento, desde una columna a la izquierda.
   *Motivo:* si la página saltara con cada toque, se perderían de vista los colores que se están eligiendo.
 
+Etapa 6, el panel (2026-12-23):
+
+- **El marco del panel no pone márgenes: los pone cada pantalla** (T11).
+  *Motivo:* en el diseño nuevo las fotos llegan hasta el borde.
+- **La fecha de "Hoy" es la de los datos que se ven, no la del reloj** (T11).
+  *Motivo:* si a la mañana no se pudo actualizar, las ventas de ayer no pueden aparecer como de hoy.
+- **Los filtros de la lista de prendas viven en la URL** (T12), como los del catálogo y el período de las ventas.
+  *Motivo:* recargar o volver de una prenda los perdía (CA-57).
+- **La lista de prendas ya no dice la categoría de cada una** (T12, cambia CA-28 de la 002).
+  *Motivo:* el lienzo la reemplaza por las pestañas de categorías.
+- **El stock se guarda solo, y de cada talle viaja un pedido por vez** (T13). Lo que se toca mientras tanto sale después, con el stock recién guardado como "anterior". El pedido va con `keepalive`, para que llegue aunque se cierre la página.
+  *Motivo:* con dos pedidos a la vez, el backend rechazaría el segundo como si una venta hubiera cambiado el stock.
+- **Una venta anulada sigue mostrando el medio de pago** (T14). El lienzo lo saca.
+  *Motivo:* sirve para saber cómo devolver la plata.
+- **El buscador de "Nueva venta" arranca con todas las prendas** (T15), y se cierra con el historial.
+  *Motivo:* se puede elegir sin escribir, y el Atrás del celular hace lo mismo que la flecha.
+- **Una pantalla puede cambiar el encabezado del panel con `EncabezadoPropio`** (T15).
+  *Motivo:* el buscador vive en la misma ruta que la venta, y los datos de la ruta no alcanzan para decir "Agregar prenda".
+- **Para borrar algo en uso de las listas no se consulta al backend** (T16): el aviso sale de la cantidad que ya se ve en la fila.
+  *Motivo:* mandar el pedido sin preguntar podría borrarlo, si justo dejó de usarse.
+
 ## 2026-12-22: Se rehace la estética de Blest
 
 - **Con el MVP completo, lo próximo es un rediseño visual de la app.** El orden queda: rediseño → deploy → 007 (ganancia), que el usuario dejó para más adelante.

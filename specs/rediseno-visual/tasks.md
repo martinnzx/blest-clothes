@@ -1,6 +1,6 @@
 # Tareas: Rediseño visual
 
-**Estado:** 🔨 en desarrollo, 10 de 17 (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** 🔨 en desarrollo, 16 de 17 (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
@@ -142,7 +142,7 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
 
 ## Etapa 6: Panel
 
-**Para arrancar esta etapa (anotado el 2026-12-23, con la T10 cerrada):**
+**Terminada el 2026-12-23.** Lo que sigue es de antes de empezarla, y queda como referencia (ya no hay ningún `window.confirm`):
 - **El marco ya está hecho** (T03, `features/admin/layout/`): encabezado, flecha para volver o "Salir", barra y las hojas de confirmación. Cada ruta le dice qué mostrar en su `data` (`EncabezadoPanel`, en `app.routes.ts`). Lo que sigue viejo es lo de adentro de cada pantalla.
 - **Piezas para usar, no repetir** (`shared/ui/`): `appPestana`, `app-hoja`, `Confirmacion`, `app-accion-fija` (saca la barra sola; va última), `app-icono` y las de antes. El ejemplo de uso está en el comentario de cada una. En los tests que abren una hoja se usa `simularDialogo` (`src/testing/`).
 - **Quedan 6 `window.confirm`:** `prendas/editar/editar.ts`, `editar/fotos/fotos.ts` y `editar/variantes/variantes.ts` (T13); `ventas/detalle/detalle.ts` (T14); `ventas/nueva/nueva.ts` (T15), y `listas/lista-editable/lista-editable.ts` (T16).
