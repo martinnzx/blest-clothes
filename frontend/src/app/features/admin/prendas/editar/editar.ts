@@ -10,13 +10,16 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { erroresPorCampo, mensajeDeError } from '../../../../core/api/errores';
+import { formatearPrecio } from '../../../../shared/precio';
 import { Avisos } from '../../../../shared/ui/aviso';
 import { Categoria, ListasApi } from '../../listas/listas-api';
 import { DatosPrenda, PrendaDetalle, PrendasApi } from '../prendas-api';
 import { AccionFija } from '../../../../shared/ui/accion-fija';
 import { Boton } from '../../../../shared/ui/boton';
 import { Campo } from '../../../../shared/ui/campo';
+import { Confirmacion } from '../../../../shared/ui/confirmacion';
 import { Entrada } from '../../../../shared/ui/entrada';
+import { Fallo } from '../../../../shared/ui/fallo';
 import { Titulo } from '../../../../shared/ui/titulo';
 import { Fotos } from './fotos/fotos';
 import { Variantes } from './variantes/variantes';
@@ -56,6 +59,7 @@ function precioValido(control: AbstractControl<string>): ValidationErrors | null
     Boton,
     Campo,
     Entrada,
+    Fallo,
     Titulo,
   ],
   templateUrl: './editar.html',
@@ -65,6 +69,7 @@ export class Editar {
   private readonly listasApi = inject(ListasApi);
   private readonly router = inject(Router);
   private readonly avisos = inject(Avisos);
+  private readonly confirmacion = inject(Confirmacion);
 
   /** El id de la ruta, o null en /admin/prendas/nueva. */
   protected readonly id: number | null = (() => {
@@ -95,6 +100,7 @@ export class Editar {
   protected readonly error = signal<string | null>(null);
 
   private readonly pantalla = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly stock = viewChild(Variantes);
   private readonly errorGeneral = viewChild<ElementRef<HTMLElement>>('errorGeneral');
 
   constructor() {
@@ -134,9 +140,13 @@ export class Editar {
     });
   }
 
-  /** Las secciones de abajo (variantes y fotos) avisan cuando cambian la prenda. */
-  protected actualizar(prenda: PrendaDetalle): void {
-    this.prenda.set(prenda);
+  protected precio(prenda: PrendaDetalle): string {
+    return formatearPrecio(prenda.precio);
+  }
+
+  /** El stock y las fotos avisan cuando cambian. Cada uno solo su parte: así no pisa lo que cambió el otro. */
+  protected actualizar(cambio: Partial<Pick<PrendaDetalle, 'variantes' | 'fotos'>>): void {
+    this.prenda.update((prenda) => prenda && { ...prenda, ...cambio });
     this.errorActiva.set(null); // quizás ya tiene lo que le faltaba para activarla
   }
 
@@ -176,20 +186,23 @@ export class Editar {
   }
 
   /** Borra para siempre, después de confirmar, y vuelve al listado (CA-27). Solo se ofrece si está inactiva. */
-  protected borrar(): void {
+  protected async borrar(): Promise<void> {
+    const si = await this.confirmacion.preguntar({
+      titulo: `¿Borrar "${this.prenda()?.nombre}"?`,
+      detalle: 'Se borra para siempre, con su stock y sus fotos.',
+      accion: 'Borrar',
+      peligro: true,
+    });
     const prenda = this.prenda();
-    if (!prenda) return;
-    if (
-      !window.confirm(
-        `¿Borrar "${prenda.nombre}" para siempre? También se borran sus variantes y sus fotos.`,
-      )
-    ) {
-      return;
-    }
+    if (!si || !prenda || prenda.activa) return;
     this.errorBorrar.set(null);
     this.borrando.set(true);
+    this.stock()?.esperar(); // que no salga un guardado de stock de una prenda que se está borrando
     this.api.borrar(prenda.id).subscribe({
-      next: () => this.router.navigate(['/admin/prendas'], { replaceUrl: true }),
+      next: () => {
+        this.stock()?.olvidar();
+        this.router.navigate(['/admin/prendas'], { replaceUrl: true });
+      },
       error: (e: unknown) => {
         this.borrando.set(false);
         this.errorBorrar.set(mensajeDeError(e));

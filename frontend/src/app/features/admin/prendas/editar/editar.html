@@ -1,66 +1,79 @@
-<section class="flex flex-col gap-6 px-3 pt-3.5 pb-8">
-  <!-- La flecha para volver y el título "Nueva prenda" los pone el encabezado del panel (app.routes.ts) -->
-  @if (id !== null) {
-    <h1 class="font-serif text-3xl font-medium break-words text-tinta">
-      {{ prenda()?.nombre ?? 'Prenda' }}
-    </h1>
-  }
+<!-- La flecha para volver y el título "Nueva prenda" los pone el encabezado del panel (app.routes.ts) -->
+@if (id !== null && estado() !== 'listo') {
+  <h1 class="sr-only">Prenda</h1>
+}
 
-  @switch (estado()) {
-    @case ('cargando') {
-      <p class="text-tinta-suave" role="status">Cargando…</p>
-    }
-    @case ('no-existe') {
-      <p class="text-tinta-suave">No encontramos esta prenda. Puede que la hayan borrado.</p>
-    }
-    @case ('error') {
-      <div
-        role="alert"
-        class="flex flex-col gap-3 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
-      >
-        <p>No pudimos cargar la prenda. Revisá la conexión y probá de nuevo.</p>
-        <button appBoton variante="peligro" type="button" (click)="cargar()" class="self-start">
-          Reintentar
-        </button>
-      </div>
-    }
-    @case ('listo') {
+@switch (estado()) {
+  @case ('cargando') {
+    <p class="px-3 py-10 text-center text-[1.0625rem] text-tinta-suave" role="status">Cargando…</p>
+  }
+  @case ('no-existe') {
+    <div class="flex flex-col items-center gap-4 px-4 py-10 text-center">
+      <p class="text-[1.0625rem] leading-6.25 text-tinta-suave">
+        No encontramos esta prenda. Puede que la hayan borrado.
+      </p>
+      <a appBoton variante="secundario" routerLink="/admin/prendas">Volver a Prendas</a>
+    </div>
+  }
+  @case ('error') {
+    <app-fallo (reintentar)="cargar()">
+      No pudimos cargar la prenda. Revisá la conexión y probá de nuevo.
+    </app-fallo>
+  }
+  @case ('listo') {
+    <div class="pb-8">
       @if (prenda(); as prenda) {
-        <!-- ---- Estado: el interruptor Activa (CA-23 a CA-26) ---- -->
-        <div class="flex flex-col gap-2 rounded-lg border border-borde bg-superficie p-3">
-          <div class="flex items-center gap-3">
-            <div class="min-w-0 flex-1">
-              <p id="etiqueta-activa" class="font-medium text-tinta">
-                {{ prenda.activa ? 'Activa' : 'Inactiva' }}
+        <app-fotos [prenda]="prenda" (cambio)="actualizar({ fotos: $event.fotos })" />
+
+        <div class="px-3 pt-4.5">
+          <h1 class="text-[1.6875rem] leading-8 font-medium wrap-break-word">
+            {{ prenda.nombre }}
+          </h1>
+          <p class="pt-1 text-2xl font-semibold">{{ precio(prenda) }}</p>
+
+          <!-- ---- El interruptor (CA-23 a CA-26 de la 002) ---- -->
+          <div class="mt-4 border-y border-borde py-2">
+            <div class="flex min-h-11 items-center justify-between gap-3">
+              <p class="text-[1.0625rem]">
+                {{ prenda.activa ? 'Se ve en el catálogo' : 'No se ve en el catálogo' }}
               </p>
-              <p class="text-sm text-tinta-suave">
-                {{ prenda.activa ? 'Se muestra en el catálogo.' : 'No se muestra en el catálogo.' }}
-              </p>
+              <!-- El nombre no cambia: el lector dice "Se ve en el catálogo, activado" o "desactivado" -->
+              <button
+                type="button"
+                role="switch"
+                aria-label="Se ve en el catálogo"
+                [attr.aria-checked]="prenda.activa"
+                [disabled]="cambiandoActiva()"
+                (click)="cambiarActiva()"
+                class="flex h-11 w-14 shrink-0 items-center rounded-full disabled:opacity-60"
+              >
+                <span
+                  class="flex h-8 w-full items-center rounded-full p-0.75 transition-colors"
+                  [class.bg-marca]="prenda.activa"
+                  [class.bg-borde-fuerte]="!prenda.activa"
+                  [class.justify-end]="prenda.activa"
+                >
+                  <span class="size-6.5 rounded-full bg-superficie"></span>
+                </span>
+              </button>
             </div>
-            <!-- Un interruptor accesible: role=switch + aria-checked. Toda la caja mide 48 px de alto -->
-            <button
-              type="button"
-              role="switch"
-              aria-labelledby="etiqueta-activa"
-              [attr.aria-checked]="prenda.activa"
-              [disabled]="cambiandoActiva()"
-              (click)="cambiarActiva()"
-              class="flex h-12 w-16 shrink-0 items-center rounded-full p-1 transition-colors disabled:opacity-60"
-              [class.bg-marca]="prenda.activa"
-              [class.bg-borde-fuerte]="!prenda.activa"
-              [class.justify-end]="prenda.activa"
-            >
-              <span class="size-10 rounded-full bg-superficie shadow"></span>
-            </button>
+            @if (errorActiva()) {
+              <p role="alert" class="pt-1 pb-2 text-error">{{ errorActiva() }}</p>
+            }
           </div>
-          @if (errorActiva()) {
-            <p role="alert" class="text-sm text-error">{{ errorActiva() }}</p>
-          }
         </div>
+
+        <app-variantes [prenda]="prenda" (cambio)="actualizar({ variantes: $event.variantes })" />
       }
 
       <!-- ---- Datos (CA-9 a CA-11) ---- -->
-      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate class="flex flex-col gap-5">
+      <form
+        [formGroup]="form"
+        (ngSubmit)="guardar()"
+        novalidate
+        class="flex flex-col gap-5 px-3"
+        [class]="id === null ? 'pt-3.5' : 'pt-8.5'"
+      >
         @if (id !== null) {
           <h2 appTitulo="seccion">Datos</h2>
         }
@@ -178,35 +191,29 @@
         }
       </form>
 
-      @if (prenda(); as prenda) {
-        <app-variantes [prenda]="prenda" (cambio)="actualizar($event)" />
-        <app-fotos [prenda]="prenda" (cambio)="actualizar($event)" />
-
-        <!-- ---- Borrar (CA-27): solo si está inactiva, así un toque accidental no borra algo a la venta ---- -->
-        @if (!prenda.activa) {
-          <div class="flex flex-col gap-2 border-t border-borde pt-6">
-            @if (errorBorrar()) {
-              <p role="alert" class="text-sm text-error">{{ errorBorrar() }}</p>
-            }
-            <button
-              appBoton
-              variante="peligro"
-              ancho="completo"
-              type="button"
-              [disabled]="borrando()"
-              (click)="borrar()"
-            >
-              {{ borrando() ? 'Borrando…' : 'Borrar prenda' }}
-            </button>
-          </div>
+      <div class="flex flex-col gap-3 px-3 pt-8">
+        @if (id !== null) {
+          <a appBoton variante="secundario" ancho="completo" routerLink="/admin/prendas">
+            Volver a Prendas
+          </a>
         }
-      }
-
-      @if (id !== null) {
-        <a appBoton variante="secundario" ancho="completo" routerLink="/admin/prendas" class="mt-4">
-          Volver a Prendas
-        </a>
-      }
-    }
+        <!-- Borrar (CA-27 de la 002): solo si está inactiva, así un toque accidental no borra algo a la venta -->
+        @if (prenda()?.activa === false) {
+          @if (errorBorrar()) {
+            <p role="alert" class="text-error">{{ errorBorrar() }}</p>
+          }
+          <button
+            appBoton
+            variante="peligro"
+            ancho="completo"
+            type="button"
+            [disabled]="borrando()"
+            (click)="borrar()"
+          >
+            {{ borrando() ? 'Borrando…' : 'Borrar prenda' }}
+          </button>
+        }
+      </div>
+    </div>
   }
-</section>
+}

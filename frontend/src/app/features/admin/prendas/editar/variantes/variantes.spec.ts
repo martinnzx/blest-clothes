@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { prendaDePrueba } from '../../../../../../testing/prenda-de-prueba';
 import { PrendaDetalle, Variante } from '../../prendas-api';
 import { Avisos } from '../../../../../shared/ui/aviso';
+import { Confirmacion } from '../../../../../shared/ui/confirmacion';
 import { Variantes } from './variantes';
 
 describe('Variantes', () => {
@@ -25,6 +26,29 @@ describe('Variantes', () => {
   const estable = () => fixture.whenStable();
   const boton = (dentro: Element, etiqueta: string) =>
     [...dentro.querySelectorAll('button')].find((b) => b.textContent?.trim() === etiqueta)!;
+  const quitar = () =>
+    pantalla().querySelector<HTMLButtonElement>('[aria-label="Quitar S negro"]')!;
+  const mas = () =>
+    pantalla().querySelector<HTMLButtonElement>('[aria-label="Sumar uno, S negro"]')!;
+  const menos = () =>
+    pantalla().querySelector<HTMLButtonElement>('[aria-label="Restar uno, S negro"]')!;
+  const numero = () =>
+    pantalla().querySelector<HTMLInputElement>('[aria-label="Stock de S negro"]')!.value;
+  const URL_S_NEGRO = '/api/admin/prendas/7/variantes/10';
+  /** Lo que se ve: "Negro: S 3". */
+  const filas = () =>
+    [...pantalla().querySelectorAll('h3 + ul')].flatMap((lista) =>
+      [...lista.querySelectorAll('li')].map(
+        (li) =>
+          `${lista.previousElementSibling!.textContent!.trim()}: ${li.querySelector('span')!.textContent!.trim()} ${li.querySelector('input')!.value}`,
+      ),
+    );
+  /** Con el reloj falso no se puede esperar a whenStable: avanza el tiempo y deja que Angular dibuje. */
+  const pasar = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+  async function responder(respuesta: boolean) {
+    TestBed.inject(Confirmacion).responder(respuesta);
+    await estable();
+  }
   const conflicto = (detail: string) =>
     [{ detail }, { status: 409, statusText: 'Conflict' }] as const;
 
@@ -61,9 +85,11 @@ describe('Variantes', () => {
   }
 
   async function agregar(talle: string, color: string, stock: string) {
+    boton(pantalla(), 'Agregar talle o color')?.click(); // con talles cargados, el formulario está cerrado
+    await estable();
     elegir('Talle', talle);
     elegir('Color', color);
-    escribir('[aria-label="Stock de la variante nueva"]', stock);
+    escribir('[aria-label="Stock del talle y color nuevo"]', stock);
     await estable();
     pantalla().querySelector('form')!.dispatchEvent(new Event('submit'));
     await estable();
@@ -76,7 +102,10 @@ describe('Variantes', () => {
     backend = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => backend.verify());
+  afterEach(() => {
+    vi.useRealTimers();
+    backend.verify();
+  });
 
   it('agrega una variante y la ubica por el orden del talle (CA-12)', async () => {
     await abrir(prendaDePrueba({ variantes: [{ id: 11, talle: m, color: negro, stock: 1 }] }));
@@ -88,8 +117,8 @@ describe('Variantes', () => {
     await estable();
 
     expect(avisada!.variantes.map((v) => v.id)).toEqual([12, 11]); // S antes que M
-    expect(TestBed.inject(Avisos).mensaje()).toBe('Variante agregada');
-    expect(pantalla().querySelectorAll('li')[0].textContent).toContain('S · Blanco');
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Talle y color agregado');
+    expect(filas()).toEqual(['Blanco: S 5', 'Negro: M 1']);
   });
 
   it('una combinación repetida muestra el mensaje del backend (CA-13)', async () => {
@@ -108,7 +137,7 @@ describe('Variantes', () => {
     await abrir(prendaDePrueba());
 
     await agregar('', '1', '2');
-    expect(texto()).toContain('Elegí el talle y el color');
+    expect(texto()).toContain('Elegí un talle y un color');
 
     await agregar('1', '1', '-1');
     expect(texto()).toContain('El stock tiene que ser un número entero, de 0 en adelante');
@@ -122,7 +151,7 @@ describe('Variantes', () => {
     const fila = () => pantalla().querySelector('li')!;
     expect(boton(fila(), 'Guardar')).toBeUndefined();
 
-    escribir('[aria-label="Stock de S Negro"]', '0');
+    escribir('[aria-label="Stock de S negro"]', '0');
     await estable();
     boton(fila(), 'Guardar').click();
     const pedido = backend.expectOne({ method: 'PUT', url: '/api/admin/prendas/7/variantes/10' });
@@ -138,7 +167,7 @@ describe('Variantes', () => {
   it('un stock inválido se marca en la fila', async () => {
     await abrir(prendaDePrueba({ variantes: [sNegro] }));
 
-    escribir('[aria-label="Stock de S Negro"]', '-3');
+    escribir('[aria-label="Stock de S negro"]', '-3');
     await estable();
     boton(pantalla().querySelector('li')!, 'Guardar').click();
     await estable();
@@ -150,23 +179,22 @@ describe('Variantes', () => {
 
   it('quita una variante después de confirmar (CA-16)', async () => {
     await abrir(prendaDePrueba({ variantes: [sNegro] }));
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
 
-    boton(pantalla().querySelector('li')!, 'Quitar').click();
-    expect(confirmar).toHaveBeenCalledWith('¿Quitar la variante S · Negro?');
+    quitar().click();
+    expect(TestBed.inject(Confirmacion).pregunta()?.titulo).toBe('¿Quitar S negro?');
+    await responder(true);
     backend.expectOne({ method: 'DELETE', url: '/api/admin/prendas/7/variantes/10' }).flush(null);
     await estable();
 
     expect(avisada!.variantes).toEqual([]);
-    expect(TestBed.inject(Avisos).mensaje()).toBe('Variante quitada');
-    confirmar.mockRestore();
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Talle y color quitado');
   });
 
   it('la última variante de una prenda activa no se quita: el porqué aparece en la fila (CA-25)', async () => {
     await abrir(prendaDePrueba({ activa: true, variantes: [sNegro] }));
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
 
-    boton(pantalla().querySelector('li')!, 'Quitar').click();
+    quitar().click();
+    await responder(true);
     backend
       .expectOne('/api/admin/prendas/7/variantes/10')
       .flush(
@@ -175,7 +203,6 @@ describe('Variantes', () => {
     await estable();
 
     expect(pantalla().querySelector('li')!.textContent).toContain('Desactivá la prenda primero');
-    confirmar.mockRestore();
   });
 
   it('"Agregar nuevo" crea el talle sin salir de la prenda y lo deja elegido (CA-15)', async () => {
@@ -216,9 +243,9 @@ describe('Variantes', () => {
 
   it('el stock se guarda solo al salir del campo, sin tocar "Guardar" (hallazgo del code review)', async () => {
     await abrir(prendaDePrueba({ variantes: [sNegro] }));
-    const campo = pantalla().querySelector<HTMLInputElement>('[aria-label="Stock de S Negro"]')!;
+    const campo = pantalla().querySelector<HTMLInputElement>('[aria-label="Stock de S negro"]')!;
 
-    escribir('[aria-label="Stock de S Negro"]', '7');
+    escribir('[aria-label="Stock de S negro"]', '7');
     campo.dispatchEvent(new Event('change')); // lo que hace el navegador al salir del campo
     await estable();
     // Si después toca "Guardar" (que también dispara el change), no sale un segundo pedido
@@ -235,14 +262,14 @@ describe('Variantes', () => {
   it('salir del campo sin cambiar nada no manda nada', async () => {
     await abrir(prendaDePrueba({ variantes: [sNegro] }));
 
-    pantalla().querySelector('[aria-label="Stock de S Negro"]')!.dispatchEvent(new Event('change'));
+    pantalla().querySelector('[aria-label="Stock de S negro"]')!.dispatchEvent(new Event('change'));
 
     backend.expectNone('/api/admin/prendas/7/variantes/10');
   });
 
   it('si el stock cambió mientras tanto (una venta), lo dice y muestra el actual sin pisarlo', async () => {
     await abrir(prendaDePrueba({ variantes: [sNegro] })); // muestra 3
-    escribir('[aria-label="Stock de S Negro"]', '8');
+    escribir('[aria-label="Stock de S negro"]', '8');
     await estable();
     boton(pantalla().querySelector('li')!, 'Guardar').click();
     backend
@@ -263,7 +290,7 @@ describe('Variantes', () => {
   it('bajar el stock muestra el aviso con el número anterior y link a Nueva venta, y desaparece al volver a escribir', async () => {
     await abrir(prendaDePrueba({ variantes: [sNegro] })); // stock 3
 
-    escribir('[aria-label="Stock de S Negro"]', '2');
+    escribir('[aria-label="Stock de S negro"]', '2');
     await estable();
     boton(pantalla().querySelector('li')!, 'Guardar').click();
     backend
@@ -279,7 +306,7 @@ describe('Variantes', () => {
     expect(aviso.querySelector('a')!.getAttribute('href')).toBe('/admin/ventas/nueva');
 
     // Al volver a escribir en esa fila desaparece
-    escribir('[aria-label="Stock de S Negro"]', '3');
+    escribir('[aria-label="Stock de S negro"]', '3');
     await estable();
     expect(pantalla().querySelector('li [role="status"]')).toBeNull();
   });
@@ -288,7 +315,7 @@ describe('Variantes', () => {
     await abrir(prendaDePrueba({ variantes: [sNegro] })); // stock 3
 
     // Subir a 5 → sin aviso
-    escribir('[aria-label="Stock de S Negro"]', '5');
+    escribir('[aria-label="Stock de S negro"]', '5');
     await estable();
     boton(pantalla().querySelector('li')!, 'Guardar').click();
     backend
@@ -298,7 +325,7 @@ describe('Variantes', () => {
     expect(pantalla().querySelector('li [role="status"]')).toBeNull();
 
     // Intentar bajar a 1 con error del backend → sin aviso
-    escribir('[aria-label="Stock de S Negro"]', '1');
+    escribir('[aria-label="Stock de S negro"]', '1');
     await estable();
     boton(pantalla().querySelector('li')!, 'Guardar').click();
     backend
@@ -306,5 +333,192 @@ describe('Variantes', () => {
       .flush(null, { status: 500, statusText: 'Error' });
     await estable();
     expect(pantalla().querySelector('li [role="status"]')).toBeNull();
+  });
+
+  // ---- El stock con − y + (CA-45 a CA-47 del rediseño visual) ----
+
+  it('agrupa por color, en orden, y dice cuándo queda poco', async () => {
+    await abrir(
+      prendaDePrueba({
+        variantes: [
+          sNegro,
+          { id: 11, talle: s, color: blanco, stock: 0 },
+          { id: 12, talle: m, color: negro, stock: 1 },
+          { id: 13, talle: m, color: blanco, stock: 2 },
+        ],
+      }),
+    );
+
+    expect(filas()).toEqual(['Blanco: S 0', 'Blanco: M 2', 'Negro: S 3', 'Negro: M 1']);
+    const textos = [...pantalla().querySelectorAll('li')].map((li) => li.textContent!.trim());
+    expect(textos[0]).toContain('Agotado');
+    expect(textos[1]).toContain('Quedan 2');
+    expect(textos[2]).toBe('S');
+    expect(textos[3]).toContain('Queda 1');
+  });
+
+  it('cinco toques seguidos son un solo pedido, 1,5 segundos después del último', async () => {
+    await abrir(prendaDePrueba({ variantes: [sNegro] }));
+    vi.useFakeTimers();
+
+    for (let i = 0; i < 5; i++) {
+      mas().click();
+      await pasar(300);
+    }
+    expect(numero()).toBe('8'); // se ve en el acto
+    await pasar(1100);
+    backend.expectNone(URL_S_NEGRO);
+    await pasar(200);
+
+    const pedido = backend.expectOne(URL_S_NEGRO);
+    expect(pedido.request.body).toEqual({ stock: 8, stockAnterior: 3 });
+    pedido.flush({ ...sNegro, stock: 8 });
+    await pasar(5000); // y no queda ningún otro pendiente
+    expect(avisada!.variantes[0].stock).toBe(8);
+  });
+
+  it('volver al número guardado antes de tiempo no manda nada', async () => {
+    await abrir(prendaDePrueba({ variantes: [sNegro] }));
+    vi.useFakeTimers();
+
+    mas().click();
+    menos().click();
+    await pasar(5000);
+
+    backend.expectNone(URL_S_NEGRO);
+    expect(numero()).toBe('3');
+  });
+
+  it('no baja de 0', async () => {
+    await abrir(prendaDePrueba({ variantes: [{ ...sNegro, stock: 1 }] }));
+    vi.useFakeTimers();
+
+    menos().click();
+    menos().click(); // el botón todavía no se redibujó
+    await pasar(100);
+    expect(numero()).toBe('0');
+    expect(menos().disabled).toBe(true);
+    await pasar(1500);
+
+    const pedido = backend.expectOne(URL_S_NEGRO);
+    expect(pedido.request.body).toEqual({ stock: 0, stockAnterior: 1 });
+    pedido.flush({ ...sNegro, stock: 0 });
+  });
+
+  it('un toque durante el guardado se guarda después, partiendo de lo que ya quedó guardado', async () => {
+    await abrir(prendaDePrueba({ variantes: [sNegro] }));
+    vi.useFakeTimers();
+
+    mas().click();
+    await pasar(1500);
+    const primero = backend.expectOne(URL_S_NEGRO);
+    mas().click();
+    await pasar(1500);
+    backend.expectNone(URL_S_NEGRO); // de a uno: el primero sigue viajando
+
+    primero.flush({ ...sNegro, stock: 4 });
+    await pasar(0);
+    expect(numero()).toBe('5'); // la respuesta no pisa lo que se tocó después
+    const segundo = backend.expectOne(URL_S_NEGRO);
+    expect(segundo.request.body).toEqual({ stock: 5, stockAnterior: 4 });
+    segundo.flush({ ...sNegro, stock: 5 });
+    await pasar(5000);
+    expect(numero()).toBe('5');
+  });
+
+  it('si el guardado termina antes de los 1,5 segundos del último toque, ese toque sale a su tiempo', async () => {
+    await abrir(prendaDePrueba({ variantes: [sNegro] }));
+    vi.useFakeTimers();
+
+    mas().click();
+    await pasar(1500);
+    const primero = backend.expectOne(URL_S_NEGRO);
+    mas().click();
+    primero.flush({ ...sNegro, stock: 4 });
+    await pasar(1000);
+    backend.expectNone(URL_S_NEGRO);
+    await pasar(500);
+
+    const segundo = backend.expectOne(URL_S_NEGRO);
+    expect(segundo.request.body).toEqual({ stock: 5, stockAnterior: 4 });
+    segundo.flush({ ...sNegro, stock: 5 });
+  });
+
+  it('salir de la pantalla durante un guardado también guarda lo que se tocó después', async () => {
+    await abrir(prendaDePrueba({ variantes: [sNegro] }));
+    vi.useFakeTimers();
+
+    mas().click();
+    await pasar(1500);
+    const primero = backend.expectOne(URL_S_NEGRO);
+    mas().click();
+    fixture.destroy();
+    primero.flush({ ...sNegro, stock: 4 });
+
+    const segundo = backend.expectOne(URL_S_NEGRO);
+    expect(segundo.request.body).toEqual({ stock: 5, stockAnterior: 4 });
+    segundo.flush({ ...sNegro, stock: 5 });
+  });
+
+  it('al pasar a otra app o bloquear el celular guarda en el acto, una sola vez', async () => {
+    await abrir(prendaDePrueba({ variantes: [sNegro] }));
+    vi.useFakeTimers();
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+
+    mas().click();
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    backend.expectOne(URL_S_NEGRO).flush({ ...sNegro, stock: 4 });
+    await pasar(5000);
+    backend.expectNone(URL_S_NEGRO);
+    visible.mockRestore();
+  });
+
+  it('si falla, el número queda y "Guardar" lo reintenta', async () => {
+    await abrir(prendaDePrueba({ variantes: [sNegro] }));
+    vi.useFakeTimers();
+
+    mas().click();
+    await pasar(1500);
+    backend.expectOne(URL_S_NEGRO).flush(null, { status: 500, statusText: 'Error' });
+    await pasar(100);
+    expect(pantalla().querySelector('li [role=alert]')!.textContent).toContain(
+      'No pudimos conectarnos',
+    );
+    expect(numero()).toBe('4');
+
+    boton(pantalla().querySelector('li')!, 'Guardar').click();
+    const reintento = backend.expectOne(URL_S_NEGRO);
+    expect(reintento.request.body).toEqual({ stock: 4, stockAnterior: 3 });
+    reintento.flush({ ...sNegro, stock: 4 });
+    await pasar(100);
+    expect(pantalla().querySelector('li [role=alert]')).toBeNull();
+  });
+
+  it('bajar en dos veces pregunta por el número de antes de empezar', async () => {
+    await abrir(prendaDePrueba({ variantes: [sNegro] }));
+    vi.useFakeTimers();
+
+    for (const stock of [2, 1]) {
+      menos().click();
+      await pasar(1500);
+      backend.expectOne(URL_S_NEGRO).flush({ ...sNegro, stock });
+      await pasar(100);
+    }
+
+    expect(pantalla().querySelector('li [role=status]')!.textContent).toContain('Volvé a poner 3');
+  });
+
+  it('sin talles, el formulario ya está abierto; con talles, lo abre el botón y queda abierto', async () => {
+    await abrir(prendaDePrueba());
+    expect(pantalla().querySelector('form')).toBeTruthy();
+
+    fixture.componentRef.setInput('prenda', prendaDePrueba({ variantes: [sNegro] }));
+    await estable();
+    expect(pantalla().querySelector('form')).toBeNull();
+
+    boton(pantalla(), 'Agregar talle o color').click();
+    await estable();
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Talle');
   });
 });

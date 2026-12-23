@@ -176,12 +176,19 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     - **Al crear con datos que faltan, el foco va al primer campo mal:** con el botón fijo abajo, podía quedar fuera de la vista.
     - Pieza nueva: `appFilaDePestanas`, que deja a la vista la pestaña elegida. `idDeUrl` pasó a `shared/`, porque la usan el catálogo y el panel.
 
-- [ ] **T13: 📱💡 Una prenda: fotos, visibilidad y stock**
+- [x] **T13: 📱💡 Una prenda: fotos, visibilidad y stock**
   - **Archivos:** `features/admin/prendas/editar/` (con `fotos` y `variantes`), y sus specs.
   - **Qué hacer:** orden: fotos, visibilidad, stock y datos; "Borrar prenda" al final, solo si está inactiva. Stock por color, con −, número y +. Guardado: 1,5 segundos después del último toque, con "Guardar", al salir de la pantalla y al pasar a otra app; al escribir, al salir del campo. Un toque durante el guardado se guarda después. 409 y "¿Fue una venta?" como hoy. `Confirmacion` para borrar la prenda, una foto, y un talle y color. Cubre CA-36 y CA-44 a CA-47.
   - **Diseño:** `P-prenda`, `P-prenda-completa`, `P-creada`.
   - **Cómo se prueba:** specs con reloj falso: cinco toques son un pedido; salir guarda; toque durante el guardado; 409; falla sin la pantalla abierta (aviso general); no baja de 0.
   - **Terminada cuando:** no se pierde ni se duplica ningún cambio de stock.
+  - **Resultado (2026-12-23):** 352 tests de frontend, en verde. Revisado en Chrome a 320, 360 y 390 px, sin desborde ni objetivos chicos. Con una prenda de prueba y el backend de verdad: cinco toques, un solo guardado; tocar y salir a Ventas, y tocar y recargar, también guardan (después se borró).
+    - **El stock se manda con `keepalive`:** el pedido llega aunque se cierre la página.
+    - **De cada talle viaja un pedido por vez.** Lo que se toca mientras tanto sale después, con el stock recién guardado como "anterior": si no, el backend lo rechazaría como si hubiera sido una venta.
+    - **"¿Fue una venta?" recuerda el número de antes de empezar a bajar**, aunque se baje en dos guardados.
+    - **Al borrar la prenda no se manda el stock pendiente.**
+    - "Agregar talle o color" pasó a su propio componente (`variantes/agregar/`). Pieza nueva: `app-contador` (− número +), que también usa la Nueva venta.
+    - Los avisos del panel dicen "talle y color" en lugar de "variante". El mensaje del backend al activar ("al menos 1 variante") sigue igual.
 
 - [ ] **T14: 📱 Lista y detalle de ventas**
   - **Archivos:** `features/admin/ventas/lista/`, `features/admin/ventas/detalle/`, `features/admin/ventas/agrupar-por-dia.ts` (nuevo), `ventas-api.ts`, y sus specs.

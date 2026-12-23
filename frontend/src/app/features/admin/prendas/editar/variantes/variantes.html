@@ -1,180 +1,103 @@
-<section aria-labelledby="titulo-variantes" class="flex flex-col gap-4">
-  <div>
-    <h2 id="titulo-variantes" class="text-lg font-semibold text-tinta">Variantes y stock</h2>
-    <p class="text-sm text-tinta-suave">Cada cambio se guarda al instante.</p>
-  </div>
+<section aria-labelledby="titulo-stock" class="px-3 pt-6.5">
+  <h2 appTitulo="seccion" id="titulo-stock">Stock</h2>
 
-  @if (prenda().variantes.length === 0) {
-    <p class="text-sm text-tinta-suave">
-      Todavía no tiene variantes. Agregá al menos una para poder activarla.
-    </p>
-  }
-
-  <ul class="flex flex-col gap-3">
-    @for (variante of prenda().variantes; track variante.id) {
-      <li class="rounded-lg border border-borde bg-superficie p-3">
-        <div class="flex items-center gap-3">
-          <span
-            class="size-6 shrink-0 rounded-full border border-borde-fuerte"
-            [style.background-color]="variante.color.hex"
-            aria-hidden="true"
-          ></span>
-          <p class="min-w-0 flex-1 truncate font-medium text-tinta">
-            {{ variante.talle.nombre }} · {{ variante.color.nombre }}
-          </p>
-        </div>
-        <div class="mt-3 flex flex-wrap items-center gap-2">
-          <label class="flex items-center gap-2 text-sm text-tinta-suave">
-            Stock
-            <!-- El ancho lo da la caja de afuera: a un componente base no se le pisan sus clases -->
-            <span class="block w-24">
-              <!-- inputmode=numeric: teclado de números (RN-9) -->
-              <input
-                appEntrada
-                type="text"
-                inputmode="numeric"
-                autocomplete="off"
-                [attr.aria-label]="
-                  'Stock de ' + variante.talle.nombre + ' ' + variante.color.nombre
-                "
-                [value]="stockDe(variante)"
-                (input)="escribirStock(variante, $event)"
-                (change)="guardarStock(variante)"
-                class="text-center"
-              />
-            </span>
-          </label>
-          @if (cambioStock(variante)) {
-            <button appBoton type="button" [disabled]="ocupado()" (click)="guardarStock(variante)">
-              Guardar
+  @for (grupo of porColor(); track grupo.color.id) {
+    <h3 class="flex items-center gap-2 pt-3.5 text-[1.0625rem] font-semibold">
+      <span
+        aria-hidden="true"
+        class="size-5.5 shrink-0 rounded-full border border-tinta/25"
+        [style.background-color]="grupo.color.hex"
+      ></span>
+      <span class="min-w-0 wrap-break-word">{{ grupo.color.nombre }}</span>
+    </h3>
+    <ul>
+      @for (variante of grupo.variantes; track variante.id) {
+        @let nombre = nombreDe(variante);
+        @let situacion = situacionDe(variante);
+        <li class="pt-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="max-w-20 min-w-8.5 truncate text-lg">{{ variante.talle.nombre }}</span>
+            <app-contador
+              [de]="nombre"
+              [campo]="'Stock de ' + nombre"
+              [valor]="stockDe(variante)"
+              [invalido]="!!errores()[variante.id]"
+              [sinMenos]="stockDe(variante) === '0'"
+              [quieto]="ocupado() || trayendo().has(variante.id)"
+              (paso)="sumar(variante, $event)"
+              (escrito)="escribir(variante.id, $event)"
+              (dejado)="guardar(variante.id)"
+            />
+            <!-- A 320 px no entra entre el contador y el tacho: va en su propio renglón -->
+            <div class="min-w-0 flex-1 max-[359px]:order-last max-[359px]:basis-full">
+              @switch (situacion) {
+                @case ('cambio') {
+                  <button
+                    appBoton
+                    type="button"
+                    [attr.aria-label]="'Guardar el stock de ' + nombre"
+                    (click)="guardar(variante.id)"
+                  >
+                    Guardar
+                  </button>
+                }
+                @case ('guardando') {
+                  <span class="text-[0.9375rem] text-tinta-suave">Guardando…</span>
+                }
+                @default {
+                  @if (variante.stock === 0) {
+                    <span class="text-[0.9375rem] font-medium text-tinta-suave">Agotado</span>
+                  } @else if (variante.stock <= 2) {
+                    <span class="text-[0.9375rem] font-medium text-marca">
+                      {{ variante.stock === 1 ? 'Queda 1' : 'Quedan 2' }}
+                    </span>
+                  }
+                }
+              }
+            </div>
+            <button
+              appBoton
+              variante="icono-peligro"
+              type="button"
+              class="-mr-2.5 ml-auto shrink-0"
+              [attr.aria-label]="'Quitar ' + nombre"
+              [disabled]="ocupado()"
+              (click)="quitar(variante)"
+            >
+              <app-icono nombre="borrar" [tamanio]="20" />
             </button>
+          </div>
+          @if (errores()[variante.id]; as error) {
+            <p role="alert" class="pt-2 text-error">{{ error }}</p>
           }
-          <button
-            appBoton
-            variante="peligro"
-            type="button"
-            [disabled]="ocupado()"
-            (click)="quitar(variante)"
-            class="ml-auto"
-          >
-            Quitar
-          </button>
-        </div>
-        @if (erroresFila()[variante.id]; as error) {
-          <p role="alert" class="mt-2 text-sm text-error">{{ error }}</p>
-        }
-        @if (stockAnteriorAlBajar()[variante.id]; as anterior) {
-          <div
-            role="status"
-            class="mt-2 flex flex-col gap-1 rounded-lg bg-alerta-suave px-3 py-2 text-sm text-alerta"
-          >
-            <p>
+          @if (situacion === 'quieto' && antesDeBajar()[variante.id]; as anterior) {
+            <p role="status" class="pt-2 pb-1 leading-5.75 text-tinta-suave">
               ¿Fue una venta? Volvé a poner {{ anterior }} y registrala en Ventas: el stock baja
               solo.
+              <a
+                routerLink="/admin/ventas/nueva"
+                class="inline-flex min-h-11 items-center text-marca underline underline-offset-4"
+                >Ir a Nueva venta</a
+              >
             </p>
-            <a
-              routerLink="/admin/ventas/nueva"
-              class="self-start font-medium underline underline-offset-4"
-            >
-              Ir a Nueva venta
-            </a>
-          </div>
-        }
-      </li>
-    }
-  </ul>
-
-  <!-- ---- Agregar una variante ---- -->
-  <form
-    (submit)="agregar($event)"
-    novalidate
-    class="flex flex-col gap-3 rounded-lg border border-borde bg-superficie p-3"
-  >
-    <p class="text-sm font-medium text-tinta">Agregar variante</p>
-    <div class="grid grid-cols-2 gap-2">
-      <select appEntrada aria-label="Talle" (change)="elegirTalle($event)" class="min-w-0">
-        <option value="" [selected]="talleElegido() === ''">Talle…</option>
-        @for (talle of talles(); track talle.id) {
-          <option [value]="talle.id" [selected]="talleElegido() === talle.id.toString()">
-            {{ talle.nombre }}
-          </option>
-        }
-        <option [value]="NUEVO">+ Agregar nuevo…</option>
-      </select>
-      <select appEntrada aria-label="Color" (change)="elegirColor($event)" class="min-w-0">
-        <option value="" [selected]="colorElegido() === ''">Color…</option>
-        @for (color of colores(); track color.id) {
-          <option [value]="color.id" [selected]="colorElegido() === color.id.toString()">
-            {{ color.nombre }}
-          </option>
-        }
-        <option [value]="NUEVO">+ Agregar nuevo…</option>
-      </select>
-    </div>
-
-    @if (creando(); as que) {
-      <!-- Mini formulario para crear un talle o un color sin salir de la prenda (CA-15) -->
-      <div class="flex flex-col gap-2 rounded-lg border border-borde bg-fondo p-3">
-        <p class="text-sm font-medium text-tinta">
-          {{ que === 'talle' ? 'Nuevo talle' : 'Nuevo color' }}
-        </p>
-        <div class="flex gap-2">
-          @if (que === 'color') {
-            <input
-              type="color"
-              aria-label="Muestra del color nuevo"
-              [value]="hexNuevo()"
-              (input)="escribirHexNuevo($event)"
-              class="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-borde-fuerte bg-superficie p-1"
-            />
           }
-          <input
-            appEntrada
-            type="text"
-            autocomplete="off"
-            [attr.aria-label]="
-              que === 'talle' ? 'Nombre del talle nuevo' : 'Nombre del color nuevo'
-            "
-            [value]="nombreNuevo()"
-            (input)="escribirNombreNuevo($event)"
-            (keydown.enter)="crear($event)"
-            class="min-w-0 flex-1"
-          />
-        </div>
-        @if (errorCrear()) {
-          <p role="alert" class="text-sm text-error">{{ errorCrear() }}</p>
-        }
-        <div class="grid grid-cols-2 gap-2">
-          <button appBoton variante="secundario" type="button" (click)="cancelarCreacion()">
-            Cancelar
-          </button>
-          <button appBoton type="button" [disabled]="ocupado()" (click)="crear($event)">
-            Crear
-          </button>
-        </div>
-      </div>
-    }
+        </li>
+      }
+    </ul>
+  }
 
-    <label class="flex items-center gap-2 text-sm text-tinta-suave">
-      Stock
-      <span class="block w-24">
-        <input
-          appEntrada
-          type="text"
-          inputmode="numeric"
-          autocomplete="off"
-          aria-label="Stock de la variante nueva"
-          [value]="stockNuevo()"
-          (input)="escribirStockNuevo($event)"
-          class="text-center"
-        />
-      </span>
-    </label>
-    @if (errorAgregar()) {
-      <p role="alert" class="text-sm text-error">{{ errorAgregar() }}</p>
+  <div class="pt-4.5">
+    @if (abierto()) {
+      <app-agregar-variante
+        [prendaId]="prenda().id"
+        [(talles)]="talles"
+        [(colores)]="colores"
+        (agregada)="agregar($event)"
+      />
+    } @else {
+      <button appBoton variante="secundario" ancho="completo" type="button" (click)="abrir()">
+        Agregar talle o color
+      </button>
     }
-    <button appBoton variante="secundario" ancho="completo" type="submit" [disabled]="ocupado()">
-      Agregar variante
-    </button>
-  </form>
+  </div>
 </section>

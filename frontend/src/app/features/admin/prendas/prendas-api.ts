@@ -127,10 +127,11 @@ export class PrendasApi {
     stockAnterior: number,
   ): Observable<Variante> {
     return this.alTerminar(
-      this.http.put<Variante>(`${URL}/${prendaId}/variantes/${varianteId}`, {
-        stock,
-        stockAnterior,
-      }),
+      this.http.put<Variante>(
+        `${URL}/${prendaId}/variantes/${varianteId}`,
+        { stock, stockAnterior },
+        { keepalive: true }, // llega aunque se cierre la página: también se guarda al salir
+      ),
     );
   }
 

@@ -1,11 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { prendaDePrueba } from '../../../../../../testing/prenda-de-prueba';
 import { Foto, PrendaDetalle } from '../../prendas-api';
 import { AchicarImagen, NO_SE_PUDO_LEER } from './achicar-imagen';
 import { Avisos } from '../../../../../shared/ui/aviso';
+import { Confirmacion } from '../../../../../shared/ui/confirmacion';
 import { Fotos } from './fotos';
 
 describe('Fotos', () => {
@@ -26,6 +28,10 @@ describe('Fotos', () => {
   const estable = () => fixture.whenStable();
   /** Deja correr las promesas pendientes (el achicado es asíncrono). */
   const promesas = () => new Promise((r) => setTimeout(r));
+  async function responder(respuesta: boolean) {
+    TestBed.inject(Confirmacion).responder(respuesta);
+    await promesas();
+  }
   const conflicto = (detail: string, status = 409) =>
     [{ detail }, { status, statusText: 'Error' }] as const;
 
@@ -58,6 +64,7 @@ describe('Fotos', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AchicarImagen, useValue: { achicar } },
       ],
     });
@@ -147,30 +154,32 @@ describe('Fotos', () => {
 
   it('borra una foto después de confirmar y renumera las que quedan (CA-21)', async () => {
     await abrir(prendaDePrueba({ fotos: [foto(1), foto(2)] }));
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     pantalla().querySelector<HTMLButtonElement>('[aria-label="Borrar la foto 1"]')!.click();
-    expect(confirmar).toHaveBeenCalledWith('¿Borrar la foto 1?');
+    await responder(false);
+    backend.expectNone('/api/admin/prendas/7/fotos/1');
+
+    pantalla().querySelector<HTMLButtonElement>('[aria-label="Borrar la foto 1"]')!.click();
+    expect(TestBed.inject(Confirmacion).pregunta()?.titulo).toBe('¿Borrar la foto 1?');
+    await responder(true);
     backend.expectOne({ method: 'DELETE', url: '/api/admin/prendas/7/fotos/1' }).flush(null);
     await estable();
 
     expect(avisada!.fotos).toEqual([foto(2, 1)]);
     expect(TestBed.inject(Avisos).mensaje()).toBe('Foto borrada');
-    confirmar.mockRestore();
   });
 
   it('la última foto de una prenda activa no se borra: muestra el porqué (CA-25)', async () => {
     await abrir(prendaDePrueba({ activa: true, fotos: [foto(1)] }));
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     pantalla().querySelector<HTMLButtonElement>('[aria-label="Borrar la foto 1"]')!.click();
+    await responder(true);
     backend
       .expectOne('/api/admin/prendas/7/fotos/1')
       .flush(...conflicto('Es la última foto de una prenda activa. Desactivá la prenda primero.'));
     await estable();
 
     expect(texto()).toContain('Desactivá la prenda primero');
-    confirmar.mockRestore();
   });
 
   it('mientras sube una foto no se puede mover ni borrar otra (hallazgo del code review)', async () => {

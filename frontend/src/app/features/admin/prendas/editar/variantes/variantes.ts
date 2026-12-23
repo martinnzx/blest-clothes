@@ -1,290 +1,320 @@
+import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { fromEvent } from 'rxjs';
 
 import { erroresPorCampo, mensajeDeError } from '../../../../../core/api/errores';
-import { Boton } from '../../../../../shared/ui/boton';
-import { Entrada } from '../../../../../shared/ui/entrada';
 import { Avisos } from '../../../../../shared/ui/aviso';
+import { Boton } from '../../../../../shared/ui/boton';
+import { Confirmacion } from '../../../../../shared/ui/confirmacion';
+import { Contador } from '../../../../../shared/ui/contador';
+import { Icono } from '../../../../../shared/ui/icono';
+import { Titulo } from '../../../../../shared/ui/titulo';
 import { Color, ListasApi, Talle } from '../../../listas/listas-api';
 import { PrendaDetalle, PrendasApi, Variante } from '../../prendas-api';
+import { AgregarVariante } from './agregar/agregar';
+import { STOCK_INVALIDO, STOCK_VALIDO, moverStock } from './stock';
 
-/** Stock: un entero de 0 en adelante, sin decimales (RN-1). */
-const STOCK_VALIDO = /^\d{1,9}$/;
-const STOCK_INVALIDO = 'El stock tiene que ser un número entero, de 0 en adelante';
-/** El valor de la opción "Agregar nuevo…" de los selectores. */
-const NUEVO = 'nuevo';
+/** Cuánto se espera después del último toque en − o + para guardar, en milisegundos. */
+const ESPERA_PARA_GUARDAR = 1500;
+
+type PorVariante<T> = Readonly<Record<number, T>>;
 
 /**
- * Las variantes de una prenda (HU-002.5): cada fila es talle + color con su stock.
- * Cada cambio se guarda en el momento, con su propio pedido; el error aparece en la fila donde pasó.
+ * El stock de una prenda, agrupado por color (HU-002.5, CA-45 a CA-47 del rediseño visual). Cada talle se guarda por
+ * separado, con su propio pedido, y el error aparece en el talle donde pasó.
  *
- * Recibe la prenda del padre (input) y le avisa la prenda actualizada (output "cambio"), así el
- * padre sabe, por ejemplo, si ya tiene variantes para poder activarla.
+ * Cuándo se guarda:
+ *   − o +      1,5 segundos después del último toque: cinco toques son un solo pedido
+ *   escribir   al salir del campo o con Enter
+ *   siempre    al tocar "Guardar", al salir de la pantalla y al pasar a otra app o bloquear el celular
+ *
+ * De cada talle viaja un solo pedido por vez. Lo que se cambia mientras tanto se manda cuando ese termina, con el
+ * stock que quedó guardado como "anterior": si no, el backend lo rechazaría como si lo hubiera cambiado una venta.
+ *
+ * Recibe la prenda del padre (input) y le avisa la prenda actualizada (output "cambio"), así el padre sabe, por
+ * ejemplo, si ya tiene variantes para poder activarla.
  */
 @Component({
   selector: 'app-variantes',
-  imports: [RouterLink, Boton, Entrada],
+  imports: [RouterLink, AgregarVariante, Boton, Contador, Icono, Titulo],
   templateUrl: './variantes.html',
 })
 export class Variantes {
   private readonly api = inject(PrendasApi);
-  private readonly listas = inject(ListasApi);
   private readonly avisos = inject(Avisos);
-  protected readonly NUEVO = NUEVO;
+  private readonly confirmacion = inject(Confirmacion);
+  private readonly inyector = inject(Injector);
 
   readonly prenda = input.required<PrendaDetalle>();
   readonly cambio = output<PrendaDetalle>();
 
   protected readonly talles = signal<Talle[]>([]);
   protected readonly colores = signal<Color[]>([]);
-  protected readonly ocupado = signal(false);
-
-  // ---- Las filas ----
-  /** Lo escrito en el stock de cada fila, por id de variante (si no está, se muestra el guardado). */
-  protected readonly stockEscrito = signal<Record<number, string>>({});
-  protected readonly erroresFila = signal<Record<number, string>>({});
-  /** Stock anterior por id de variante cuando se bajó a mano, para el aviso del CA-27. */
-  protected readonly stockAnteriorAlBajar = signal<Record<number, number>>({});
-  /** Las filas cuyo stock está viajando al backend. */
-  private readonly guardandoStock = signal<ReadonlySet<number>>(new Set());
-
-  // ---- Agregar ----
-  protected readonly talleElegido = signal('');
-  protected readonly colorElegido = signal('');
-  protected readonly stockNuevo = signal('');
-  protected readonly errorAgregar = signal<string | null>(null);
-
-  // ---- Crear un talle o un color sin salir de la prenda (CA-15) ----
-  protected readonly creando = signal<'talle' | 'color' | null>(null);
-  protected readonly nombreNuevo = signal('');
-  protected readonly hexNuevo = signal('#000000');
-  protected readonly errorCrear = signal<string | null>(null);
-
-  constructor() {
-    this.listas.talles().subscribe({ next: (lista) => this.talles.set(lista) });
-    this.listas.colores().subscribe({ next: (lista) => this.colores.set(lista) });
-  }
-
-  // ---- Filas: stock y quitar ----
-
-  protected stockDe(variante: Variante): string {
-    return this.stockEscrito()[variante.id] ?? String(variante.stock);
-  }
-
-  /** true si lo escrito es distinto de lo guardado: ahí aparece "Guardar". */
-  protected cambioStock(variante: Variante): boolean {
-    return this.stockDe(variante) !== String(variante.stock);
-  }
-
-  protected escribirStock(variante: Variante, evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    this.stockEscrito.update((escritos) => ({ ...escritos, [variante.id]: valor }));
-    this.limpiarErrorFila(variante.id);
-    this.limpiarAvisoBaja(variante.id);
-  }
 
   /**
-   * CA-14: el stock nuevo queda guardado. Nunca negativo ni con decimales.
-   * Se llama solo al salir del campo (change), así el cambio no se pierde si la dueña se va de la pantalla
-   * sin tocar "Guardar" (hallazgo del code review). También desde el botón "Guardar" de la fila.
+   * Las variantes guardadas. Es una copia de las de la prenda que se actualiza en el acto: la prenda vuelve del padre
+   * recién en el próximo dibujo, y no vuelve más si ya se salió de la pantalla.
    */
-  protected guardarStock(variante: Variante): void {
-    // Sin cambios, o ya viajando: tocar "Guardar" dispara también el change del campo, y no tiene que ir dos veces
-    if (!this.cambioStock(variante) || this.guardandoStock().has(variante.id)) return;
-    const valor = this.stockDe(variante).trim();
-    if (!STOCK_VALIDO.test(valor)) {
-      this.errorFila(variante.id, STOCK_INVALIDO);
+  private readonly variantes = linkedSignal(() => this.prenda().variantes);
+
+  /** Los colores por nombre, y adentro sus talles en el orden en que vienen. */
+  protected readonly porColor = computed(() => {
+    const grupos = new Map<number, { color: Variante['color']; variantes: Variante[] }>();
+    for (const variante of this.variantes()) {
+      const grupo = grupos.get(variante.color.id) ?? { color: variante.color, variantes: [] };
+      grupo.variantes.push(variante);
+      grupos.set(variante.color.id, grupo);
+    }
+    return [...grupos.values()].sort((a, b) => a.color.nombre.localeCompare(b.color.nombre, 'es'));
+  });
+
+  /** Lo que se ve en cada número, si todavía no se guardó. */
+  private readonly escritos = signal<PorVariante<string>>({});
+  /** Lo que está viajando al backend, tal como se escribió. */
+  private readonly guardando = signal<PorVariante<string>>({});
+  protected readonly errores = signal<PorVariante<string>>({});
+  /** El stock de antes de empezar a bajarlo a mano, para "¿Fue una venta?" (CA-27 de la 005). */
+  protected readonly antesDeBajar = signal<PorVariante<number>>({});
+  /** Los talles que esperan el stock actual, porque cambió mientras tanto. */
+  protected readonly trayendo = signal<ReadonlySet<number>>(new Set());
+  /** Se está quitando un talle. */
+  protected readonly ocupado = signal(false);
+
+  // Sin signals: no se dibujan
+  private readonly relojes = new Map<number, ReturnType<typeof setTimeout>>();
+  /** Los que cambiaron mientras viajaba su pedido: se guardan de nuevo al terminar. */
+  private readonly otraVez = new Set<number>();
+  private cerrada = false;
+  private olvidada = false;
+
+  // ---- Agregar ----
+  private readonly pidioAgregar = signal(false);
+  /** Sin ningún talle, el formulario ya está abierto: es lo que sigue. */
+  protected readonly abierto = computed(() => this.pidioAgregar() || this.variantes().length === 0);
+  private readonly formulario = viewChild(AgregarVariante);
+
+  constructor() {
+    const listas = inject(ListasApi);
+    listas.talles().subscribe({ next: (lista) => this.talles.set(lista) });
+    listas.colores().subscribe({ next: (lista) => this.colores.set(lista) });
+
+    const documento = inject(DOCUMENT);
+    fromEvent(documento, 'visibilitychange')
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        if (documento.visibilityState === 'hidden') this.guardarTodo();
+      });
+    inject(DestroyRef).onDestroy(() => {
+      this.cerrada = true;
+      if (!this.olvidada) this.guardarTodo();
+    });
+  }
+
+  // ---- Lo que se ve en cada talle ----
+
+  protected nombreDe(variante: Variante): string {
+    return `${variante.talle.nombre} ${variante.color.nombre.toLowerCase()}`;
+  }
+
+  protected stockDe(variante: Variante): string {
+    return this.escritos()[variante.id] ?? String(variante.stock);
+  }
+
+  protected situacionDe(variante: Variante): 'cambio' | 'guardando' | 'quieto' {
+    const viajando = this.guardando()[variante.id];
+    if (viajando !== undefined && viajando === this.stockDe(variante)) return 'guardando';
+    return this.stockDe(variante) === String(variante.stock) && viajando === undefined
+      ? 'quieto'
+      : 'cambio';
+  }
+
+  // ---- Cambiar y guardar el stock ----
+
+  protected sumar(variante: Variante, paso: -1 | 1): void {
+    const { id, stock } = variante;
+    this.escribir(id, moverStock(this.stockDe(variante), stock, paso));
+    this.relojes.set(
+      id,
+      setTimeout(() => this.guardar(id), ESPERA_PARA_GUARDAR),
+    );
+  }
+
+  protected escribir(id: number, valor: string): void {
+    this.dejarDeEsperar(id);
+    this.escritos.update((escritos) => ({ ...escritos, [id]: valor }));
+    this.errores.update((errores) => sin(errores, id));
+  }
+
+  /** Nunca negativo ni con decimales (CA-14 de la 002). Se puede llamar de más: si no hay nada que guardar, no hace nada. */
+  protected guardar(id: number): void {
+    this.dejarDeEsperar(id);
+    const variante = this.buscar(id);
+    if (!variante || this.trayendo().has(id)) return;
+    const texto = this.stockDe(variante);
+    const viajando = this.guardando()[id];
+    if (viajando !== undefined) {
+      if (texto !== viajando) this.otraVez.add(id);
       return;
     }
-    const anterior = variante.stock;
-    this.ocupado.set(true);
-    this.marcarGuardando(variante.id, true);
-    this.api.cambiarStock(this.prenda().id, variante.id, Number(valor), anterior).subscribe({
+    if (texto === String(variante.stock)) return;
+    if (!STOCK_VALIDO.test(texto.trim())) {
+      this.fallo(variante, STOCK_INVALIDO);
+      return;
+    }
+    this.mandar(variante, texto);
+  }
+
+  private mandar(variante: Variante, texto: string): void {
+    const { id, stock: anterior } = variante;
+    this.guardando.update((guardando) => ({ ...guardando, [id]: texto }));
+    this.errores.update((errores) => sin(errores, id));
+    this.api.cambiarStock(this.prenda().id, id, Number(texto), anterior).subscribe({
       next: (actualizada) => {
-        this.ocupado.set(false);
-        this.marcarGuardando(variante.id, false);
-        this.stockEscrito.update(({ [variante.id]: _, ...resto }) => resto);
-        if (actualizada.stock < anterior) {
-          this.stockAnteriorAlBajar.update((avisos) => ({ ...avisos, [variante.id]: anterior }));
-        } else {
-          this.limpiarAvisoBaja(variante.id);
-        }
-        this.avisar(
-          this.prenda().variantes.map((v) => (v.id === actualizada.id ? actualizada : v)),
+        this.guardando.update((guardando) => sin(guardando, id));
+        if (this.escritos()[id] === texto) this.escritos.update((escritos) => sin(escritos, id));
+        // Bajar de 3 a 2 y después a 1 son dos guardados, pero el número de antes sigue siendo 3
+        const antes = this.antesDeBajar()[id] ?? anterior;
+        this.antesDeBajar.update((numeros) =>
+          actualizada.stock < antes ? { ...numeros, [id]: antes } : sin(numeros, id),
+        );
+        this.actualizar(
+          this.variantes().map((v) => (v.id === id ? actualizada : v)),
           'Stock guardado',
         );
+        if (this.otraVez.has(id)) this.guardar(id);
       },
       error: (e: unknown) => {
-        this.ocupado.set(false);
-        this.marcarGuardando(variante.id, false);
-        this.errorFila(variante.id, erroresPorCampo(e)['stock'] ?? mensajeDeError(e));
-        if (e instanceof HttpErrorResponse && e.status === 409) this.traerStockActual(variante.id);
+        this.guardando.update((guardando) => sin(guardando, id));
+        const actual = this.buscar(id);
+        if (!actual) return; // se quitó mientras tanto
+        const cambioMientrasTanto = e instanceof HttpErrorResponse && e.status === 409;
+        if (this.otraVez.has(id) && !cambioMientrasTanto) {
+          this.guardar(id); // el número nuevo hace de reintento
+          return;
+        }
+        this.fallo(actual, erroresPorCampo(e)['stock'] ?? mensajeDeError(e));
+        if (cambioMientrasTanto) this.traerStockActual(id);
       },
     });
   }
 
   /** El stock cambió mientras la pantalla estaba abierta (por ejemplo, por una venta): muestra el actual. */
-  private traerStockActual(varianteId: number): void {
+  private traerStockActual(id: number): void {
+    this.dejarDeEsperar(id);
+    if (this.cerrada) return;
+    this.trayendo.update((ids) => new Set(ids).add(id));
+    const terminar = () =>
+      this.trayendo.update((ids) => new Set([...ids].filter((otro) => otro !== id)));
     this.api.detalle(this.prenda().id).subscribe({
       next: ({ variantes }) => {
-        this.stockEscrito.update(({ [varianteId]: _, ...resto }) => resto);
-        this.limpiarAvisoBaja(varianteId);
-        this.cambio.emit({ ...this.prenda(), variantes });
+        terminar();
+        this.escritos.update((escritos) => sin(escritos, id));
+        this.antesDeBajar.update((numeros) => sin(numeros, id));
+        this.actualizar(variantes);
       },
-      error: () => undefined, // el mensaje de la fila ya dice cuál es el stock actual
+      error: terminar, // el mensaje del talle ya dice cuál es el stock actual
     });
   }
 
-  /** CA-16: se quita después de confirmar. Si es la última de una prenda activa, el backend no deja (CA-25). */
-  protected quitar(variante: Variante): void {
-    if (
-      !window.confirm(`¿Quitar la variante ${variante.talle.nombre} · ${variante.color.nombre}?`)
-    ) {
-      return;
-    }
+  private guardarTodo(): void {
+    for (const id of Object.keys(this.escritos())) this.guardar(Number(id));
+  }
+
+  /** La prenda se está borrando: no se manda nada solo hasta saber si se borró. */
+  esperar(): void {
+    for (const id of this.relojes.keys()) this.dejarDeEsperar(id);
+  }
+
+  /** La prenda se borró: lo que no se guardó ya no importa. */
+  olvidar(): void {
+    this.esperar();
+    this.olvidada = true;
+  }
+
+  // ---- Agregar y quitar ----
+
+  protected abrir(): void {
+    this.pidioAgregar.set(true);
+    // El botón desaparece: el foco sigue en el formulario
+    afterNextRender(() => this.formulario()?.enfocar(), { injector: this.inyector });
+  }
+
+  protected agregar(nueva: Variante): void {
+    this.pidioAgregar.set(true); // queda abierto, para cargar los otros talles
+    this.actualizar([...this.variantes(), nueva], 'Talle y color agregado');
+  }
+
+  /** CA-16 de la 002. Si es la última de una prenda activa, el backend no deja (CA-25). */
+  protected async quitar({ id, ...variante }: Variante): Promise<void> {
+    const nombre = this.nombreDe({ id, ...variante });
+    const si = await this.confirmacion.preguntar({
+      titulo: `¿Quitar ${nombre}?`,
+      detalle: 'Se borra de la prenda, con su stock.',
+      accion: 'Quitar',
+      peligro: true,
+    });
+    const actual = this.buscar(id);
+    if (!si || !actual) return;
+    this.dejarDeEsperar(id);
     this.ocupado.set(true);
-    this.api.quitarVariante(this.prenda().id, variante.id).subscribe({
+    this.api.quitarVariante(this.prenda().id, id).subscribe({
       next: () => {
         this.ocupado.set(false);
-        this.avisar(
-          this.prenda().variantes.filter((v) => v.id !== variante.id),
-          'Variante quitada',
+        this.escritos.update((escritos) => sin(escritos, id));
+        this.actualizar(
+          this.variantes().filter((v) => v.id !== id),
+          'Talle y color quitado',
         );
       },
       error: (e: unknown) => {
         this.ocupado.set(false);
-        this.errorFila(variante.id, mensajeDeError(e));
+        this.fallo(actual, mensajeDeError(e));
       },
     });
   }
 
-  // ---- Agregar una variante ----
-
-  protected elegirTalle(evento: Event): void {
-    this.elegir('talle', (evento.target as HTMLSelectElement).value);
-  }
-
-  protected elegirColor(evento: Event): void {
-    this.elegir('color', (evento.target as HTMLSelectElement).value);
-  }
-
-  protected escribirStockNuevo(evento: Event): void {
-    this.stockNuevo.set((evento.target as HTMLInputElement).value);
-  }
-
-  /** CA-12 y CA-13: la agrega, o dice que la combinación ya existe. */
-  protected agregar(evento: Event): void {
-    evento.preventDefault();
-    this.errorAgregar.set(null);
-    const stock = this.stockNuevo().trim();
-    if (!this.talleElegido() || !this.colorElegido()) {
-      this.errorAgregar.set('Elegí el talle y el color');
-      return;
-    }
-    if (!STOCK_VALIDO.test(stock)) {
-      this.errorAgregar.set(STOCK_INVALIDO);
-      return;
-    }
-    this.ocupado.set(true);
-    this.api
-      .agregarVariante(
-        this.prenda().id,
-        Number(this.talleElegido()),
-        Number(this.colorElegido()),
-        Number(stock),
-      )
-      .subscribe({
-        next: (nueva) => {
-          this.ocupado.set(false);
-          this.talleElegido.set('');
-          this.colorElegido.set('');
-          this.stockNuevo.set('');
-          this.avisar([...this.prenda().variantes, nueva], 'Variante agregada');
-        },
-        error: (e: unknown) => {
-          this.ocupado.set(false);
-          const campos = erroresPorCampo(e);
-          this.errorAgregar.set(Object.values(campos)[0] ?? mensajeDeError(e));
-        },
-      });
-  }
-
-  // ---- Crear un talle o un color nuevo (CA-15) ----
-
-  protected escribirNombreNuevo(evento: Event): void {
-    this.nombreNuevo.set((evento.target as HTMLInputElement).value);
-  }
-
-  protected escribirHexNuevo(evento: Event): void {
-    this.hexNuevo.set((evento.target as HTMLInputElement).value);
-  }
-
-  protected cancelarCreacion(): void {
-    this.creando.set(null);
-  }
-
-  /** Lo crea en su lista y lo deja elegido en el selector, sin salir de la prenda. */
-  protected crear(evento: Event): void {
-    evento.preventDefault();
-    const nombre = this.nombreNuevo().trim();
-    if (!nombre) {
-      this.errorCrear.set('El nombre es obligatorio');
-      return;
-    }
-    const error = (e: unknown) => {
-      this.ocupado.set(false);
-      const campos = erroresPorCampo(e);
-      this.errorCrear.set(Object.values(campos)[0] ?? mensajeDeError(e));
-    };
-    this.ocupado.set(true);
-    if (this.creando() === 'talle') {
-      this.listas.crearTalle(nombre).subscribe({
-        next: (talle) => {
-          this.talles.update((lista) => [...lista, talle]);
-          this.talleElegido.set(String(talle.id));
-          this.terminarCreacion('Talle creado');
-        },
-        error,
-      });
-    } else {
-      this.listas.crearColor(nombre, this.hexNuevo().toUpperCase()).subscribe({
-        next: (color) => {
-          this.colores.update((lista) =>
-            [...lista, color].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
-          );
-          this.colorElegido.set(String(color.id));
-          this.terminarCreacion('Color creado');
-        },
-        error,
-      });
-    }
-  }
-
   // ---- Ayudantes ----
 
-  private elegir(que: 'talle' | 'color', valor: string): void {
-    if (valor === NUEVO) {
-      // Abre el mini formulario; el selector vuelve a "Elegí…" hasta que se cree el nuevo
-      (que === 'talle' ? this.talleElegido : this.colorElegido).set('');
-      this.creando.set(que);
-      this.nombreNuevo.set('');
-      this.hexNuevo.set('#000000');
-      this.errorCrear.set(null);
-      return;
+  private buscar(id: number): Variante | undefined {
+    return this.variantes().find((v) => v.id === id);
+  }
+
+  private dejarDeEsperar(id: number): void {
+    clearTimeout(this.relojes.get(id));
+    this.relojes.delete(id);
+    this.otraVez.delete(id);
+  }
+
+  /** En el talle donde pasó. Si ya se salió de la pantalla, en el aviso general, que queda hasta que lo cierra. */
+  private fallo(variante: Variante, mensaje: string): void {
+    if (this.cerrada) {
+      if (this.olvidada) return;
+      this.avisos.mostrarError(
+        `No se guardó el stock de ${this.nombreDe(variante)} de "${this.prenda().nombre}". ${mensaje}`,
+      );
+    } else {
+      this.errores.update((errores) => ({ ...errores, [variante.id]: mensaje }));
     }
-    (que === 'talle' ? this.talleElegido : this.colorElegido).set(valor);
   }
 
-  private terminarCreacion(mensaje: string): void {
-    this.avisos.mostrar(mensaje);
-    this.ocupado.set(false);
-    this.creando.set(null);
-  }
-
-  /** Le pasa al padre la prenda con las variantes nuevas, ordenadas como las muestra el backend. */
-  private avisar(variantes: Variante[], mensaje: string): void {
-    this.avisos.mostrar(mensaje); // sin esto no se nota que el cambio ya quedó guardado
+  /** Muestra las variantes nuevas, ordenadas como las manda el backend, y le pasa la prenda al padre. */
+  private actualizar(variantes: Variante[], mensaje?: string): void {
+    if (mensaje) this.avisos.mostrar(mensaje); // sin esto no se nota que el cambio ya quedó guardado
     const lugar = (v: Variante) => {
       const i = this.talles().findIndex((t) => t.id === v.talle.id);
       return i === -1 ? Number.MAX_SAFE_INTEGER : i;
@@ -292,27 +322,12 @@ export class Variantes {
     const ordenadas = [...variantes].sort(
       (a, b) => lugar(a) - lugar(b) || a.color.nombre.localeCompare(b.color.nombre, 'es'),
     );
-    this.cambio.emit({ ...this.prenda(), variantes: ordenadas });
+    this.variantes.set(ordenadas);
+    if (!this.cerrada) this.cambio.emit({ ...this.prenda(), variantes: ordenadas });
   }
+}
 
-  private marcarGuardando(id: number, guardando: boolean): void {
-    this.guardandoStock.update((ids) => {
-      const nuevos = new Set(ids);
-      if (guardando) nuevos.add(id);
-      else nuevos.delete(id);
-      return nuevos;
-    });
-  }
-
-  private errorFila(id: number, mensaje: string): void {
-    this.erroresFila.update((errores) => ({ ...errores, [id]: mensaje }));
-  }
-
-  private limpiarErrorFila(id: number): void {
-    this.erroresFila.update(({ [id]: _, ...resto }) => resto);
-  }
-
-  private limpiarAvisoBaja(id: number): void {
-    this.stockAnteriorAlBajar.update(({ [id]: _, ...resto }) => resto);
-  }
+function sin<T>(valores: PorVariante<T>, id: number): PorVariante<T> {
+  const { [id]: _, ...resto } = valores;
+  return resto;
 }
