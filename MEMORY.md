@@ -23,6 +23,11 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 - **El título de cada pantalla es su `h1`, y el logo pasó a ser un link al inicio** (T03, 2026-12-23).
   *Motivo:* antes el `h1` era el logo, igual en toda la app: un lector de pantalla no podía saber en qué pantalla estaba.
 
+- **Las fotos que ya estaban en la carpeta local se copiaron a mano como medianas** (T04, 2026-12-23). El comando está en `tasks.md`.
+  *Motivo:* todavía no hay deploy, así que no hacía falta un proceso de migración. Las fotos nuevas ya se guardan en los tres tamaños.
+- **La foto de una línea de venta es la que la prenda tiene hoy, no la del día de la venta** (T06).
+  *Motivo:* la foto solo ayuda a reconocer la prenda. El nombre, el talle, el color y el precio sí quedan como estaban al vender.
+
 ## 2026-12-22: Se rehace la estética de Blest
 
 - **Con el MVP completo, lo próximo es un rediseño visual de la app.** El orden queda: rediseño → deploy → 007 (ganancia), que el usuario dejó para más adelante.

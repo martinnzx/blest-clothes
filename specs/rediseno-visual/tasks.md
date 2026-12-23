@@ -1,6 +1,6 @@
 # Tareas: Rediseño visual
 
-**Estado:** 🔨 en desarrollo, 5 de 17 (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** 🔨 en desarrollo, 6 de 17 (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
@@ -82,11 +82,14 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     - El armado de las tarjetas (portada y "sin stock") quedó en un solo método, que usan `listar` y `inicio`.
     - El detalle público suma `categoriaId`. El tipo del frontend se actualiza en la T09, que es la que lo usa.
 
-- [ ] **T06: Foto en el detalle de una venta**
+- [x] **T06: Foto en el detalle de una venta**
   - **Archivos:** `ventas/dto/VentaDetalleResponse.java`, `ventas/service/VentaConsultaService.java`, y sus tests.
   - **Qué hacer:** `portadaUrl` (miniatura o `null`) en cada línea, con `buscarPortadas` y una sola consulta para toda la venta (CA-49).
   - **Cómo se prueba:** `./mvnw verify`: con foto, sin fotos, dos líneas de la misma prenda y prenda inactiva.
   - **Terminada cuando:** los tests están en verde. Si registrar o anular devuelven el mismo DTO, también llevan la foto.
+  - **Resultado (2026-12-23):** 299 tests de backend, en verde (uno nuevo y otro ampliado). Registrar y anular también devuelven la foto. Probado con ventas de la base local.
+    - Fuera de los archivos previstos: `Venta.idsDePrendas()`, `VentaService` (por registrar y anular) y `PrendaRepository.clavesDePortada()`, que arma el mapa de fotos y ahora también usa el catálogo. El dashboard sigue con su propia copia de ese armado.
+    - La pantalla todavía no muestra la foto: el frontend de las ventas se hace en su tarea.
 
 ## Etapa 4: Clientas en el celular
 

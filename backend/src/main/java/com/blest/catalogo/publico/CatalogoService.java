@@ -20,7 +20,6 @@ import com.blest.catalogo.foto.FotoUrls;
 import com.blest.catalogo.repository.CategoriaRepository;
 import com.blest.catalogo.repository.ColorRepository;
 import com.blest.catalogo.repository.PrendaRepository;
-import com.blest.catalogo.repository.PrendaRepository.PortadaDePrenda;
 import com.blest.catalogo.repository.PrendaRepository.StockDePrenda;
 import com.blest.catalogo.repository.TalleRepository;
 import com.blest.shared.PaginaResponse;
@@ -108,9 +107,7 @@ public class CatalogoService {
         List<Long> ids = prendas.map(Prenda::getId).getContent();
         Map<Long, Long> stock = ids.isEmpty() ? Map.of() : prendaRepository.sumarStock(ids).stream()
                 .collect(Collectors.toMap(StockDePrenda::getPrendaId, StockDePrenda::getStock));
-        Map<Long, String> portadas = ids.isEmpty() ? Map.of() : prendaRepository.buscarPortadas(ids).stream()
-                .collect(Collectors.toMap(PortadaDePrenda::getPrendaId, PortadaDePrenda::getClave,
-                        (primera, otra) -> primera));
+        Map<Long, String> portadas = prendaRepository.clavesDePortada(ids);
 
         return prendas.map(p -> new PrendaPublicaTarjeta(
                 p.getId(),

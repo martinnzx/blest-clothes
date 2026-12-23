@@ -1,5 +1,7 @@
 package com.blest.ventas.controller;
 
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -204,6 +206,38 @@ class ConsultarVentasIntegrationTest {
         mockMvc.perform(get(URL + "/999999").with(jwt()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("No existe la venta"));
+    }
+
+    @Test
+    void cadaLineaLlevaLaMiniaturaDeSuPrendaONullSiNoTieneFotos() throws Exception { // CA-49 del rediseño visual
+        Long conFoto = crearPrenda("Top Morley", 18000);
+        jdbc.update("INSERT INTO foto_prenda (prenda_id, clave, orden) VALUES (?, 'top-espalda', 2)", conFoto);
+        jdbc.update("INSERT INTO foto_prenda (prenda_id, clave, orden) VALUES (?, 'top-frente', 1)", conFoto);
+        Long sinFoto = crearPrenda("Jean Mom", 30000);
+        Long negroM = crearVariante(conFoto, "M", "Negro", 5);
+        Long negroS = crearVariante(conFoto, "S", "Negro", 5);
+        Long jean = crearVariante(sinFoto, "M", "Negro", 5);
+        jdbc.update("UPDATE prenda SET activa = false WHERE id IN (?, ?)", conFoto, sinFoto); // la foto sale igual
+        String miniatura = "/api/public/fotos/top-frente-min.jpg";
+
+        // Dos líneas de la misma prenda y una de otra sin fotos
+        Long ventaId = insertarVenta(hoy(), 66000, null, negroM, 1);
+        jdbc.update("""
+                INSERT INTO detalle_venta (venta_id, variante_id, prenda_nombre, talle_nombre, color_nombre, precio_unitario, cantidad)
+                VALUES (?, ?, 'Top Morley', 'S', 'Negro', 18000, 1), (?, ?, 'Jean Mom', 'M', 'Negro', 30000, 1)
+                """, ventaId, negroS, ventaId, jean);
+
+        mockMvc.perform(get(URL + "/" + ventaId).with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lineas.length()").value(3))
+                .andExpect(jsonPath("$.lineas[?(@.talle == 'M' && @.prenda == 'Top Morley')].portadaUrl").value(miniatura))
+                .andExpect(jsonPath("$.lineas[?(@.talle == 'S')].portadaUrl").value(miniatura))
+                .andExpect(jsonPath("$.lineas[?(@.prenda == 'Jean Mom')].portadaUrl").value(contains(nullValue())));
+
+        // Anular devuelve el mismo detalle, también con las fotos
+        mockMvc.perform(post(URL + "/" + ventaId + "/anulacion").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lineas[?(@.talle == 'S')].portadaUrl").value(miniatura));
     }
 
     @Test
