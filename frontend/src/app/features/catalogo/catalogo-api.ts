@@ -63,6 +63,7 @@ export interface PrendaCatalogo {
   id: number;
   nombre: string;
   descripcion: string | null;
+  categoriaId: number;
   categoria: string;
   precio: number;
   /** En su orden: la primera es la portada. */

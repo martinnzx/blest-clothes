@@ -1,4 +1,4 @@
-import { Location } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DOCUMENT, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -7,16 +7,30 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, combineLatest, map, of, switchMap, tap } from 'rxjs';
 
 import { formatearPrecio } from '../../../shared/precio';
+import { AccionFija } from '../../../shared/ui/accion-fija';
 import { Boton } from '../../../shared/ui/boton';
 import { Chip } from '../../../shared/ui/chip';
+import { Icono } from '../../../shared/ui/icono';
 import { CatalogoApi, PrendaCatalogo } from '../catalogo-api';
-import { CatalogoEstado } from '../catalogo-estado';
+import { DESDE_UNA_TARJETA } from '../catalogo-estado';
 import { CirculoColor } from '../circulo-color';
 import { idDeUrl } from '../filtros-url';
 import { linkWhatsApp, mensajePrenda } from '../whatsapp';
 import { avisoDe, coloresDe, tallesDe } from './variantes';
 
 type Estado = 'cargando' | 'listo' | 'no-disponible' | 'error';
+
+/**
+ * La primera foto que se ve entera. En el final de la fila es siempre la última: como se ve también un borde de la
+ * anterior, la última nunca llega a quedar contra la izquierda.
+ */
+function fotoALaVista(fila: HTMLElement): number {
+  const fotos = [...fila.children] as HTMLElement[];
+  if (fotos.length < 2) return 0;
+  if (fila.scrollLeft + fila.clientWidth >= fila.scrollWidth - 8) return fotos.length - 1;
+  const paso = fotos[1].offsetLeft - fotos[0].offsetLeft;
+  return paso > 0 ? Math.round(fila.scrollLeft / paso) : 0;
+}
 
 /**
  * El detalle de una prenda (HU-003.4): las fotos en grande, el nombre, el precio y la descripción.
@@ -28,16 +42,14 @@ type Estado = 'cargando' | 'listo' | 'no-disponible' | 'error';
  */
 @Component({
   selector: 'app-detalle',
-  imports: [Boton, Chip, CirculoColor, RouterLink],
+  imports: [AccionFija, Boton, Chip, CirculoColor, Icono, NgTemplateOutlet, RouterLink],
   templateUrl: './detalle.html',
-  host: { class: 'mx-auto block max-w-5xl px-4 pt-3 pb-8' },
 })
 export class Detalle {
   private readonly api = inject(CatalogoApi);
   private readonly titulo = inject(Title);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
-  private readonly memoria = inject(CatalogoEstado);
   private readonly document = inject(DOCUMENT);
 
   protected readonly prenda = signal<PrendaCatalogo | null>(null);
@@ -51,7 +63,7 @@ export class Detalle {
   private readonly variantes = computed(() => this.prenda()?.variantes ?? []);
   protected readonly talles = computed(() => tallesDe(this.variantes(), this.colorId()));
   protected readonly colores = computed(() => coloresDe(this.variantes(), this.talleId()));
-  /** "¡Última unidad!", "¡Últimas unidades!" o null (CA-20). */
+  /** "Última unidad…", "Últimas unidades…" o null (CA-20). */
   protected readonly aviso = computed(() =>
     avisoDe(this.variantes(), this.talleId(), this.colorId()),
   );
@@ -122,11 +134,16 @@ export class Detalle {
   }
 
   /**
-   * ¿La clienta llegó desde la grilla? Entonces "Volver" es el Atrás del navegador, que vuelve con
-   * los mismos filtros, las mismas prendas y el mismo scroll (CA-15). Si entró directo por un link
-   * compartido, no hay grilla atrás: el enlace lleva al catálogo.
+   * ¿Tocó la prenda en el inicio o en el catálogo? Entonces "Volver" es el Atrás del navegador, que vuelve a esa
+   * pantalla con los mismos filtros y el mismo scroll (CA-27 del rediseño visual). Si entró directo por un link
+   * compartido, atrás no hay nada de Blest: la flecha lleva al catálogo.
    */
-  protected readonly vinoDeLaGrilla = this.memoria.vinoDeLaGrilla();
+  protected readonly vinoDeAdentro =
+    (this.location.getState() as Partial<typeof DESDE_UNA_TARJETA> | null)?.desdeUnaTarjeta ===
+    true;
+
+  protected readonly clasesFlecha =
+    'absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-fondo text-tinta';
 
   protected volver(): void {
     this.location.back();
@@ -141,11 +158,8 @@ export class Detalle {
     this.colorId.update((actual) => (actual === id ? null : id));
   }
 
-  /** Al deslizar: qué foto quedó a la vista (cada una ocupa todo el ancho de la fila). */
+  /** Al deslizar: qué foto quedó a la vista. */
   protected alDeslizar(evento: Event): void {
-    const fila = evento.target as HTMLElement;
-    if (fila.clientWidth > 0) {
-      this.fotoActual.set(Math.round(fila.scrollLeft / fila.clientWidth));
-    }
+    this.fotoActual.set(fotoALaVista(evento.target as HTMLElement));
   }
 }

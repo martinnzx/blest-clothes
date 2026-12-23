@@ -15,7 +15,7 @@ import { Component, input } from '@angular/core';
   selector: 'button[appCirculoColor]',
   host: {
     class:
-      'relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 bg-superficie disabled:cursor-not-allowed',
+      'relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 disabled:cursor-not-allowed',
     '[class.border-marca]': 'seleccionado()',
     '[class.border-transparent]': '!seleccionado()',
     '[attr.aria-pressed]': 'seleccionado()',

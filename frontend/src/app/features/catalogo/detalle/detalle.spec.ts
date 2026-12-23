@@ -3,12 +3,13 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { PrendaCatalogo } from '../catalogo-api';
 import { prendaCatalogo, variante } from '../../../../testing/prenda-catalogo-de-prueba';
-import { CatalogoEstado } from '../catalogo-estado';
+import { AccionesFijas } from '../../../shared/ui/accion-fija';
+import { DESDE_UNA_TARJETA } from '../catalogo-estado';
 import { NUMERO_WHATSAPP } from '../whatsapp';
 import { Detalle } from './detalle';
 
@@ -18,6 +19,7 @@ describe('Detalle de una prenda', () => {
 
   const pantalla = () => harness.routeNativeElement as HTMLElement;
   const texto = () => pantalla().textContent ?? '';
+  const puntitos = () => pantalla().querySelectorAll('[aria-hidden="true"] > span.size-2');
   const estable = () => harness.fixture.whenStable();
 
   beforeEach(() => {
@@ -27,6 +29,7 @@ describe('Detalle de una prenda', () => {
         provideHttpClientTesting(),
         provideRouter([
           { path: 'prendas/:id', component: Detalle },
+          { path: '', pathMatch: 'full', children: [] },
           { path: 'prendas', children: [] },
         ]),
       ],
@@ -48,17 +51,54 @@ describe('Detalle de una prenda', () => {
 
     expect(texto()).toContain('Top morley');
     expect(texto()).toContain('$ 18.000');
-    expect(texto()).toContain('Tops');
+    expect(texto()).toContain('Hacemos envíos a todo el país');
     expect(texto()).toContain('De algodón con lycra.');
     const fotos = pantalla().querySelectorAll('ul[aria-label="Fotos de la prenda"] img');
     expect(fotos.length).toBe(2);
+    expect(puntitos().length).toBe(2);
     expect(fotos[0].getAttribute('src')).toBe('/api/public/fotos/a.jpg');
     expect(fotos[0].getAttribute('loading')).toBe('eager');
     expect(fotos[1].getAttribute('loading')).toBe('lazy');
     expect(texto()).toContain('Foto 1 de 2');
     expect(TestBed.inject(Title).getTitle()).toBe('Top morley · Blest Clothes');
-    // El lugar del botón de WhatsApp (004) ya está reservado
     expect(pantalla().querySelector('[data-lugar="whatsapp"]')).toBeTruthy();
+  });
+
+  it('con una sola foto ocupa todo el ancho, sin puntitos (CA-23)', async () => {
+    await abrir(prendaCatalogo({ fotos: prendaCatalogo().fotos.slice(0, 1) }));
+
+    const foto = pantalla().querySelector('ul[aria-label="Fotos de la prenda"] li')!;
+    expect(foto.classList).toContain('w-full');
+    expect(puntitos().length).toBe(0);
+    expect(texto()).not.toContain('Foto 1 de 1');
+  });
+
+  it('"Ver más" lleva al catálogo filtrado por su categoría (CA-28)', async () => {
+    await abrir(prendaCatalogo());
+
+    const verMas = [...pantalla().querySelectorAll('a')].find((a) =>
+      a.textContent?.includes('Ver más tops'),
+    );
+    expect(verMas?.getAttribute('href')).toBe('/prendas?categoriaId=3');
+  });
+
+  it('la barra se saca solo con la prenda cargada (CA-25, CA-26)', async () => {
+    const barraAfuera = TestBed.inject(AccionesFijas).hay;
+    harness = await RouterTestingHarness.create('/prendas/7');
+    await estable();
+    expect(barraAfuera()).toBe(false); // cargando
+
+    backend.expectOne('/api/public/prendas/7').flush(null, { status: 500, statusText: 'Error' });
+    await estable();
+    expect(barraAfuera()).toBe(false); // falló
+
+    [...pantalla().querySelectorAll('button')]
+      .find((b) => b.textContent?.includes('Reintentar'))!
+      .click();
+    await estable();
+    backend.expectOne('/api/public/prendas/7').flush(prendaCatalogo());
+    await estable();
+    expect(barraAfuera()).toBe(true);
   });
 
   it('una prenda sin stock se ve igual, marcada', async () => {
@@ -118,25 +158,27 @@ describe('Detalle de una prenda', () => {
   it('si entró directo por un link, ofrece ir al catálogo', async () => {
     await abrir(prendaCatalogo());
 
-    expect(pantalla().querySelector('a[href="/prendas"]')?.textContent).toContain(
+    expect(pantalla().querySelector('a[href="/prendas"]')?.getAttribute('aria-label')).toBe(
       'Ver el catálogo',
     );
+    expect(pantalla().querySelector('button[aria-label="Volver"]')).toBeNull();
   });
 
-  it('si vino de la grilla, "Volver al catálogo" es el Atrás del navegador', async () => {
-    TestBed.inject(CatalogoEstado).guardarGrilla({
-      clave: '',
-      tarjetas: [],
-      pagina: 0,
-      ultima: true,
-    });
-    await abrir(prendaCatalogo());
+  it.each(['/', '/prendas?categoriaId=3'])(
+    'si tocó la prenda en "%s", "Volver" regresa ahí (CA-27)',
+    async (origen) => {
+      harness = await RouterTestingHarness.create(origen);
+      const router = TestBed.inject(Router);
+      router.setUpLocationChangeListener(); // en la app lo hace el arranque: sin esto no se entera del Atrás
+      await router.navigateByUrl('/prendas/7', { state: DESDE_UNA_TARJETA });
+      await estable();
+      backend.expectOne('/api/public/prendas/7').flush(prendaCatalogo());
+      await estable();
 
-    const volver = [...pantalla().querySelectorAll('button')].find((b) =>
-      b.textContent?.includes('Volver al catálogo'),
-    );
-    expect(volver).toBeTruthy();
-  });
+      pantalla().querySelector<HTMLButtonElement>('button[aria-label="Volver"]')!.click();
+      await vi.waitFor(() => expect(router.url).toBe(origen));
+    },
+  );
 
   describe('talle y color', () => {
     const conVariantes = () =>
@@ -184,17 +226,17 @@ describe('Detalle de una prenda', () => {
       expect(chipTalle('M').disabled).toBe(false);
     });
 
-    it('con talle y color elegidos avisa "¡Última unidad!" o "¡Últimas unidades!"', async () => {
+    it('con talle y color elegidos avisa "Última unidad" o "Últimas unidades"', async () => {
       await abrir(conVariantes());
 
       chipTalle('M').click();
       await estable();
       expect(circulo('Negro').disabled).toBe(true); // M negro agotado
-      expect(texto()).not.toContain('¡Últim');
+      expect(texto()).not.toContain('Última unidad');
 
       circulo('Blanco').click();
       await estable();
-      expect(texto()).toContain('¡Última unidad!'); // M blanco: queda 1
+      expect(texto()).toContain('Última unidad en este talle y color'); // M blanco: queda 1
 
       circulo('Blanco').click(); // se suelta el color, para poder elegir L
       await estable();
@@ -202,7 +244,7 @@ describe('Detalle de una prenda', () => {
       await estable();
       circulo('Negro').click();
       await estable();
-      expect(texto()).toContain('¡Últimas unidades!'); // L negro: quedan 2
+      expect(texto()).toContain('Últimas unidades en este talle y color'); // L negro: quedan 2
     });
 
     it('una prenda sin stock tiene todos los talles y colores tachados', async () => {

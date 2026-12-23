@@ -1,58 +1,54 @@
-<!-- CA-15: desde la grilla es el Atrás del navegador; entrando directo por un link, va al catálogo -->
-@if (vinoDeLaGrilla) {
-  <button appBoton variante="texto" type="button" class="-ml-3 mb-2" (click)="volver()">
-    ← Volver al catálogo
-  </button>
-} @else {
-  <a appBoton variante="texto" routerLink="/prendas" class="-ml-3 mb-2">← Ver el catálogo</a>
-}
-
 @switch (estado()) {
   @case ('cargando') {
-    <div
-      class="flex animate-pulse flex-col gap-4 md:grid md:grid-cols-2 md:gap-8"
-      aria-hidden="true"
-    >
-      <div class="aspect-[3/4] w-full rounded-lg bg-marca-suave"></div>
-      <div class="flex flex-col gap-3">
-        <div class="h-8 w-3/4 rounded bg-borde"></div>
-        <div class="h-6 w-1/3 rounded bg-borde"></div>
-        <div class="h-20 w-full rounded bg-borde"></div>
+    <div class="relative">
+      <div aria-hidden="true" class="animate-pulse">
+        <div class="aspect-3/4 w-9/10 bg-borde/60 sm:w-md"></div>
+        <div class="flex flex-col gap-3 px-4 pt-10">
+          <div class="h-7 w-3/4 rounded bg-borde"></div>
+          <div class="h-6 w-1/3 rounded bg-borde"></div>
+        </div>
       </div>
+      <ng-container [ngTemplateOutlet]="flecha" />
     </div>
     <p class="sr-only" role="status">Cargando la prenda…</p>
   }
   @case ('no-disponible') {
-    <!-- CA-25: un link viejo o de una prenda que ya no está -->
-    <div class="flex flex-col items-center gap-4 py-12 text-center">
-      <h1 class="font-serif text-2xl font-medium text-tinta">Esta prenda ya no está disponible</h1>
-      <p class="text-tinta-suave">Pero hay muchas más esperándote en el catálogo.</p>
+    <!-- Un link viejo o de una prenda que ya no está (CA-25 de la 003) -->
+    <div class="flex flex-col items-center gap-4 px-4 py-16 text-center">
+      <h1 class="font-serif text-[2.125rem] leading-10 font-medium italic">
+        Esta prenda ya no está disponible
+      </h1>
+      <p class="text-lg text-tinta-suave">Pero hay muchas más esperándote en el catálogo.</p>
       <a appBoton routerLink="/prendas">Ver el catálogo</a>
     </div>
   }
   @case ('error') {
-    <div
-      role="alert"
-      class="flex flex-col gap-3 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
-    >
-      <p>No pudimos cargar la prenda. Revisá la conexión y probá de nuevo.</p>
-      <button appBoton variante="peligro" type="button" (click)="reintentar()" class="self-start">
+    <div role="alert" class="flex flex-col items-center gap-4 px-4 py-16 text-center">
+      <p class="text-lg text-tinta-suave">
+        No pudimos cargar la prenda. Revisá la conexión y probá de nuevo.
+      </p>
+      <button appBoton variante="secundario" type="button" (click)="reintentar()">
         Reintentar
       </button>
+      <a appBoton variante="texto" routerLink="/prendas">Ver el catálogo</a>
     </div>
   }
   @case ('listo') {
     @if (prenda(); as prenda) {
-      <article class="flex flex-col gap-5 md:grid md:grid-cols-2 md:items-start md:gap-8">
-        <!-- Fotos: se deslizan con el dedo (scroll-snap). -mx-4: llegan al borde de la pantalla en el celular -->
-        <div class="-mx-4 flex flex-col gap-2 md:mx-0">
+      <article>
+        <div class="relative">
+          <!-- Se deslizan con el dedo (scroll-snap), con el borde de la siguiente a la vista (CA-23) -->
           <ul
-            class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] md:rounded-lg"
+            class="flex snap-x snap-mandatory gap-1 overflow-x-auto [scrollbar-width:none]"
             aria-label="Fotos de la prenda"
             (scroll)="alDeslizar($event)"
           >
             @for (foto of prenda.fotos; track foto.id; let i = $index) {
-              <li class="w-full shrink-0 snap-center">
+              <li
+                class="shrink-0 snap-start sm:w-md"
+                [class.w-full]="prenda.fotos.length === 1"
+                [class.w-9/10]="prenda.fotos.length > 1"
+              >
                 <!-- La primera carga ya (es lo primero que se ve); las demás, cuando se acercan -->
                 <img
                   [src]="foto.url"
@@ -61,51 +57,49 @@
                   height="800"
                   [attr.loading]="i === 0 ? 'eager' : 'lazy'"
                   [attr.fetchpriority]="i === 0 ? 'high' : null"
-                  class="aspect-[3/4] w-full bg-marca-suave object-cover"
+                  class="block aspect-3/4 w-full bg-borde/50 object-cover"
                 />
               </li>
             }
           </ul>
-          @if (prenda.fotos.length > 1) {
-            <div class="flex justify-center gap-1.5" aria-hidden="true">
-              @for (foto of prenda.fotos; track foto.id; let i = $index) {
-                <span
-                  class="size-2 rounded-full"
-                  [class.bg-marca]="i === fotoActual()"
-                  [class.bg-borde-fuerte]="i !== fotoActual()"
-                ></span>
-              }
-            </div>
-            <p class="sr-only" aria-live="polite">
-              Foto {{ fotoActual() + 1 }} de {{ prenda.fotos.length }}
-            </p>
-          }
+          <ng-container [ngTemplateOutlet]="flecha" />
         </div>
+        @if (prenda.fotos.length > 1) {
+          <div class="flex justify-center gap-2 pt-3.5" aria-hidden="true">
+            @for (foto of prenda.fotos; track foto.id; let i = $index) {
+              <span
+                class="size-2 rounded-full"
+                [class.bg-marca]="i === fotoActual()"
+                [class.bg-borde-fuerte]="i !== fotoActual()"
+              ></span>
+            }
+          </div>
+          <p class="sr-only" aria-live="polite">
+            Foto {{ fotoActual() + 1 }} de {{ prenda.fotos.length }}
+          </p>
+        }
 
-        <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-6 px-4 pt-4 pb-10">
           <div class="flex flex-col gap-1">
-            <p class="text-sm tracking-wide text-tinta-suave uppercase">{{ prenda.categoria }}</p>
-            <h1 class="font-serif text-3xl font-medium text-tinta">{{ prenda.nombre }}</h1>
-            <p class="font-serif text-2xl text-tinta">{{ formatearPrecio(prenda.precio) }}</p>
+            <h1 class="text-[1.6875rem] leading-8.25 font-medium">{{ prenda.nombre }}</h1>
+            <p class="text-2xl font-semibold">{{ formatearPrecio(prenda.precio) }}</p>
             @if (prenda.sinStock) {
               <p
-                class="self-start rounded-full bg-alerta-suave px-3 py-1 text-sm font-medium text-alerta"
+                class="mt-1 self-start rounded-full bg-marca px-2.5 py-0.75 text-sm font-medium text-blanco"
               >
                 Sin stock
               </p>
             }
           </div>
 
-          @if (prenda.descripcion) {
-            <p class="whitespace-pre-line text-tinta-suave">{{ prenda.descripcion }}</p>
-          }
-
           @if (colores().length > 0) {
-            <fieldset class="flex flex-col gap-2">
-              <legend class="mb-2 text-sm font-medium text-tinta-suave">
-                {{ colorElegido() ? 'Color: ' + colorElegido() : 'Color' }}
+            <fieldset>
+              <legend class="mb-1.5">
+                <span class="text-tinta-suave">Color{{ colorElegido() ? ':' : '' }}</span>
+                {{ colorElegido() }}
               </legend>
-              <div class="flex flex-wrap gap-2">
+              <!-- -ml-1.5: el círculo queda alineado con el texto, aunque el botón sea más ancho -->
+              <div class="-ml-1.5 flex flex-wrap gap-1.5">
                 @for (color of colores(); track color.id) {
                   <button
                     appCirculoColor
@@ -122,8 +116,11 @@
           }
 
           @if (talles().length > 0) {
-            <fieldset class="flex flex-col gap-2">
-              <legend class="mb-2 text-sm font-medium text-tinta-suave">Talle</legend>
+            <fieldset>
+              <legend class="mb-2">
+                <span class="text-tinta-suave">Talle{{ talleElegido() ? ':' : '' }}</span>
+                {{ talleElegido() }}
+              </legend>
               <div class="flex flex-wrap gap-2">
                 @for (talle of talles(); track talle.id) {
                   <button
@@ -141,31 +138,55 @@
             </fieldset>
           }
 
-          <!-- CA-20: solo con talle y color elegidos -->
+          <!-- Solo con talle y color elegidos (CA-20 de la 003) -->
           @if (aviso(); as aviso) {
-            <p
-              role="status"
-              class="self-start rounded-full bg-alerta-suave px-3 py-1 text-sm font-medium text-alerta"
-            >
-              {{ aviso }}
-            </p>
+            <p role="status" class="text-[1.0625rem] font-medium text-marca">{{ aviso }}</p>
           }
 
-          <!-- CA-1, CA-7, CA-12 (004): botón de WhatsApp en el lugar reservado por la 003 (CA-16) -->
-          <div class="min-h-11" data-lugar="whatsapp">
-            <a
-              appBoton
-              ancho="completo"
-              [href]="enlaceWhatsApp()"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {{ prenda.sinStock ? 'Consultar si vuelve a entrar' : 'Consultar por WhatsApp' }}
-              <span class="sr-only">(se abre WhatsApp)</span>
-            </a>
-          </div>
+          @if (prenda.descripcion) {
+            <p class="text-[1.0625rem] leading-6.5 whitespace-pre-line text-tinta-suave">
+              {{ prenda.descripcion }}
+            </p>
+          }
+          <p class="text-[1.0625rem]">Hacemos envíos a todo el país.</p>
+          <a
+            appBoton
+            variante="texto"
+            routerLink="/prendas"
+            [queryParams]="{ categoriaId: prenda.categoriaId }"
+            class="-ml-3 self-start"
+            >Ver más {{ prenda.categoria.toLowerCase() }}</a
+          >
         </div>
+
+        <!-- En lugar de la barra, y solo con la prenda cargada (CA-25 y CA-26) -->
+        <app-accion-fija data-lugar="whatsapp">
+          <a
+            appBoton
+            ancho="completo"
+            [href]="enlaceWhatsApp()"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <app-icono nombre="whatsapp" />
+            {{ prenda.sinStock ? 'Consultar si vuelve a entrar' : 'Consultar por WhatsApp' }}
+            <span class="sr-only">(se abre WhatsApp)</span>
+          </a>
+        </app-accion-fija>
       </article>
     }
   }
 }
+
+<!-- Volver (CA-27): si tocó la prenda en el inicio o en el catálogo, es el Atrás; si entró por un link, va al catálogo -->
+<ng-template #flecha>
+  @if (vinoDeAdentro) {
+    <button type="button" aria-label="Volver" [class]="clasesFlecha" (click)="volver()">
+      <app-icono nombre="izquierda" />
+    </button>
+  } @else {
+    <a routerLink="/prendas" aria-label="Ver el catálogo" [class]="clasesFlecha">
+      <app-icono nombre="izquierda" />
+    </a>
+  }
+</ng-template>

@@ -1,6 +1,6 @@
 # Tareas: Rediseño visual
 
-**Estado:** 🔨 en desarrollo, 8 de 17 (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** 🔨 en desarrollo, 9 de 17 (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
@@ -115,12 +115,15 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     - "Limpiar filtros" sigue a la vista cuando hay algo que limpiar (CA-10 de la 003), aunque el lienzo no lo dibuja.
     - Queda para la T17: comprobar en un iPhone si "Buscar" abre el teclado al venir desde otra pantalla.
 
-- [ ] **T09: 📱 Prenda**
+- [x] **T09: 📱 Prenda**
   - **Archivos:** `features/catalogo/detalle/`, `catalogo-estado.ts`, y sus specs.
   - **Qué hacer:** fotos con el borde de la siguiente a la vista y puntitos (con una sola, ancho completo y sin puntitos), datos en el orden del lienzo, envíos y "Ver más <categoría>". WhatsApp en `app-accion-fija`, solo con la prenda cargada. Volver lleva al inicio o al catálogo, según de dónde vino. Cubre CA-23 a CA-28.
   - **Diseño:** `F-prenda`, `F-prenda-completa`.
   - **Cómo se prueba:** los specs de la 003 y la 004 siguen comprobando lo mismo, más: una foto, estados con la barra normal, volver desde cada origen y desde un link directo.
   - **Terminada cuando:** el mensaje de WhatsApp lleva el talle y el color elegidos, igual que antes.
+  - **Resultado (2026-12-23):** 324 tests de frontend, en verde (4 más). Revisado en Chrome a 320, 360, 390 y 768 px, con varias fotos, con una sola, sin stock y con una prenda que no existe. "Volver" regresa al inicio o al catálogo con su scroll, también después de recargar la prenda.
+    - **Cómo sabe de dónde vino:** la tarjeta lo anota en el historial del navegador, en lugar de la memoria de la 003 ("¿pasó por la grilla?"). Aquella fallaba si se entraba directo a una prenda, se iba al inicio y se volvía con el Atrás: "Volver" salía del sitio.
+    - El aviso pasa a decir "Última unidad en este talle y color", como en el lienzo.
 
 ## Etapa 5: Clientas en la computadora
 

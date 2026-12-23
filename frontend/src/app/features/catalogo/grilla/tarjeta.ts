@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { formatearPrecio } from '../../../shared/precio';
 import { TarjetaCatalogo } from '../catalogo-api';
+import { DESDE_UNA_TARJETA } from '../catalogo-estado';
 
 /**
  * Una prenda en la grilla y en las recién llegadas (CA-1, CA-4 y CA-5 de la 003): la portada, el nombre y el
@@ -15,7 +16,7 @@ import { TarjetaCatalogo } from '../catalogo-api';
   selector: 'app-tarjeta',
   imports: [RouterLink],
   template: `
-    <a [routerLink]="['/prendas', prenda().id]" class="group block">
+    <a [routerLink]="['/prendas', prenda().id]" [state]="desdeUnaTarjeta" class="group block">
       <div class="relative bg-borde/50">
         @if (prenda().portadaUrl) {
           <img
@@ -48,6 +49,8 @@ import { TarjetaCatalogo } from '../catalogo-api';
 })
 export class Tarjeta {
   readonly prenda = input.required<TarjetaCatalogo>();
+
+  protected readonly desdeUnaTarjeta = DESDE_UNA_TARJETA;
 
   protected precio(): string {
     return formatearPrecio(this.prenda().precio);

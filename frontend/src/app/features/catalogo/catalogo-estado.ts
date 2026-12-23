@@ -2,6 +2,15 @@ import { Service } from '@angular/core';
 
 import { FiltrosDisponibles, InicioCatalogo, TarjetaCatalogo } from './catalogo-api';
 
+/**
+ * Lo que una tarjeta deja anotado en el historial al abrir su prenda (el `state` del routerLink). El detalle lo lee
+ * para saber si atrás está la pantalla de donde vino (CA-27 del rediseño visual) o si se entró directo por un link.
+ *
+ * Va en el historial y no en una variable porque así es de cada entrada: sigue siendo cierto al recargar, o si se va
+ * y se vuelve con los botones del navegador.
+ */
+export const DESDE_UNA_TARJETA = { desdeUnaTarjeta: true } as const;
+
 /** Lo que la grilla ya tenía cargado para unos filtros. */
 export interface GrillaGuardada {
   /** La clave de los filtros (filtros-url.ts): si es otra, lo guardado no sirve. */
@@ -28,7 +37,6 @@ export interface GrillaGuardada {
 export class CatalogoEstado {
   private guardada: GrillaGuardada | null = null;
   private disponibles: FiltrosDisponibles | null = null;
-  private grillaVisitada = false;
   private datosDelInicio: InicioCatalogo | null = null;
   /** Hasta dónde se deslizó la fila de recién llegadas del inicio, en px. */
   recienLlegadasEn = 0;
@@ -40,7 +48,6 @@ export class CatalogoEstado {
 
   guardarGrilla(grilla: GrillaGuardada): void {
     this.guardada = grilla;
-    this.grillaVisitada = true;
   }
 
   /** Lo último que mostró el inicio: al volver se ve en el acto, mientras se actualiza (CA-27 del rediseño). */
@@ -59,14 +66,5 @@ export class CatalogoEstado {
 
   guardarFiltrosDisponibles(disponibles: FiltrosDisponibles): void {
     this.disponibles = disponibles;
-  }
-
-  /**
-   * ¿La clienta pasó por la grilla en esta visita? Si sí, "Volver" del detalle es el Atrás del
-   * navegador (vuelve a la misma grilla y al mismo scroll). Si entró directo por un link
-   * compartido, "Volver" lleva al catálogo.
-   */
-  vinoDeLaGrilla(): boolean {
-    return this.grillaVisitada;
   }
 }

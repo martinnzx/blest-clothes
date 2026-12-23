@@ -30,6 +30,8 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 - **La portada provisoria es `public/portada.svg`, una imagen lisa bordó** (T07). Los textos, la imagen y la categoría están en `features/catalogo/portada.ts`.
   *Motivo:* la foto definitiva la tiene que confirmar la dueña. Para cambiarla alcanza con ese archivo.
+- **"Volver", en una prenda, se decide por lo que la tarjeta anotó en el historial** (`DESDE_UNA_TARJETA`, T09).
+  *Motivo:* es un dato de cada entrada del historial, así que sigue siendo cierto al recargar o al ir y volver con los botones del navegador. La memoria anterior podía sacar a la clienta del sitio.
 
 ## 2026-12-22: Se rehace la estética de Blest
 

@@ -11,14 +11,12 @@ describe('CatalogoEstado', () => {
 
   it('devuelve lo guardado solo para los mismos filtros', () => {
     expect(memoria.grilla('a')).toBeNull();
-    expect(memoria.vinoDeLaGrilla()).toBe(false);
 
     const guardada = { clave: 'a', tarjetas: [], pagina: 2, ultima: false };
     memoria.guardarGrilla(guardada);
 
     expect(memoria.grilla('a')).toEqual(guardada);
     expect(memoria.grilla('b')).toBeNull();
-    expect(memoria.vinoDeLaGrilla()).toBe(true);
   });
 
   it('recuerda las opciones de filtro', () => {
