@@ -37,6 +37,12 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 Etapa 7, el cierre (2026-12-23):
 
+- **La portada del inicio lleva solo el título, sin "Ver vestidos"** (cambia CA-8 y RN-1). La foto entera sigue siendo un link a la categoría.
+  *Motivo:* lo pidió el usuario en la prueba manual.
+- **En el panel, volver a una lista es el Atrás del navegador si se entró desde ella** (`DESDE_LA_LISTA` y `appVolverA`). Si se entró por otro lado, va a la lista sin filtros. Es el mismo criterio que `DESDE_UNA_TARJETA` en el catálogo.
+  *Motivo:* la flecha perdía la categoría elegida, y el Atrás no (prueba manual del usuario).
+- **Con el teclado abierto, la barra y el botón fijo de abajo se esconden** (`Teclado`). Se mide el alto que se ve y no el foco.
+  *Motivo:* al deslizar quedaban flotando, con un espacio blanco hasta el teclado. En Android se puede cerrar el teclado con el campo todavía enfocado, y la barra no volvería.
 - **Un stock sin guardar siempre viaja con el número que la dueña vio al cambiarlo**, aunque la pantalla ya haya traído uno más nuevo de los otros talles (code review de la T17).
   *Motivo:* ese número es el que le permite al backend darse cuenta de que hubo una venta en el medio. Con el nuevo, lo escrito antes de la venta la pisaba.
 - **Lo que se escribe en un buscador espera si se está yendo a otra pantalla** (`shared/esperar-navegacion.ts`), y cambiar solo los filtros de la URL ya no cierra una confirmación abierta.

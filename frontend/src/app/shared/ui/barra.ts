@@ -4,6 +4,7 @@ import { IsActiveMatchOptions, NavigationEnd, Router, RouterLink } from '@angula
 import { filter, map } from 'rxjs';
 
 import { Icono, NombreIcono } from './icono';
+import { Teclado } from './teclado';
 
 /** Un destino de la barra: una pantalla de la app (ruta) o un link de afuera (enlace). */
 export interface DestinoBarra {
@@ -62,6 +63,7 @@ export function tocarDestino(evento: MouseEvent, destino: DestinoBarra): void {
  *
  * El destino actual lleva aria-current="page", y de ahí sale también su estilo. El host reserva el lugar de la
  * barra, para que no tape el final de la pantalla, y las dos medidas respetan la zona segura de los iPhone.
+ * Con el teclado abierto se esconde (Teclado).
  */
 @Component({
   selector: 'app-barra',
@@ -69,6 +71,7 @@ export function tocarDestino(evento: MouseEvent, destino: DestinoBarra): void {
   template: `
     <nav
       [attr.aria-label]="etiqueta()"
+      [class.hidden]="teclado.abierto()"
       class="fixed inset-x-0 bottom-0 z-20 bg-tinta px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <ul class="mx-auto grid max-w-2xl grid-cols-4">
@@ -104,6 +107,7 @@ export class Barra {
   /** El nombre de la barra para el lector de pantalla. */
   readonly etiqueta = input.required<string>();
 
+  protected readonly teclado = inject(Teclado);
   protected readonly esActual = detectorDeDestino();
   protected readonly tocar = tocarDestino;
 

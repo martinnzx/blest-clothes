@@ -69,8 +69,8 @@ describe('Inicio del catálogo', () => {
   }
 
   it('la portada se ve sin esperar al backend (CA-7)', async () => {
-    expect(portada().textContent).toContain('de encaje');
-    expect(portada().textContent).toContain('Ver vestidos');
+    // Solo el título, sin otro texto abajo
+    expect(portada().textContent!.trim()).toBe('Noches\nde encaje');
     expect(portada().getAttribute('href')).toBe('/prendas');
 
     await responder(datos());
@@ -80,7 +80,6 @@ describe('Inicio del catálogo', () => {
     await responder(datos());
 
     expect(portada().getAttribute('href')).toBe('/prendas?categoriaId=6');
-    expect(portada().textContent).toContain('Ver vestidos');
     expect(categorias().map((c) => c.textContent?.trim())).toEqual([
       'Tops',
       'Jeans',
@@ -93,7 +92,6 @@ describe('Inicio del catálogo', () => {
   it('si la categoría de la portada no está, lleva al catálogo sin filtro (CA-8)', async () => {
     await responder(datos({ categorias: [categoria(1, 'Tops')] }));
 
-    expect(portada().textContent).toContain('Ver el catálogo');
     expect(portada().getAttribute('href')).toBe('/prendas');
   });
 
@@ -138,7 +136,6 @@ describe('Inicio del catálogo', () => {
     await estable();
 
     expect(pantalla().querySelector('[role="alert"]')?.textContent).toContain('No pudimos cargar');
-    expect(portada().textContent).toContain('Ver el catálogo');
     expect(portada().getAttribute('href')).toBe('/prendas');
 
     pantalla().querySelector<HTMLButtonElement>('[role="alert"] button')!.click();

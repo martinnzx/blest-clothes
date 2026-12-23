@@ -129,7 +129,7 @@
  * ya es lo bastante oscura, aunque ocupe más renglones. Por eso no se le suma otro pt-*, py-* ni p-*.
  *
  * Contraste del blanco sobre una foto blanca, el peor caso (calculado el 2026-12-22):
- *   sombra-portada    donde arranca el título 3,6 · en el link, a 50 px del borde de abajo 6,9
+ *   sombra-portada    donde arranca el título 3,6
  *   sombra-categoria  donde arranca el nombre 3,7
  * WCAG pide 3:1 desde 24 px y 4,5:1 en los textos más chicos: donde arranca, solo texto grande.
  */

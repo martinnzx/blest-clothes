@@ -47,19 +47,12 @@ export class Inicio {
   protected readonly recienLlegadas = computed(() => this.datos()?.recienLlegadas ?? []);
 
   /** La categoría de la portada, buscada entre todas y no solo entre las cuatro que se ven. */
-  private readonly categoriaDePortada = computed(() =>
-    this.datos()?.categorias.find((c) => mismoNombre(c.nombre, PORTADA.categoria)),
-  );
   protected readonly filtroDePortada = computed(() => {
-    const categoria = this.categoriaDePortada();
-    return categoria ? { categoriaId: categoria.id } : null;
+    const categoria = this.datos()?.categorias.find((c) =>
+      mismoNombre(c.nombre, PORTADA.categoria),
+    );
+    return categoria ? { categoriaId: categoria.id } : null; // si no está, al catálogo sin filtro (CA-8)
   });
-  /** Si se sabe que la categoría no está (o no se pudo saber), el link no promete lo que no va a mostrar (CA-8). */
-  protected readonly textoDePortada = computed(() =>
-    this.categoriaDePortada() || (!this.datos() && !this.fallo())
-      ? PORTADA.enlace
-      : 'Ver el catálogo',
-  );
 
   private readonly fila = viewChild<ElementRef<HTMLElement>>('fila');
 

@@ -7,11 +7,12 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { erroresPorCampo, mensajeDeError } from '../../../../core/api/errores';
 import { formatearPrecio } from '../../../../shared/precio';
 import { Avisos } from '../../../../shared/ui/aviso';
+import { VolverA, VolverALista } from '../../layout/volver-a-lista';
 import { Categoria, ListasApi } from '../../listas/listas-api';
 import { DatosPrenda, PrendaDetalle, PrendasApi } from '../prendas-api';
 import { AccionFija } from '../../../../shared/ui/accion-fija';
@@ -53,7 +54,6 @@ function precioValido(control: AbstractControl<string>): ValidationErrors | null
   selector: 'app-editar-prenda',
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     Variantes,
     Fotos,
     AccionFija,
@@ -63,6 +63,7 @@ function precioValido(control: AbstractControl<string>): ValidationErrors | null
     Fallo,
     Pesos,
     Titulo,
+    VolverA,
   ],
   templateUrl: './editar.html',
 })
@@ -70,6 +71,7 @@ export class Editar {
   private readonly api = inject(PrendasApi);
   private readonly listasApi = inject(ListasApi);
   private readonly router = inject(Router);
+  private readonly volverALista = inject(VolverALista);
   private readonly avisos = inject(Avisos);
   private readonly confirmacion = inject(Confirmacion);
 
@@ -203,7 +205,7 @@ export class Editar {
     this.api.borrar(prenda.id).subscribe({
       next: () => {
         this.stock()?.olvidar();
-        this.router.navigate(['/admin/prendas'], { replaceUrl: true });
+        this.volverALista.ir('/admin/prendas', { replaceUrl: true });
       },
       error: (e: unknown) => {
         this.borrando.set(false);
@@ -261,7 +263,10 @@ export class Editar {
         if (this.id === null) {
           // CA-9: a la pantalla de edición, para cargarle variantes y fotos. replaceUrl: el "atrás"
           // del celular no vuelve al formulario vacío de "nueva".
-          this.router.navigate(['/admin/prendas', prenda.id], { replaceUrl: true });
+          this.router.navigate(['/admin/prendas', prenda.id], {
+            replaceUrl: true,
+            state: this.volverALista.estado(),
+          });
         } else {
           this.mostrarDatos(prenda); // CA-11
           this.avisos.mostrar('Datos guardados');

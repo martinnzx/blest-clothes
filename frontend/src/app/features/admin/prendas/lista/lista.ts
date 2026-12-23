@@ -23,6 +23,7 @@ import { Icono } from '../../../../shared/ui/icono';
 import { Miniatura } from '../../../../shared/ui/miniatura';
 import { Pestana } from '../../../../shared/ui/pestana';
 import { Titulo } from '../../../../shared/ui/titulo';
+import { DESDE_LA_LISTA } from '../../layout/volver-a-lista';
 import { Categoria, ListasApi } from '../../listas/listas-api';
 import { FiltrosPrendas, PrendaTarjeta, PrendasApi, formatearPrecio } from '../prendas-api';
 
@@ -70,6 +71,7 @@ export class Lista {
   private readonly route = inject(ActivatedRoute);
   protected readonly formatearPrecio = formatearPrecio;
   protected readonly estados = ESTADOS;
+  protected readonly desdeLaLista = DESDE_LA_LISTA;
 
   // ---- Filtros ----
   protected readonly filtros = toSignal(

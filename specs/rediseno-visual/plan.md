@@ -102,7 +102,7 @@ El buscador de "Nueva venta" se abre con `?agregar=1` en la URL: así el Atrás 
 |---|---|
 | Falla o tarda el pedido del inicio | La portada y la barra andan igual. Corte a los 30 segundos (`ESPERA_MAXIMA`), mensaje y "Reintentar". La portada lleva al catálogo sin filtro |
 | Falla la actualización por atrás del inicio | Quedan los datos anteriores, sin aviso: son fotos y nombres, no números |
-| La categoría de la portada se renombró o quedó sin prendas | El link pasa a "Ver el catálogo" (CA-8) |
+| La categoría de la portada se renombró o quedó sin prendas | La portada lleva al catálogo sin filtro (CA-8) |
 | Se toca − o + mientras se está guardando | Al terminar, si el número cambió, se guarda otra vez con el valor nuevo |
 | El stock cambió por una venta mientras tanto | 409 y se trae el número actual, como hoy |
 | Se sale o se bloquea el celular con un stock sin guardar | Se manda en ese momento. Si falla sin la pantalla abierta, se avisa con el aviso general del panel |

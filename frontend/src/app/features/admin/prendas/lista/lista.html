@@ -1,6 +1,8 @@
 <div class="flex items-center justify-between gap-3 px-3 pt-1.5 pb-3">
   <h1 appTitulo>Prendas</h1>
-  <a appBoton routerLink="/admin/prendas/nueva" class="shrink-0">Nueva prenda</a>
+  <a appBoton routerLink="/admin/prendas/nueva" [state]="desdeLaLista" class="shrink-0">
+    Nueva prenda
+  </a>
 </div>
 
 <label
@@ -87,6 +89,7 @@
         <li>
           <a
             [routerLink]="['/admin/prendas', prenda.id]"
+            [state]="desdeLaLista"
             class="flex items-center gap-3.5 pr-3 active:bg-borde/50"
           >
             <app-miniatura

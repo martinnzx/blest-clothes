@@ -69,12 +69,12 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 - **Lo que se descartó:** las direcciones A, B y C (primera ronda), D y E (segunda), y la barra bordó, clara o chocolate. Los motivos están en `MEMORY.md` (2026-12-22).
 
 Además:
-- **Tests:** 299 de backend (al cerrar la T06 del rediseño) y 373 de frontend (durante la T17), en verde.
-- **Git:** `develop` está al día con el PR #17. `feature/rediseno-visual` sale de ahí y tiene la documentación, las tareas terminadas y los arreglos de la T17. **Los commits del 2026-12-23 de la T17 están solo en la compu: falta subirlos** (`git push`). `develop` todavía no se pasó a `main`.
+- **Tests:** 299 de backend (al cerrar la T06 del rediseño) y 381 de frontend (durante la T17), en verde.
+- **Git:** `develop` está al día con el PR #17. `feature/rediseno-visual` sale de ahí y tiene la documentación, las tareas terminadas y los arreglos de la T17. Está subida a GitHub, con los arreglos del bloque 1 de la prueba manual. `develop` todavía no se pasó a `main`.
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005, la 006 y el rediseño (las 11 y 12, anuladas). Las fotos de prueba son rectángulos rosas: para juzgar un diseño hacen falta fotos parecidas a las reales.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **La prueba manual, guiada por Claude Code** (lo pidió el usuario): un bloque por vez, con la "Guía de la prueba manual" de la T17 (`specs/rediseno-visual/tasks.md`). Ahí está cómo levantar todo para entrar desde el celular. El primer bloque es mirar el panel nuevo, que el usuario todavía no revisó, y decir qué corregir.
+1. **La prueba manual, guiada por Claude Code** (lo pidió el usuario): un bloque por vez, con la "Guía de la prueba manual" de la T17 (`specs/rediseno-visual/tasks.md`). Ahí está cómo levantar todo para entrar desde el celular. Los bloques 1 (el panel, con dos fallas corregidas) y 2 (prendas y stock, sin hallazgos) ya están. Sigue el bloque 3, ventas, con la prenda "Prueba celular" que quedó del 2. También quedan tres dudas del usuario por decidir, con la recomendación en `tasks.md`: "Salir", la duración de la sesión y la flecha para volver.
 2. **Terminar la T17.** Ya están las pruebas en Chrome, Lighthouse, `impeccable`, `frontend/AGENTS.md` y el `/code-review`, con sus 3 hallazgos corregidos. Después de la prueba manual quedan:
    - ofrecerle al usuario que Antigravity mire el código, porque lo escribió y lo revisó Claude Code;
    - **la foto definitiva de la portada**, confirmada por la dueña, y repetir con ella el Lighthouse del inicio;

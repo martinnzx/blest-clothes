@@ -11,6 +11,7 @@ import { FilaDePestanas } from '../../../../shared/ui/fila-de-pestanas';
 import { Icono } from '../../../../shared/ui/icono';
 import { Pestana } from '../../../../shared/ui/pestana';
 import { Titulo } from '../../../../shared/ui/titulo';
+import { DESDE_LA_LISTA } from '../../layout/volver-a-lista';
 import { agruparPorDia } from '../agrupar-por-dia';
 import { PeriodoVentas, ResumenVentas, VentaTarjeta, VentasApi } from '../ventas-api';
 
@@ -47,6 +48,7 @@ export class Lista {
   private readonly route = inject(ActivatedRoute);
   protected readonly formatearPrecio = formatearPrecio;
   protected readonly periodos = PERIODOS;
+  protected readonly desdeLaLista = DESDE_LA_LISTA;
 
   protected readonly periodo = toSignal(
     this.route.queryParamMap.pipe(

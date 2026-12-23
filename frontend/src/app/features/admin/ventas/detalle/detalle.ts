@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { mensajeDeError } from '../../../../core/api/errores';
 import { fechaCompleta } from '../../../../shared/fecha';
@@ -10,6 +10,7 @@ import { Boton } from '../../../../shared/ui/boton';
 import { Confirmacion } from '../../../../shared/ui/confirmacion';
 import { Fallo } from '../../../../shared/ui/fallo';
 import { Miniatura } from '../../../../shared/ui/miniatura';
+import { VolverA } from '../../layout/volver-a-lista';
 import { MedioPago, VentaDetalle, VentasApi } from '../ventas-api';
 
 const NO_SE_ANULO = 'No se pudo anular la venta. Probá de nuevo.';
@@ -24,7 +25,7 @@ const ANULACION_INCIERTA_AFUERA =
  */
 @Component({
   selector: 'app-detalle-venta',
-  imports: [RouterLink, Boton, Fallo, Miniatura],
+  imports: [Boton, Fallo, Miniatura, VolverA],
   templateUrl: './detalle.html',
 })
 export class Detalle {

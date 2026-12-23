@@ -251,7 +251,7 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
       2. Al bajar el stock y volver enseguida a Prendas, la lista podía quedar con el número viejo. Ahora se actualiza cuando termina el guardado.
       3. Tocar otra pantalla justo después de escribir en un buscador podía no hacer nada, en el panel y en el catálogo. Ahora la búsqueda espera (`shared/esperar-navegacion.ts`).
     - [x] **`frontend/AGENTS.md`** (paso 7), con permiso del usuario: piezas nuevas, letras y marcos.
-    - [ ] **La prueba manual del usuario** (paso 3), con la guía de abajo. Es lo próximo.
+    - [ ] **La prueba manual del usuario** (paso 3), con la guía de abajo. Bloques 1 y 2 hechos; sigue el 3.
     - [ ] Ofrecerle que Antigravity mire el código antes del PR.
     - [ ] La foto de la portada (paso 1), repetir el Lighthouse del inicio y abrir el PR.
 
@@ -263,8 +263,13 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
 2. El frontend abierto a la red: `cd frontend && npm start -- --host 0.0.0.0`. Si ya hay un `npm start` en el 4200, hay que cerrarlo antes: ese solo atiende a la compu.
 3. En el celular, con el mismo Wi-Fi: `http://<IP de la compu>:4200` (el 2026-12-23 era 192.168.18.8; se ve con `ipconfig`). El login está en el roadmap.
 
-- [ ] **Bloque 1, el panel a primera vista** (lo que el usuario todavía no vio): entrar por el login y recorrer Inicio, Prendas, una prenda, Ventas, una venta y Listas. ¿Qué le parece, y qué cambiaría?
-- [ ] **Bloque 2, prendas y stock:**
+- [x] **Bloque 1, el panel a primera vista** (lo que el usuario todavía no vio): entrar por el login y recorrer Inicio, Prendas, una prenda, Ventas, una venta y Listas. ¿Qué le parece, y qué cambiaría?
+  - **Resultado (2026-12-23), en el celular del usuario:** anda bien. Dos fallas, corregidas (381 tests de frontend, en verde) y vueltas a probar por el usuario en el celular:
+    1. **La flecha para volver perdía la categoría elegida en Prendas**, aunque el Atrás del navegador la conservaba. Ahora, si se entró desde la lista, la flecha es ese mismo Atrás (`appVolverA`, en `admin/layout/volver-a-lista.ts`). Vale también para "Volver a Prendas", al crear o borrar una prenda, y para el período de Ventas. Probado en Chrome, también recargando la prenda.
+    2. **Con el teclado abierto, al deslizar, la barra negra flotaba con un espacio blanco abajo.** Ahora la barra y el botón fijo se esconden mientras el teclado está abierto (`shared/ui/teclado.ts`), en el panel y en el catálogo. Probado con un teclado simulado en Chrome y con el de verdad en el celular.
+  - **La portada queda solo con "Noches de encaje"** (pedido del usuario): se sacó "Ver vestidos". Toda la foto se sigue pudiendo tocar y lleva a Vestidos, o al catálogo si esa categoría no está. Cambia CA-8 y RN-1.
+  - **Dudas del usuario, con mi recomendación y sin decidir:** dejar "Salir"; alargar la sesión de 8 horas a 30 días antes del deploy; y dejar la flecha para volver.
+- [x] **Bloque 2, prendas y stock** (2026-12-23, en el celular del usuario: todo bien, sin hallazgos)**:**
   - crear una prenda, con una foto sacada con el celular, y activarla;
   - tocar + tres veces: el número cambia en el acto y se guarda una sola vez;
   - tocar − y volver enseguida a Prendas: la lista termina con el número nuevo;

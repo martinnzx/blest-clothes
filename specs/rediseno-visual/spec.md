@@ -50,7 +50,7 @@ Las demás páginas del lienzo son opciones descartadas o ya incorporadas: no se
 
 - **CA-6:** **Dado** que entro a `/`, **cuando** carga, **entonces** veo en este orden: la cinta "Envíos a todo el país. Comprás por WhatsApp", el logo, la portada, las categorías con foto, "Recién llegadas" y "Ver todo el catálogo". No hay pie de página.
 - **CA-7:** **Dado** la portada, **cuando** la toco, **entonces** se abre el catálogo filtrado por la categoría a la que apunta (RN-1). Se ve apenas entro, sin esperar al backend.
-- **CA-8:** **Dado** que la categoría de la portada no existe o no tiene prendas activas, **cuando** miro la portada, **entonces** el link dice "Ver el catálogo" y lo abre sin filtros.
+- **CA-8:** **Dado** que la categoría de la portada no existe o no tiene prendas activas, **cuando** toco la portada, **entonces** se abre el catálogo sin filtros.
 - **CA-9:** **Dado** que hay prendas activas, **cuando** miro las categorías, **entonces** veo hasta cuatro, cada una con su nombre y una foto (RN-2 y RN-3). Al tocar una, se abre el catálogo filtrado por ella.
 - **CA-10:** **Dado** que hay menos de cuatro categorías con prendas activas, **cuando** miro el inicio, **entonces** veo solo esas, sin huecos: si la cantidad es impar, la última ocupa todo el ancho. Si no hay ninguna, la sección no aparece.
 - **CA-11:** **Dado** "Recién llegadas", **cuando** la miro, **entonces** veo las 5 prendas activas más nuevas, con foto, nombre y precio, en una fila que se desliza. Las que no tienen stock van al final, con la etiqueta "Sin stock", igual que en el catálogo. Al tocar una, se abre.
@@ -129,7 +129,7 @@ Las demás páginas del lienzo son opciones descartadas o ya incorporadas: no se
 - **CA-58:** Todas las pantallas conservan sus estados de carga, de error con "Reintentar" y de lista vacía, con el estilo nuevo.
 
 ## Reglas de negocio
-- **RN-1: la portada es fija.** La foto, el título ("Noches de encaje"), el texto del link ("Ver vestidos") y el nombre de la categoría a la que lleva (Vestidos) están juntos en **un solo archivo** del frontend. La categoría se busca por nombre y no por id, porque el id puede ser otro en producción. Que la dueña la cambie desde el panel es la 008.
+- **RN-1: la portada es fija.** La foto, el título ("Noches de encaje") y el nombre de la categoría a la que lleva (Vestidos) están juntos en **un solo archivo** del frontend. La categoría se busca por nombre y no por id, porque el id puede ser otro en producción. Que la dueña la cambie desde el panel es la 008.
 - **RN-2: qué categorías van en el inicio.** Las cuatro con más prendas activas. Si empatan, por nombre.
 - **RN-3: qué foto lleva cada categoría.** La foto principal de su prenda activa más nueva, con prioridad para las que tienen stock. Se calcula al momento: la dueña no carga nada, y si quiere otra, cambia la foto principal de esa prenda.
 - **RN-4:** los datos públicos nuevos no muestran el stock ni prendas inactivas (RN-1 y RN-2 de la 003).

@@ -12,7 +12,7 @@
       <p class="text-[1.0625rem] leading-6.25 text-tinta-suave">
         No encontramos esta prenda. Puede que la hayan borrado.
       </p>
-      <a appBoton variante="secundario" routerLink="/admin/prendas">Volver a Prendas</a>
+      <a appBoton variante="secundario" appVolverA="/admin/prendas">Volver a Prendas</a>
     </div>
   }
   @case ('error') {
@@ -188,7 +188,7 @@
 
       <div class="flex flex-col gap-3 px-3 pt-8">
         @if (id !== null) {
-          <a appBoton variante="secundario" ancho="completo" routerLink="/admin/prendas">
+          <a appBoton variante="secundario" ancho="completo" appVolverA="/admin/prendas">
             Volver a Prendas
           </a>
         }

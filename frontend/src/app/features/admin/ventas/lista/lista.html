@@ -1,6 +1,8 @@
 <div class="flex items-center justify-between gap-3 px-3 pt-1.5 pb-1.5">
   <h1 appTitulo>Ventas</h1>
-  <a appBoton routerLink="/admin/ventas/nueva" class="shrink-0">Nueva venta</a>
+  <a appBoton routerLink="/admin/ventas/nueva" [state]="desdeLaLista" class="shrink-0">
+    Nueva venta
+  </a>
 </div>
 
 <div role="group" aria-label="Período" [appFilaDePestanas]="periodo()">
@@ -53,6 +55,7 @@
               <li class="border-b border-borde">
                 <a
                   [routerLink]="['/admin/ventas', venta.id]"
+                  [state]="desdeLaLista"
                   class="flex min-h-13.5 items-center gap-2 text-[1.0625rem] active:bg-borde/50"
                 >
                   <span class="min-w-0 flex-1" [class.text-tinta-tenue]="venta.anulada">

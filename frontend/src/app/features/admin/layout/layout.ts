@@ -11,6 +11,7 @@ import { Confirmacion, HojaConfirmacion } from '../../../shared/ui/confirmacion'
 import { Icono } from '../../../shared/ui/icono';
 import { Logo } from '../../../shared/ui/logo';
 import { EncabezadoPropio } from './encabezado-propio';
+import { VolverA } from './volver-a-lista';
 
 /**
  * Lo que cada ruta del panel le dice al encabezado, en su `data` (app.routes.ts). Sin nada, es una de las cuatro
@@ -32,7 +33,7 @@ export interface EncabezadoPanel {
  */
 @Component({
   selector: 'app-layout',
-  imports: [Aviso, Barra, Boton, HojaConfirmacion, Icono, Logo, RouterLink, RouterOutlet],
+  imports: [Aviso, Barra, Boton, HojaConfirmacion, Icono, Logo, RouterLink, RouterOutlet, VolverA],
   templateUrl: './layout.html',
 })
 export class Layout {
