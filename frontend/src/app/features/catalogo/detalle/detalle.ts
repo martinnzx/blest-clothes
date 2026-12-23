@@ -15,6 +15,7 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, combineLatest, map, of, switchMap, tap } from 'rxjs';
 
+import { idDeUrl } from '../../../shared/id-de-url';
 import { formatearPrecio } from '../../../shared/precio';
 import { AccionFija } from '../../../shared/ui/accion-fija';
 import { Boton } from '../../../shared/ui/boton';
@@ -23,7 +24,6 @@ import { Icono } from '../../../shared/ui/icono';
 import { CatalogoApi, PrendaCatalogo } from '../catalogo-api';
 import { DESDE_UNA_TARJETA } from '../catalogo-estado';
 import { CirculoColor } from '../circulo-color';
-import { idDeUrl } from '../filtros-url';
 import { linkWhatsApp, mensajePrenda } from '../whatsapp';
 import { avisoDe, coloresDe, tallesDe } from './variantes';
 

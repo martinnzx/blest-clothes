@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, inject, signal, viewChild } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -13,9 +13,11 @@ import { erroresPorCampo, mensajeDeError } from '../../../../core/api/errores';
 import { Avisos } from '../../../../shared/ui/aviso';
 import { Categoria, ListasApi } from '../../listas/listas-api';
 import { DatosPrenda, PrendaDetalle, PrendasApi } from '../prendas-api';
+import { AccionFija } from '../../../../shared/ui/accion-fija';
 import { Boton } from '../../../../shared/ui/boton';
 import { Campo } from '../../../../shared/ui/campo';
 import { Entrada } from '../../../../shared/ui/entrada';
+import { Titulo } from '../../../../shared/ui/titulo';
 import { Fotos } from './fotos/fotos';
 import { Variantes } from './variantes/variantes';
 
@@ -45,7 +47,17 @@ function precioValido(control: AbstractControl<string>): ValidationErrors | null
  */
 @Component({
   selector: 'app-editar-prenda',
-  imports: [ReactiveFormsModule, RouterLink, Variantes, Fotos, Boton, Campo, Entrada],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    Variantes,
+    Fotos,
+    AccionFija,
+    Boton,
+    Campo,
+    Entrada,
+    Titulo,
+  ],
   templateUrl: './editar.html',
 })
 export class Editar {
@@ -82,9 +94,16 @@ export class Editar {
   /** Error general del formulario (por ejemplo, la categoría ya no existe). */
   protected readonly error = signal<string | null>(null);
 
+  private readonly pantalla = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly errorGeneral = viewChild<ElementRef<HTMLElement>>('errorGeneral');
+
   constructor() {
     this.cargarCategorias();
     this.cargar();
+    // Con el botón fijo abajo, el error puede quedar fuera de la vista
+    afterRenderEffect(() => {
+      this.errorGeneral()?.nativeElement.scrollIntoView?.({ block: 'center' });
+    });
   }
 
   protected cargarCategorias(): void {
@@ -202,10 +221,14 @@ export class Editar {
   }
 
   protected guardar(): void {
+    if (this.guardando()) return; // el Enter también envía el formulario
     this.intentoEnviar.set(true);
     this.error.set(null);
     if (this.form.invalid) {
-      return; // CA-10: el formulario marca los campos y no se manda nada
+      // CA-10: el formulario marca los campos y no se manda nada. El foco va al primero que hay que corregir, que
+      // con el botón fijo abajo puede estar fuera de la vista.
+      this.pantalla.querySelector<HTMLElement>('[formControlName].ng-invalid')?.focus();
+      return;
     }
 
     const valores = this.form.getRawValue();

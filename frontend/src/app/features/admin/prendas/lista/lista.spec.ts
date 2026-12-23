@@ -4,15 +4,16 @@ import {
   TestRequest,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Pagina } from '../../../../core/api/pagina';
 import { PrendaTarjeta } from '../prendas-api';
 import { Lista } from './lista';
 
 describe('Lista de prendas', () => {
-  let fixture: ComponentFixture<Lista>;
+  let harness: RouterTestingHarness;
   let backend: HttpTestingController;
 
   const tarjeta = (id: number, cambios: Partial<PrendaTarjeta> = {}): PrendaTarjeta => ({
@@ -41,15 +42,17 @@ describe('Lista de prendas', () => {
 
   /** El próximo pedido al listado (sin importar los parámetros). */
   const pedidoListado = (): TestRequest => backend.expectOne((r) => r.url === '/api/admin/prendas');
-  const pantalla = () => fixture.nativeElement as HTMLElement;
+  const pantalla = () => harness.routeNativeElement as HTMLElement;
   const texto = () => pantalla().textContent ?? '';
   const nombres = () =>
-    [...pantalla().querySelectorAll('li p:first-child')].map((p) => p.textContent?.trim());
-  const estable = () => fixture.whenStable();
+    [...pantalla().querySelectorAll('li a > span > span:first-child')].map((p) =>
+      p.textContent?.trim(),
+    );
+  const estable = () => harness.fixture.whenStable();
   const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  async function abrir(primera: Pagina<PrendaTarjeta>) {
-    fixture = TestBed.createComponent(Lista);
+  async function abrir(primera: Pagina<PrendaTarjeta>, url = '/admin/prendas') {
+    harness = await RouterTestingHarness.create(url);
     await estable();
     backend.expectOne('/api/admin/categorias').flush([
       { id: 1, nombre: 'Tops', cantidadPrendas: 2 },
@@ -64,22 +67,25 @@ describe('Lista de prendas', () => {
     [...grupo.querySelectorAll('button')].find((b) => b.textContent?.trim() === chip)!.click();
   }
 
-  function elegir(etiqueta: string, valor: string) {
-    const select = pantalla().querySelector<HTMLSelectElement>(`select[aria-label="${etiqueta}"]`)!;
-    select.value = valor;
-    select.dispatchEvent(new Event('change'));
-  }
+  const pestana = (nombre: string) =>
+    [...pantalla().querySelectorAll<HTMLButtonElement>('[aria-label="Categoría"] button')].find(
+      (b) => b.textContent?.trim() === nombre,
+    )!;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: 'admin/prendas', component: Lista }]),
+      ],
     });
     backend = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => backend.verify());
 
-  it('muestra las tarjetas con portada, nombre, categoría, precio, estado y stock (CA-28)', async () => {
+  it('muestra las prendas con portada, nombre, precio y stock, y marca solo las inactivas (CA-28, CA-43 del rediseño)', async () => {
     await abrir(
       pagina([tarjeta(1), tarjeta(2, { activa: false, stockTotal: 0, portadaUrl: null })]),
     );
@@ -87,12 +93,13 @@ describe('Lista de prendas', () => {
     const [primera, segunda] = [...pantalla().querySelectorAll('li')];
     expect(primera.querySelector('img')!.getAttribute('src')).toBe('/api/public/fotos/p1-min.jpg');
     expect(primera.textContent).toContain('Prenda 1');
-    expect(primera.textContent).toContain('Tops · $ 18.000');
-    expect(primera.textContent).toContain('Activa');
-    expect(primera.textContent).toContain('Stock: 5');
+    expect(primera.textContent).toContain('$ 18.000');
+    expect(primera.textContent).not.toMatch(/activa/i);
+    expect(primera.textContent).toContain('5 en stock');
     expect(primera.querySelector('a')!.getAttribute('href')).toBe('/admin/prendas/1');
     expect(segunda.textContent).toContain('Sin foto');
-    expect(segunda.textContent).toContain('Inactiva');
+    expect(segunda.textContent).toContain('Inactiva, no se ve en el catálogo');
+    expect(segunda.textContent).toContain('Sin stock');
     expect(texto()).toContain('2 prendas');
   });
 
@@ -120,7 +127,7 @@ describe('Lista de prendas', () => {
   it('los filtros se combinan entre sí (CA-30)', async () => {
     await abrir(pagina([tarjeta(1)]));
 
-    elegir('Categoría', '2');
+    pestana('Jeans').click();
     await estable();
     pedidoListado().flush(pagina([]));
     await estable();
@@ -130,6 +137,42 @@ describe('Lista de prendas', () => {
     const params = pedidoListado().request.params;
     expect(params.get('categoriaId')).toBe('2');
     expect(params.get('activa')).toBe('false');
+    expect(pestana('Jeans').getAttribute('aria-pressed')).toBe('true');
+    expect(pestana('Todo').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('los filtros quedan en la URL: recargar los conserva (CA-57 del rediseño)', async () => {
+    await abrir(pagina([tarjeta(1)]));
+    pestana('Jeans').click();
+    await estable();
+    pedidoListado();
+    tocarEstado('Inactivas');
+    await estable();
+    pedidoListado();
+    expect(TestBed.inject(Router).url).toBe('/admin/prendas?categoriaId=2&estado=inactivas');
+  });
+
+  it('abre con los filtros de la URL, y tocar "Prendas" en la barra los limpia', async () => {
+    harness = await RouterTestingHarness.create(
+      '/admin/prendas?q=camperon&categoriaId=2&estado=inactivas',
+    );
+    await estable();
+    backend
+      .expectOne('/api/admin/categorias')
+      .flush([{ id: 2, nombre: 'Jeans', cantidadPrendas: 1 }]);
+    const { params } = pedidoListado().request;
+    expect([params.get('q'), params.get('categoriaId'), params.get('activa')]).toEqual([
+      'camperon',
+      '2',
+      'false',
+    ]);
+    const buscador = pantalla().querySelector<HTMLInputElement>('input[type=search]')!;
+    expect(buscador.value).toBe('camperon');
+
+    await harness.navigateByUrl('/admin/prendas');
+    await estable();
+    expect(pedidoListado().request.params.keys()).toEqual(['page']);
+    expect(buscador.value).toBe('');
   });
 
   it('sin resultados con filtros, lo dice', async () => {
@@ -166,7 +209,7 @@ describe('Lista de prendas', () => {
   });
 
   it('si el listado falla muestra el error, y "Reintentar" vuelve a pedir', async () => {
-    fixture = TestBed.createComponent(Lista);
+    harness = await RouterTestingHarness.create('/admin/prendas');
     await estable();
     backend.expectOne('/api/admin/categorias').flush([]);
     pedidoListado().flush(null, { status: 500, statusText: 'Error' });

@@ -1,4 +1,4 @@
-<section class="flex flex-col gap-6 px-4 pt-5 pb-8">
+<section class="flex flex-col gap-6 px-3 pt-3.5 pb-8">
   <!-- La flecha para volver y el título "Nueva prenda" los pone el encabezado del panel (app.routes.ts) -->
   @if (id !== null) {
     <h1 class="font-serif text-3xl font-medium break-words text-tinta">
@@ -61,7 +61,9 @@
 
       <!-- ---- Datos (CA-9 a CA-11) ---- -->
       <form [formGroup]="form" (ngSubmit)="guardar()" novalidate class="flex flex-col gap-5">
-        <h2 class="text-lg font-semibold text-tinta">Datos</h2>
+        @if (id !== null) {
+          <h2 appTitulo="seccion">Datos</h2>
+        }
 
         <app-campo
           etiqueta="Nombre"
@@ -85,18 +87,11 @@
           [error]="mostrarError('categoriaId') ? mensajeDeError('categoriaId') : null"
         >
           @if (errorCategorias()) {
-            <div
-              role="alert"
-              class="flex flex-col gap-2 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
-            >
-              <p>No pudimos cargar las categorías. Revisá la conexión y probá de nuevo.</p>
-              <button
-                appBoton
-                variante="peligro"
-                type="button"
-                (click)="cargarCategorias()"
-                class="self-start"
-              >
+            <div role="alert" class="flex flex-col items-start gap-2.5">
+              <p class="text-error">
+                No pudimos cargar las categorías. Revisá la conexión y probá de nuevo.
+              </p>
+              <button appBoton variante="secundario" type="button" (click)="cargarCategorias()">
                 Reintentar
               </button>
             </div>
@@ -126,12 +121,14 @@
           para="precio"
           [error]="mostrarError('precio') ? mensajeDeError('precio') : null"
         >
-          <!-- El "$" va al lado del campo, no adentro: así el input no necesita un padding propio -->
-          <div class="flex items-center gap-2">
-            <span aria-hidden="true" class="text-lg text-tinta-suave">$</span>
+          <!-- La caja hace de campo, con el "$" adentro. En "Nueva prenda" va grande: es el dato que más importa -->
+          <div
+            class="flex items-center gap-2 rounded-[0.625rem] border border-borde-fuerte bg-superficie px-3.5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-marca has-aria-invalid:border-error has-aria-invalid:ring-1 has-aria-invalid:ring-error"
+            [class]="id === null ? 'h-15 text-[1.625rem] font-semibold' : 'h-12.5 text-[1.0625rem]'"
+          >
+            <span aria-hidden="true">$</span>
             <!-- inputmode=numeric: el celular abre el teclado de números (RN-9) -->
             <input
-              appEntrada
               id="precio"
               type="text"
               inputmode="numeric"
@@ -139,6 +136,7 @@
               formControlName="precio"
               [attr.aria-invalid]="mostrarError('precio')"
               [attr.aria-describedby]="mostrarError('precio') ? 'precio-error' : null"
+              class="h-full min-w-0 flex-1 bg-transparent text-[length:inherit] outline-none"
             />
           </div>
         </app-campo>
@@ -160,22 +158,23 @@
         </app-campo>
 
         @if (error()) {
-          <p role="alert" class="rounded-lg bg-error-suave px-4 py-3 text-sm text-error">
-            {{ error() }}
-          </p>
+          <p #errorGeneral role="alert" class="text-error">{{ error() }}</p>
         }
 
-        <button appBoton ancho="completo" type="submit" [disabled]="guardando()">
-          @if (guardando()) {
-            Guardando…
-          } @else {
-            {{ id === null ? 'Crear prenda' : 'Guardar datos' }}
-          }
-        </button>
         @if (id === null) {
-          <p class="text-sm text-tinta-suave">
-            La prenda se crea inactiva. Después le cargás las variantes y las fotos, y la activás.
+          <p class="leading-6 text-tinta-suave">
+            En el paso siguiente le cargás las fotos y el stock. No se ve en el catálogo hasta que
+            la actives.
           </p>
+          <app-accion-fija>
+            <button appBoton ancho="completo" type="submit" [disabled]="guardando()">
+              {{ guardando() ? 'Creando…' : 'Crear prenda' }}
+            </button>
+          </app-accion-fija>
+        } @else {
+          <button appBoton ancho="completo" type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Guardar datos' }}
+          </button>
         }
       </form>
 
@@ -203,10 +202,11 @@
         }
       }
 
-      <!-- Volver, al final y al alcance del pulgar: así no hay que subir hasta la flecha de arriba -->
-      <a appBoton variante="secundario" ancho="completo" routerLink="/admin/prendas" class="mt-4">
-        ← Volver a Prendas
-      </a>
+      @if (id !== null) {
+        <a appBoton variante="secundario" ancho="completo" routerLink="/admin/prendas" class="mt-4">
+          Volver a Prendas
+        </a>
+      }
     }
   }
 </section>

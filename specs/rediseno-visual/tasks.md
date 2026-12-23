@@ -164,12 +164,17 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     - **La fecha de "Hoy" es la de los datos que se ven.** Si a la mañana no se pudo actualizar, no dice que las ventas de ayer son de hoy.
     - Con una sola prenda para reponer y más de dos talles, el botón dice "Ver todo" en lugar de "Ver las 1".
 
-- [ ] **T12: 📱 Lista de prendas y Nueva prenda**
+- [x] **T12: 📱 Lista de prendas y Nueva prenda**
   - **Archivos:** `features/admin/prendas/lista/`, `features/admin/prendas/editar/`, y sus specs.
   - **Qué hacer:** categorías como pestañas, estado como chips, marca solo en las inactivas y estados de siempre. En "Nueva prenda", "Crear prenda" en `app-accion-fija`. Cubre CA-35 (prenda) y CA-43.
   - **Diseño:** `P-prendas`, `P-nueva`.
   - **Cómo se prueba:** los specs que ya existen, más las pestañas y la marca de inactiva.
   - **Terminada cuando:** se puede crear una prenda desde cero a 360 px.
+  - **Resultado (2026-12-23):** 338 tests de frontend, en verde (3 más). Revisado en Chrome a 320, 360 y 390 px, y creada una prenda desde cero a 360 px (después se borró). Sin desborde ni objetivos chicos.
+    - **Los filtros de la lista viven en la URL** (`?q=&categoriaId=&estado=inactivas`), como en el catálogo. Antes se perdían al recargar o al volver de una prenda (CA-57). Tocar "Prendas" en la barra los limpia.
+    - **La categoría ya no se lee en cada prenda** (CA-28 de la 002): el lienzo la reemplaza por las pestañas.
+    - **Al crear con datos que faltan, el foco va al primer campo mal:** con el botón fijo abajo, podía quedar fuera de la vista.
+    - Pieza nueva: `appFilaDePestanas`, que deja a la vista la pestaña elegida. `idDeUrl` pasó a `shared/`, porque la usan el catálogo y el panel.
 
 - [ ] **T13: 📱💡 Una prenda: fotos, visibilidad y stock**
   - **Archivos:** `features/admin/prendas/editar/` (con `fotos` y `variantes`), y sus specs.

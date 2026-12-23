@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { prendaDePrueba } from '../../../../../testing/prenda-de-prueba';
 import { PrendaDetalle } from '../prendas-api';
+import { AccionesFijas } from '../../../../shared/ui/accion-fija';
 import { Avisos } from '../../../../shared/ui/aviso';
 import { Editar } from './editar';
 
@@ -109,6 +110,32 @@ describe('Editar prenda: datos', () => {
     expect(texto()).toContain('Elegí una categoría');
     expect(texto()).toContain('El precio tiene que ser un número entero mayor que 0');
     backend.expectNone('/api/admin/prendas');
+    // El botón está fijo abajo: el foco lleva al primer campo que hay que corregir
+    expect(document.activeElement).toBe(pantalla().querySelector('#nombre'));
+  });
+
+  it('en /nueva, "Crear prenda" reemplaza a la barra, y no se manda dos veces (CA-35 y CA-56 del rediseño)', async () => {
+    await abrir('/admin/prendas/nueva');
+    expect(pantalla().querySelector('app-accion-fija button')!.textContent).toContain(
+      'Crear prenda',
+    );
+    expect(TestBed.inject(AccionesFijas).hay()).toBe(true);
+
+    escribir('nombre', 'Top');
+    elegirCategoria(1);
+    escribir('precio', '18000');
+    await guardar();
+    await guardar(); // el Enter del teclado, con el pedido viajando
+    backend.expectOne({ method: 'POST', url: '/api/admin/prendas' }).flush(null, {
+      status: 500,
+      statusText: 'Error',
+    });
+    await estable();
+
+    expect(texto()).toContain('No pudimos conectarnos');
+    const boton = pantalla().querySelector<HTMLButtonElement>('app-accion-fija button')!;
+    expect(boton.disabled).toBe(false); // se puede reintentar con lo que ya estaba escrito
+    expect(pantalla().querySelector<HTMLInputElement>('#nombre')!.value).toBe('Top');
   });
 
   it('el nombre de más de 100 caracteres también se marca (CA-10)', async () => {
