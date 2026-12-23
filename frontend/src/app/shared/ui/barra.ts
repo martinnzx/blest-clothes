@@ -16,6 +16,8 @@ export interface DestinoBarra {
   marcar?: boolean;
   /** Deja los filtros de la URL como están. */
   conservarFiltros?: boolean;
+  /** Algo más que hacer al tocarlo, además de ir. */
+  alTocar?: () => void;
   /** Se abre en otra pestaña (WhatsApp). */
   enlace?: string;
 }
@@ -59,6 +61,7 @@ const ADENTRO: IsActiveMatchOptions = { ...EN_LA_RUTA, paths: 'subset' };
                 [queryParamsHandling]="destino.conservarFiltros ? 'preserve' : null"
                 [attr.aria-current]="actual ? 'page' : null"
                 [class]="clases"
+                (click)="tocar($event, destino)"
               >
                 <app-icono [nombre]="destino.icono" [grueso]="actual" />
                 {{ destino.texto }}
@@ -87,6 +90,11 @@ export class Barra {
 
   protected readonly clases =
     'flex min-h-14.5 flex-col items-center justify-center gap-0.75 text-sm leading-4.5 text-blanco focus-visible:-outline-offset-4 focus-visible:outline-blanco aria-[current=page]:font-semibold aria-[current=page]:shadow-[inset_0_3px_0_var(--color-blanco)]';
+
+  /** Con Ctrl, Cmd o Mayúscula se abre en otra pestaña: en esta no pasa nada. */
+  protected tocar(evento: MouseEvent, destino: DestinoBarra): void {
+    if (!evento.ctrlKey && !evento.metaKey && !evento.shiftKey) destino.alTocar?.();
+  }
 
   protected esActual(destino: DestinoBarra): boolean {
     this.url(); // isActive no es una signal: leer la URL hace que se vuelva a preguntar al navegar

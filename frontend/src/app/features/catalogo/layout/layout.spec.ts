@@ -4,6 +4,7 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { AccionFija } from '../../../shared/ui/accion-fija';
+import { Buscador } from '../buscador';
 import { MENSAJE_GENERAL, linkWhatsApp } from '../whatsapp';
 import { Layout } from './layout';
 
@@ -94,6 +95,16 @@ describe('Layout público del catálogo', () => {
     await harness.fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/prendas');
+  });
+
+  it('"Buscar" pide el foco del buscador, salvo que se abra en otra pestaña (CA-15)', () => {
+    const pedir = vi.spyOn(TestBed.inject(Buscador), 'pedir');
+
+    destino('Buscar').dispatchEvent(new MouseEvent('click', { ctrlKey: true, cancelable: true }));
+    expect(pedir).not.toHaveBeenCalled();
+
+    destino('Buscar').click();
+    expect(pedir).toHaveBeenCalledOnce();
   });
 
   it('una acción fija saca la barra, que vuelve al salir de esa pantalla (CA-25)', async () => {

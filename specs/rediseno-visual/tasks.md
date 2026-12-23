@@ -1,6 +1,6 @@
 # Tareas: Rediseño visual
 
-**Estado:** 🔨 en desarrollo, 7 de 17 (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** 🔨 en desarrollo, 8 de 17 (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
@@ -103,12 +103,17 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     - Fuera de los archivos previstos: `grilla/tarjeta.ts` tomó acá el estilo nuevo, porque el inicio la usa; `core/api/espera.ts` (el corte de 30 segundos, que estaba en las ventas del panel) y `shared/datos-de-ruta.ts` (lo que cada ruta le dice a su marco, que ya usaba el panel).
     - Mientras los datos cargan, la portada dice "Ver vestidos", pero todavía lleva al catálogo sin filtro: el id de la categoría llega con ellos.
 
-- [ ] **T08: 📱 Catálogo**
+- [x] **T08: 📱 Catálogo**
   - **Archivos:** `features/catalogo/grilla/` (con `tarjeta` y `panel-filtros`), `layout/`, y sus specs.
   - **Qué hacer:** buscador, pestañas de categorías, Ordenar, Filtrar con la cantidad, grilla de 2 columnas y "Ver más prendas". "Buscar" lleva a `/prendas` y enfoca el buscador; si ya está ahí, sube y conserva los filtros. Entre 640 y 1023 px, más columnas. La lógica de la 003 no cambia. Cubre CA-15, CA-18, CA-19 y CA-31.
   - **Diseño:** `F-catalogo`, `F-catalogo-completo`, `F-filtros`.
   - **Cómo se prueba:** los specs de la grilla siguen comprobando lo mismo, más el foco desde el inicio y desde el catálogo.
   - **Terminada cuando:** buscar, filtrar, ordenar, "Ver más" y volver desde una prenda andan como antes.
+  - **Resultado (2026-12-23):** 320 tests de frontend, en verde (3 nuevos). Revisado en Chrome de 320 a 800 px (2, 3 y 4 columnas), sin desborde ni objetivos chicos. "Buscar" enfoca desde el inicio y desde el catálogo, y al volver de una prenda quedan las prendas cargadas y el scroll.
+    - "Ordenar" es el `select` nativo, invisible sobre el botón: se abre la lista del celular. El orden elegido se ve al abrirla.
+    - La categoría elegida se desliza sola hasta quedar a la vista: al llegar desde el inicio puede ser una de las que no entran.
+    - "Limpiar filtros" sigue a la vista cuando hay algo que limpiar (CA-10 de la 003), aunque el lienzo no lo dibuja.
+    - Queda para la T17: comprobar en un iPhone si "Buscar" abre el teclado al venir desde otra pantalla.
 
 - [ ] **T09: 📱 Prenda**
   - **Archivos:** `features/catalogo/detalle/`, `catalogo-estado.ts`, y sus specs.

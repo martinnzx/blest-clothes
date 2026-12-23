@@ -1,4 +1,15 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ViewportScroller } from '@angular/common';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -15,8 +26,9 @@ import {
 
 import { Pagina } from '../../../core/api/pagina';
 import { Boton } from '../../../shared/ui/boton';
-import { Chip } from '../../../shared/ui/chip';
-import { Entrada } from '../../../shared/ui/entrada';
+import { Icono } from '../../../shared/ui/icono';
+import { Pestana } from '../../../shared/ui/pestana';
+import { Buscador } from '../buscador';
 import {
   CatalogoApi,
   FiltrosCatalogo,
@@ -44,15 +56,20 @@ import { Tarjeta } from './tarjeta';
  */
 @Component({
   selector: 'app-grilla',
-  imports: [Boton, Chip, Entrada, PanelFiltros, Tarjeta],
+  imports: [Boton, Icono, PanelFiltros, Pestana, Tarjeta],
   templateUrl: './grilla.html',
-  host: { class: 'mx-auto block max-w-5xl px-4 pt-3 pb-8' },
 })
 export class Grilla {
   private readonly api = inject(CatalogoApi);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly memoria = inject(CatalogoEstado);
+  private readonly buscador = inject(Buscador);
+  private readonly ventana = inject(ViewportScroller);
+  private readonly alSalir = inject(DestroyRef);
+
+  private readonly campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
+  private readonly pestanas = viewChild<ElementRef<HTMLElement>>('pestanas');
 
   /** Lo que dice la URL. Solo cambia si cambian los filtros (no por otros cambios de la URL). */
   protected readonly filtros = toSignal(
@@ -63,9 +80,9 @@ export class Grilla {
     { initialValue: SIN_FILTROS },
   );
   protected readonly hayFiltros = computed(() => hayFiltros(this.filtros()));
-  /** El número del botón "Filtros (2)" (CA-10). */
+  /** El número del botón "Filtrar (2)" (CA-19 del rediseño visual). */
   protected readonly cantidadDeFiltros = computed(() => cantidadDeFiltros(this.filtros()));
-  /** El botón "Filtros" aparece solo si hay talles o colores para elegir. */
+  /** El botón "Filtrar" aparece solo si hay talles o colores para elegir. */
   protected readonly hayPanel = computed(
     () => this.disponibles().talles.length > 0 || this.disponibles().colores.length > 0,
   );
@@ -90,6 +107,9 @@ export class Grilla {
 
   protected readonly tarjetas = signal<TarjetaCatalogo[]>([]);
   protected readonly estado = signal<'cargando' | 'listo' | 'error'>('cargando');
+  protected readonly sinResultados = computed(
+    () => this.estado() === 'listo' && this.tarjetas().length === 0,
+  );
   private readonly pagina = signal(0);
   protected readonly ultima = signal(true);
   protected readonly cargandoMas = signal(false);
@@ -175,6 +195,25 @@ export class Grilla {
         this.busquedaEnviada = q;
         this.texto.set(q);
       });
+
+    afterNextRender(() =>
+      this.alSalir.onDestroy(this.buscador.atender(() => this.enfocarBuscador())),
+    );
+
+    // La categoría elegida queda a la vista: al llegar desde el inicio puede ser una de las que no entran
+    afterRenderEffect(() => {
+      this.filtros();
+      const fila = this.pestanas()?.nativeElement;
+      const elegida = fila?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!fila || !elegida) return;
+      fila.scrollLeft = elegida.offsetLeft - (fila.clientWidth - elegida.offsetWidth) / 2;
+    });
+  }
+
+  /** "Buscar" en la barra (CA-15): sube hasta el buscador, sin tocar los filtros. */
+  private enfocarBuscador(): void {
+    this.ventana.scrollToPosition([0, 0]);
+    this.campo().nativeElement.focus({ preventScroll: true });
   }
 
   /** Trae las 12 siguientes y las suma abajo, sin perder las que ya se ven (CA-3). */

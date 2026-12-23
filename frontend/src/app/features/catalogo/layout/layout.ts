@@ -5,6 +5,7 @@ import { datosDeLaPantalla } from '../../../shared/datos-de-ruta';
 import { AccionesFijas } from '../../../shared/ui/accion-fija';
 import { Barra, DestinoBarra } from '../../../shared/ui/barra';
 import { Logo } from '../../../shared/ui/logo';
+import { Buscador } from '../buscador';
 import { MENSAJE_GENERAL, linkWhatsApp } from '../whatsapp';
 
 /** Lo que cada ruta del catálogo le dice al marco, en su `data` (app.routes.ts). */
@@ -48,13 +49,21 @@ export interface MarcoCatalogo {
   `,
 })
 export class Layout {
+  private readonly buscador = inject(Buscador);
   protected readonly accionesFijas = inject(AccionesFijas);
   protected readonly datos = datosDeLaPantalla<MarcoCatalogo>();
 
   protected readonly destinos: DestinoBarra[] = [
     { texto: 'Inicio', icono: 'inicio', ruta: '/', exacta: true },
     { texto: 'Catálogo', icono: 'percha', ruta: '/prendas' },
-    { texto: 'Buscar', icono: 'buscar', ruta: '/prendas', marcar: false, conservarFiltros: true },
+    {
+      texto: 'Buscar',
+      icono: 'buscar',
+      ruta: '/prendas',
+      marcar: false,
+      conservarFiltros: true,
+      alTocar: () => this.buscador.pedir(),
+    },
     { texto: 'WhatsApp', icono: 'whatsapp', enlace: linkWhatsApp(MENSAJE_GENERAL) },
   ];
 }

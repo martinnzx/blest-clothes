@@ -6,7 +6,7 @@ import { Hoja } from '../../../shared/ui/hoja';
 import { ColorOpcion, Opcion } from '../catalogo-api';
 import { CirculoColor } from '../circulo-color';
 
-/** Lo que devuelve el panel al tocar "Aplicar". */
+/** Lo que devuelve el panel al tocar "Ver prendas". */
 export interface EleccionFiltros {
   talleIds: number[];
   colorIds: number[];
@@ -15,25 +15,27 @@ export interface EleccionFiltros {
 /**
  * El panel de talles y colores (CA-7, CA-8), en una hoja que sube desde abajo.
  *
- * Lo que se toca adentro es un borrador: recién "Aplicar" lo manda a la grilla (y a la URL). Cerrar
- * con ✕, con Escape o tocando afuera lo descarta.
+ * Lo que se toca adentro es un borrador: recién "Ver prendas" lo manda a la grilla (y a la URL).
+ * "Cerrar", Escape o tocar afuera lo descartan.
  */
 @Component({
   selector: 'app-panel-filtros',
   imports: [Boton, Chip, CirculoColor, Hoja],
   template: `
     <app-hoja titulo="titulo-filtros">
-      <div class="flex flex-col gap-5">
+      <div class="flex flex-col gap-6">
         <div class="flex items-center justify-between">
-          <h2 id="titulo-filtros" class="font-serif text-2xl font-medium">Filtros</h2>
-          <button appBoton variante="icono" type="button" aria-label="Cerrar" (click)="cerrar()">
-            ✕
+          <h2 id="titulo-filtros" class="font-serif text-[2.125rem] leading-10 font-medium italic">
+            Filtros
+          </h2>
+          <button appBoton variante="texto" type="button" class="-mr-3" (click)="cerrar()">
+            Cerrar
           </button>
         </div>
 
         @if (talles().length > 0) {
           <fieldset class="flex flex-col gap-2">
-            <legend class="mb-2 text-sm font-medium text-tinta-suave">Talle</legend>
+            <legend class="mb-2.5 text-[1.0625rem] font-semibold">Talle</legend>
             <div class="flex flex-wrap gap-2">
               @for (talle of talles(); track talle.id) {
                 <button
@@ -51,27 +53,42 @@ export interface EleccionFiltros {
 
         @if (colores().length > 0) {
           <fieldset class="flex flex-col gap-2">
-            <legend class="mb-2 text-sm font-medium text-tinta-suave">Color</legend>
-            <div class="flex flex-wrap gap-2">
+            <legend class="mb-2.5 text-[1.0625rem] font-semibold">Color</legend>
+            <!-- -ml-2.5: el primer círculo queda alineado con el título, aunque su columna sea más ancha -->
+            <div class="-ml-2.5 flex flex-wrap gap-x-1.5 gap-y-3">
               @for (color of colores(); track color.id) {
-                <button
-                  appCirculoColor
-                  type="button"
-                  [nombre]="color.nombre"
-                  [muestra]="color.muestra"
-                  [seleccionado]="borradorColores().includes(color.id)"
-                  (click)="alternarColor(color.id)"
-                ></button>
+                <div
+                  class="flex w-16 flex-col items-center gap-0.5 text-center text-sm leading-4.5"
+                >
+                  <button
+                    appCirculoColor
+                    type="button"
+                    [nombre]="color.nombre"
+                    [muestra]="color.muestra"
+                    [seleccionado]="borradorColores().includes(color.id)"
+                    (click)="alternarColor(color.id)"
+                  ></button>
+                  <span aria-hidden="true">{{ color.nombre }}</span>
+                </div>
               }
             </div>
           </fieldset>
         }
 
-        <div class="flex gap-2">
-          <button appBoton variante="secundario" type="button" class="flex-1" (click)="limpiar()">
+        <div class="flex gap-2.5">
+          <button
+            appBoton
+            variante="secundario"
+            ancho="completo"
+            type="button"
+            class="flex-1"
+            (click)="limpiar()"
+          >
             Limpiar
           </button>
-          <button appBoton type="button" class="flex-1" (click)="confirmar()">Aplicar</button>
+          <button appBoton ancho="completo" type="button" class="flex-2" (click)="confirmar()">
+            Ver prendas
+          </button>
         </div>
       </div>
     </app-hoja>
