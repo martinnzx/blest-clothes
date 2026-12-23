@@ -74,7 +74,7 @@ Además:
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005 y la 006. Las fotos de prueba son rectángulos rosas: para juzgar un diseño hacen falta fotos parecidas a las reales.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Seguir el rediseño por la T11** (inicio del panel, empieza la etapa 6) de `specs/rediseno-visual/tasks.md`. Lo hace Claude Code, por pedido del usuario para esta feature: una tarea por vez, sin explicar los conceptos antes, con un resumen breve y un commit al terminar cada una.
+1. **Seguir el rediseño por la etapa 6, el panel (T11 a T16), empezando por la T11** (inicio del panel), de `specs/rediseno-visual/tasks.md`. Al principio de esa etapa está anotado qué piezas ya hay y con qué tener cuidado. Lo hace Claude Code, por pedido del usuario para esta feature: una tarea por vez, sin explicar los conceptos antes, con un resumen breve y un commit al terminar cada una.
 2. Antes de empezar: leer `spec.md`, `plan.md` y `tasks.md` de esa carpeta, y levantar el entorno (ver "Para arrancar el entorno").
 
 **Para preguntarle a la dueña:** qué fotos puede usar en la web, y cuál va en la portada (vertical). Sin esa foto, el rediseño no se puede cerrar. Algunas de su Instagram parecen ser de proveedores o de otras marcas.
@@ -113,6 +113,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 - [ ] **Lighthouse de la 003 con el build de producción** (`npm run build` y servir `dist/`): con `npm start` dio Performance 60 (sin minificar). La meta es ≥ 90 (constitution §7).
 - [ ] Reemplazar `public/favicon.ico` (es el de Angular; hoy es solo el respaldo del `favicon.svg`) cuando haya un logo definitivo.
 - [ ] Los tests del backend escriben fotos en `backend/data/fotos`, la carpeta de desarrollo, y dejan 3 sueltas por corrida: usar una carpeta temporal en los tests.
+- [ ] **Pasar `impeccable detect` por las pantallas del rediseño** (T01 a T10, y las del panel a medida que se terminen). El usuario pidió que las skills de diseño se usen de verdad, y no hay registro de que se haya corrido. A más tardar, en la T17.
 - Apuntes pendientes, para cuando se usen: signals en detalle, `@if`/`@for` y rutas lazy con guards.
 
 ### Para arrancar el entorno

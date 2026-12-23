@@ -142,6 +142,16 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
 
 ## Etapa 6: Panel
 
+**Para arrancar esta etapa (anotado el 2026-12-23, con la T10 cerrada):**
+- **El marco ya está hecho** (T03, `features/admin/layout/`): encabezado, flecha para volver o "Salir", barra y las hojas de confirmación. Cada ruta le dice qué mostrar en su `data` (`EncabezadoPanel`, en `app.routes.ts`). Lo que sigue viejo es lo de adentro de cada pantalla.
+- **Piezas para usar, no repetir** (`shared/ui/`): `appPestana`, `app-hoja`, `Confirmacion`, `app-accion-fija` (saca la barra sola; va última), `app-icono` y las de antes. El ejemplo de uso está en el comentario de cada una. En los tests que abren una hoja se usa `simularDialogo` (`src/testing/`).
+- **Quedan 6 `window.confirm`:** `prendas/editar/editar.ts`, `editar/fotos/fotos.ts` y `editar/variantes/variantes.ts` (T13); `ventas/detalle/detalle.ts` (T14); `ventas/nueva/nueva.ts` (T15), y `listas/lista-editable/lista-editable.ts` (T16).
+- **Cuidado al cambiarlos:** `Confirmacion.preguntar` no frena el código como `window.confirm`. Mientras la hoja está abierta los datos pueden cambiar, así que después del `await` hay que volver a leerlos.
+- **La foto de cada línea de una venta ya la manda el backend** (`portadaUrl`, T06), pero el frontend todavía no la lee: en la T14 hay que sumarla a `LineaVentaDetalle` (`ventas-api.ts`).
+- **El panel no cambia en computadora:** sigue en una columna angosta (RN-7).
+- **Los tests se corren en dos mitades a la vez**, en unos 25 segundos: `npm test -- --watch=false --include "src/app/features/catalogo/**/*.spec.ts"` y la misma con `--exclude`.
+- **Punto de partida:** a 320 y 360 px, ninguna pantalla del panel tiene scroll horizontal ni botones de menos de 44 px (el detalle de una venta, medido solo a 360; Talles y Colores usan la misma pantalla que Categorías y no se midieron aparte).
+
 - [ ] **T11: 📱 Inicio del panel**
   - **Archivos:** `features/admin/panel/` (con `alertas`), y sus specs.
   - **Qué hacer:** "Hoy" con fecha de Argentina, total, cantidad y "Nueva venta"; "Para reponer" como fila de fotos con "Ver las N" y "Ver menos"; "Este mes"; más vendidas, y "Cargar una prenda". Lo demás de la 006 no cambia. Cubre CA-37 a CA-42.
