@@ -72,6 +72,9 @@ export class Grilla {
   /** Lo que está escrito en el buscador, letra por letra. Va a la URL 300 ms después de la última tecla. */
   protected readonly texto = signal(desdeUrl(this.route.snapshot.queryParamMap).q);
 
+  /** La última búsqueda que esta pantalla mandó a la URL. No es una signal: solo distingue quién la cambió. */
+  private busquedaEnviada = this.texto();
+
   /** Las opciones de filtro. Si no cargan, los chips no se muestran y la grilla anda igual. */
   protected readonly disponibles = signal<FiltrosDisponibles>({
     categorias: [],
@@ -161,6 +164,16 @@ export class Grilla {
         takeUntilDestroyed(),
       )
       .subscribe((q) => this.cambiar({ q }));
+
+    // Si la búsqueda cambió desde afuera (se tocó "Catálogo" en la barra), el buscador la sigue. Si la mandó esta
+    // pantalla no se toca: la clienta puede haber seguido escribiendo.
+    toObservable(this.filtros)
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ q }) => {
+        if (q === this.busquedaEnviada) return;
+        this.busquedaEnviada = q;
+        this.texto.set(q);
+      });
   }
 
   /** Trae las 12 siguientes y las suma abajo, sin perder las que ya se ven (CA-3). */
@@ -212,6 +225,7 @@ export class Grilla {
 
   /** Cambia la URL; la grilla se actualiza sola porque lee de ahí. */
   protected cambiar(cambios: Partial<FiltrosCatalogo>): void {
+    this.busquedaEnviada = cambios.q ?? this.filtros().q;
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: aUrl({ ...this.filtros(), ...cambios }),

@@ -1,6 +1,6 @@
 # Tareas: Rediseño visual
 
-**Estado:** 🔨 en desarrollo, 2 de 17 (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** 🔨 en desarrollo, 3 de 17 (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
@@ -48,12 +48,19 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
 
 ## Etapa 2: Marcos
 
-- [ ] **T03: 📱 Encabezados, barras y acción fija**
+- [x] **T03: 📱 Encabezados, barras y acción fija**
   - **Archivos:** `app.html`, `app.ts`, `features/catalogo/layout/`, `features/admin/layout/`, `features/admin/login/`, `shared/ui/barra.ts` y `shared/ui/accion-fija.ts` (nuevos), y sus specs.
   - **Qué hacer:** `app.html` queda solo con el `router-outlet`, y cada marco pone su encabezado y su `app-barra`. Catálogo: Inicio, Catálogo, Buscar y WhatsApp (mensaje general de la 004), sin pie. Panel: encabezado blanco fijo con línea, ícono "Salir" con `Confirmacion` (solo en Inicio, Prendas, Ventas y Listas; en las demás, la flecha para volver) y barra de cuatro. `app-accion-fija` **saca** la barra del DOM mientras existe. Respetar la zona segura del iPhone y dejar lugar para que la barra no tape el final. Login con su estilo final. Cubre CA-14, CA-16, CA-17 y CA-32 a CA-34. Hasta la T07, Inicio y Catálogo apuntan los dos a `/`.
   - **Diseño:** `F-inicio`, `P-inicio`, `P-detalle`, `P-login`.
   - **Cómo se prueba:** specs de los dos marcos: destinos, activo con `aria-current`, "Salir" pregunta y solo cierra la sesión al confirmar, la barra desaparece con la acción fija y vuelve sin ella.
   - **Terminada cuando:** todas las pantallas viejas se usan bien dentro de los marcos nuevos.
+  - **Resultado (2026-12-23):** 297 tests de frontend y el build, en verde. Recorridas en Chrome 11 pantallas a 320, 360 y 390 px: sin scroll horizontal, sin nada de menos de 44 px, la barra no tapa el final y cada pantalla tiene un solo `h1`. "Salir" probado de punta a punta.
+    - **Encabezado del panel:** cada ruta dice en su `data` (tipo `EncabezadoPanel`) si lleva flecha para volver y título. Sin nada, van el logo y "Salir".
+    - **`app-barra`** recibe los cuatro destinos; **`app-accion-fija`** saca la barra mientras existe. Las dos reservan su lugar para no tapar el final. La acción fija todavía no la usa ninguna pantalla (T09, T12 y T15).
+    - **El `h1` de cada pantalla es su título.** Antes era el logo, y los títulos eran `h2`.
+    - **Hallazgo corregido:** al tocar "Catálogo" con una búsqueda puesta, la grilla se limpiaba pero el buscador seguía mostrando el texto viejo.
+    - **Hasta la T07** la barra marca "Catálogo", porque Inicio lleva a la misma pantalla. "Buscar" conserva los filtros, y el foco en el buscador se suma en la T08.
+    - **Para la T10:** desde 1024 px se sigue viendo la barra de abajo.
 
 ## Etapa 3: Backend
 

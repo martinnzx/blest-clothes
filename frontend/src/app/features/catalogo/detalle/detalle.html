@@ -25,7 +25,7 @@
   @case ('no-disponible') {
     <!-- CA-25: un link viejo o de una prenda que ya no está -->
     <div class="flex flex-col items-center gap-4 py-12 text-center">
-      <h2 class="font-serif text-2xl font-medium text-tinta">Esta prenda ya no está disponible</h2>
+      <h1 class="font-serif text-2xl font-medium text-tinta">Esta prenda ya no está disponible</h1>
       <p class="text-tinta-suave">Pero hay muchas más esperándote en el catálogo.</p>
       <a appBoton routerLink="/">Ver el catálogo</a>
     </div>
@@ -85,7 +85,7 @@
         <div class="flex flex-col gap-4">
           <div class="flex flex-col gap-1">
             <p class="text-sm tracking-wide text-tinta-suave uppercase">{{ prenda.categoria }}</p>
-            <h2 class="font-serif text-3xl font-medium text-tinta">{{ prenda.nombre }}</h2>
+            <h1 class="font-serif text-3xl font-medium text-tinta">{{ prenda.nombre }}</h1>
             <p class="font-serif text-2xl text-tinta">{{ formatearPrecio(prenda.precio) }}</p>
             @if (prenda.sinStock) {
               <p

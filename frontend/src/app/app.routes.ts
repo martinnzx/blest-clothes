@@ -1,11 +1,16 @@
 import { Routes } from '@angular/router';
 
 import { authGuard } from './core/auth/auth-guard';
+import type { EncabezadoPanel } from './features/admin/layout/layout';
 
 const listaEditable = () =>
   import('./features/admin/listas/lista-editable/lista-editable').then((m) => m.ListaEditable);
 
 const editarPrenda = () => import('./features/admin/prendas/editar/editar').then((m) => m.Editar);
+
+// La flecha del encabezado del panel, en las pantallas de adentro
+const A_PRENDAS = { ruta: '/admin/prendas', nombre: 'Volver a Prendas' };
+const A_VENTAS = { ruta: '/admin/ventas', nombre: 'Volver a Ventas' };
 
 export const routes: Routes = [
   // Rutas lazy: el código de cada pantalla se descarga recién cuando alguien entra (bundle inicial chico).
@@ -16,7 +21,7 @@ export const routes: Routes = [
   },
   {
     // Ruta "padre" de todo el panel: el guard protege cualquier /admin/** (CA-7 de la 001).
-    // El Layout (con la barra de abajo) se dibuja una vez y las hijas se muestran adentro de su <router-outlet>.
+    // El Layout (con el encabezado y la barra) se dibuja una vez y las hijas se muestran adentro de su <router-outlet>.
     path: 'admin',
     canActivate: [authGuard],
     canActivateChild: [authGuard],
@@ -37,11 +42,13 @@ export const routes: Routes = [
       {
         path: 'prendas/nueva',
         title: 'Nueva prenda · Blest Clothes',
+        data: { volver: A_PRENDAS, titulo: 'Nueva prenda' } satisfies EncabezadoPanel,
         loadComponent: editarPrenda,
       },
       {
         path: 'prendas/:id',
         title: 'Prenda · Blest Clothes',
+        data: { volver: A_PRENDAS } satisfies EncabezadoPanel,
         loadComponent: editarPrenda,
       },
       {
@@ -53,11 +60,13 @@ export const routes: Routes = [
       {
         path: 'ventas/nueva',
         title: 'Nueva venta · Blest Clothes',
+        data: { volver: A_VENTAS, titulo: 'Nueva venta' } satisfies EncabezadoPanel,
         loadComponent: () => import('./features/admin/ventas/nueva/nueva').then((m) => m.Nueva),
       },
       {
         path: 'ventas/:id',
         title: 'Venta · Blest Clothes',
+        data: { volver: A_VENTAS } satisfies EncabezadoPanel,
         loadComponent: () =>
           import('./features/admin/ventas/detalle/detalle').then((m) => m.Detalle),
       },

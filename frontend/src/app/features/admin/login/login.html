@@ -1,10 +1,10 @@
-<!-- Mobile-first: una columna, inputs grandes (16px), botón de ancho completo de 44px o más (constitution §7) -->
-<section class="mx-auto w-full max-w-sm pt-4 sm:pt-12">
-  <h2 class="font-serif text-3xl font-medium text-tinta">Ingresar</h2>
-  <p class="mt-1 text-sm text-tinta-suave">Panel de administración de Blest Clothes</p>
+<!-- No tiene encabezado ni barra: es la única pantalla que no va adentro de un marco -->
+<main class="mx-auto w-full max-w-sm px-6 pt-18 pb-8">
+  <p class="text-center"><app-logo tamanio="portada" /></p>
+  <h1 class="mt-12 font-serif text-4xl leading-11 font-medium italic">Ingresar</h1>
 
   @if (sesionExpirada()) {
-    <p role="status" class="mt-5 rounded-lg bg-alerta-suave px-4 py-3 text-sm text-alerta">
+    <p role="status" class="mt-5 rounded-[0.625rem] bg-alerta-suave px-4 py-3 text-alerta">
       Tu sesión expiró. Volvé a ingresar.
     </p>
   }
@@ -47,13 +47,13 @@
     </app-campo>
 
     @if (error()) {
-      <p role="alert" class="rounded-lg bg-error-suave px-4 py-3 text-sm text-error">
+      <p role="alert" class="rounded-[0.625rem] bg-error-suave px-4 py-3 text-error">
         {{ error() }}
       </p>
     }
 
-    <button appBoton ancho="completo" type="submit" [disabled]="enviando()">
+    <button appBoton ancho="completo" type="submit" class="mt-2" [disabled]="enviando()">
       {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
     </button>
   </form>
-</section>
+</main>

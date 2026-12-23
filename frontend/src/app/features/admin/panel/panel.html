@@ -1,5 +1,5 @@
 <section class="flex flex-col gap-6 pt-2">
-  <h2 class="font-serif text-3xl font-medium text-tinta">Inicio</h2>
+  <h1 class="font-serif text-3xl font-medium text-tinta">Inicio</h1>
 
   <a appBoton ancho="completo" routerLink="/admin/ventas/nueva">Registrar una venta</a>
 
@@ -26,7 +26,7 @@
     <app-alertas [alertas]="d.alertas" />
 
     <section aria-labelledby="titulo-ventas" class="flex flex-col gap-3">
-      <h3 id="titulo-ventas" class="text-lg font-semibold text-tinta">Ventas</h3>
+      <h2 id="titulo-ventas" class="text-lg font-semibold text-tinta">Ventas</h2>
       <div class="grid gap-3 sm:grid-cols-2">
         <a
           routerLink="/admin/ventas"
@@ -54,9 +54,9 @@
     </section>
 
     <section aria-labelledby="titulo-mas-vendidas" class="flex flex-col gap-3">
-      <h3 id="titulo-mas-vendidas" class="text-lg font-semibold text-tinta">
+      <h2 id="titulo-mas-vendidas" class="text-lg font-semibold text-tinta">
         Más vendidas del mes
-      </h3>
+      </h2>
       @if (d.masVendidas.length === 0) {
         <p class="rounded-lg border border-borde bg-superficie px-4 py-4 text-sm text-tinta-suave">
           Todavía no hay ventas este mes.

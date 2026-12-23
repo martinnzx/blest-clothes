@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DOCUMENT, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Subject, catchError, debounceTime, fromEvent, map, merge, of, switchMap } from 'rxjs';
 
 import { mensajeDeError } from '../../../../core/api/errores';
@@ -41,7 +41,7 @@ const TOTAL_VALIDO = /^(?:[1-9]\d{0,11}|[1-9]\d{0,2}(?:\.\d{3}){1,3})$/;
  */
 @Component({
   selector: 'app-nueva-venta',
-  imports: [RouterLink, Boton, Campo, Chip, Entrada],
+  imports: [Boton, Campo, Chip, Entrada],
   templateUrl: './nueva.html',
 })
 export class Nueva {

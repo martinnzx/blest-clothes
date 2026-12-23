@@ -20,6 +20,9 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 - **Si se cambia de pantalla o entra otra pregunta con una confirmación abierta, la respuesta es "no"** (T02).
   *Motivo:* nunca se borra ni se anula algo sin que la dueña lo haya tocado.
 
+- **El título de cada pantalla es su `h1`, y el logo pasó a ser un link al inicio** (T03, 2026-12-23).
+  *Motivo:* antes el `h1` era el logo, igual en toda la app: un lector de pantalla no podía saber en qué pantalla estaba.
+
 ## 2026-12-22: Se rehace la estética de Blest
 
 - **Con el MVP completo, lo próximo es un rediseño visual de la app.** El orden queda: rediseño → deploy → 007 (ganancia), que el usuario dejó para más adelante.

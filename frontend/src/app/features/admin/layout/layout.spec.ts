@@ -6,7 +6,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { simularDialogo } from '../../../../testing/dialogo-de-prueba';
 import { jwtDePrueba } from '../../../../testing/jwt-de-prueba';
 import { CLAVE_TOKEN } from '../../../core/auth/auth';
-import { Layout } from './layout';
+import { AccionFija } from '../../../shared/ui/accion-fija';
+import { EncabezadoPanel, Layout } from './layout';
 
 @Component({ selector: 'test-inicio', template: '<p>pantalla de inicio</p>' })
 class InicioFalso {}
@@ -16,6 +17,13 @@ class PrendasFalsa {}
 
 @Component({ selector: 'test-ventas', template: '<p>pantalla de ventas</p>' })
 class VentasFalsa {}
+
+@Component({
+  selector: 'test-nueva-venta',
+  imports: [AccionFija],
+  template: '<app-accion-fija><button>Confirmar venta</button></app-accion-fija>',
+})
+class NuevaVentaFalsa {}
 
 describe('Layout del panel', () => {
   let harness: RouterTestingHarness;
@@ -35,6 +43,21 @@ describe('Layout del panel', () => {
               { path: '', component: InicioFalso },
               { path: 'prendas', component: PrendasFalsa },
               { path: 'ventas', component: VentasFalsa },
+              {
+                path: 'ventas/nueva',
+                component: NuevaVentaFalsa,
+                data: {
+                  volver: { ruta: '/admin/ventas', nombre: 'Volver a Ventas' },
+                  titulo: 'Nueva venta',
+                } satisfies EncabezadoPanel,
+              },
+              {
+                path: 'prendas/:id',
+                component: PrendasFalsa,
+                data: {
+                  volver: { ruta: '/admin/prendas', nombre: 'Volver a Prendas' },
+                } satisfies EncabezadoPanel,
+              },
             ],
           },
           { path: 'admin/login', children: [] },
@@ -46,12 +69,17 @@ describe('Layout del panel', () => {
   });
 
   const pantalla = () => harness.fixture.nativeElement as HTMLElement;
+  const encabezado = () => pantalla().querySelector('header')!;
+  const salir = () => encabezado().querySelector<HTMLButtonElement>('button[aria-label="Salir"]');
+  const hoja = () => pantalla().querySelector('dialog')!;
+  const botonDeLaHoja = (nombre: string) =>
+    [...hoja().querySelectorAll('button')].find((b) => b.textContent?.trim() === nombre)!;
   const enlace = (href: string) => pantalla().querySelector(`nav a[href="${href}"]`)!;
 
-  it('muestra la pantalla hija adentro y la barra con Inicio · Prendas · Ventas · Listas · Salir', () => {
+  it('muestra la pantalla hija adentro y la barra con Inicio · Prendas · Ventas · Listas (CA-33)', () => {
     expect(pantalla().textContent).toContain('pantalla de prendas');
     const opciones = [...pantalla().querySelectorAll('nav li')].map((li) => li.textContent?.trim());
-    expect(opciones).toEqual(['Inicio', 'Prendas', 'Ventas', 'Listas', 'Salir']);
+    expect(opciones).toEqual(['Inicio', 'Prendas', 'Ventas', 'Listas']);
   });
 
   it('en /admin marca solo "Inicio"', async () => {
@@ -77,8 +105,58 @@ describe('Layout del panel', () => {
     expect(enlace('/admin/prendas').getAttribute('aria-current')).toBeNull();
   });
 
-  it('"Salir" cierra la sesión y vuelve al login', async () => {
-    pantalla().querySelector<HTMLButtonElement>('nav button')!.click();
+  it('"Salir" pregunta antes, y con "Volver" no pasa nada (CA-34)', async () => {
+    salir()!.click();
+    await harness.fixture.whenStable();
+    expect(hoja().open).toBe(true);
+    expect(hoja().textContent).toContain('¿Salir del panel?');
+
+    botonDeLaHoja('Volver').click();
+    await harness.fixture.whenStable();
+
+    expect(hoja().open).toBe(false);
+    expect(localStorage.getItem(CLAVE_TOKEN)).not.toBeNull();
+    expect(TestBed.inject(Router).url).toBe('/admin/prendas');
+  });
+
+  it('en una pantalla principal, el encabezado tiene el logo y "Salir", sin flecha', () => {
+    expect(encabezado().querySelector('app-logo')).toBeTruthy();
+    expect(encabezado().querySelector('a[aria-label^="Volver"]')).toBeNull();
+    expect(salir()).toBeTruthy();
+  });
+
+  it('en una pantalla de adentro, la flecha reemplaza a "Salir"', async () => {
+    await harness.navigateByUrl('/admin/prendas/4');
+
+    const flecha = encabezado().querySelector('a[aria-label="Volver a Prendas"]');
+    expect(flecha?.getAttribute('href')).toBe('/admin/prendas');
+    expect(encabezado().querySelector('app-logo')).toBeTruthy();
+    expect(salir()).toBeNull();
+  });
+
+  it('con título, va la flecha y el título en lugar del logo', async () => {
+    await harness.navigateByUrl('/admin/ventas/nueva');
+
+    expect(encabezado().querySelector('h1')?.textContent?.trim()).toBe('Nueva venta');
+    expect(encabezado().querySelector('a[aria-label="Volver a Ventas"]')).toBeTruthy();
+    expect(encabezado().querySelector('app-logo')).toBeNull();
+  });
+
+  it('una acción fija saca la barra, que vuelve al salir de esa pantalla', async () => {
+    await harness.navigateByUrl('/admin/ventas/nueva');
+    await harness.fixture.whenStable();
+    expect(pantalla().querySelector('nav')).toBeNull();
+    expect(pantalla().textContent).toContain('Confirmar venta');
+
+    await harness.navigateByUrl('/admin/ventas');
+    await harness.fixture.whenStable();
+    expect(pantalla().querySelector('nav')).toBeTruthy();
+  });
+
+  it('confirmar "Salir" cierra la sesión y vuelve al login', async () => {
+    salir()!.click();
+    await harness.fixture.whenStable();
+    botonDeLaHoja('Salir').click();
     await harness.fixture.whenStable();
 
     expect(localStorage.getItem(CLAVE_TOKEN)).toBeNull();

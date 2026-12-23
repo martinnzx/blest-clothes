@@ -7,7 +7,7 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   template: `
     <section class="flex flex-col gap-4 pt-2">
-      <h2 class="font-serif text-3xl font-medium text-tinta">Listas</h2>
+      <h1 class="font-serif text-3xl font-medium text-tinta">Listas</h1>
       <p class="text-sm text-tinta-suave">Lo que usás para cargar las prendas.</p>
       <nav aria-label="Listas" class="flex flex-col gap-3">
         @for (lista of listas; track lista.ruta) {

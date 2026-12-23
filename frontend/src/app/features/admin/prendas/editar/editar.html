@@ -1,14 +1,10 @@
 <section class="flex flex-col gap-6 pt-2">
-  <div>
-    <a
-      routerLink="/admin/prendas"
-      class="inline-flex min-h-11 items-center text-sm text-tinta-suave"
-      >← Prendas</a
-    >
-    <h2 class="font-serif text-3xl font-medium break-words text-tinta">
-      {{ id === null ? 'Nueva prenda' : (prenda()?.nombre ?? 'Prenda') }}
-    </h2>
-  </div>
+  <!-- La flecha para volver y el título "Nueva prenda" los pone el encabezado del panel (app.routes.ts) -->
+  @if (id !== null) {
+    <h1 class="font-serif text-3xl font-medium break-words text-tinta">
+      {{ prenda()?.nombre ?? 'Prenda' }}
+    </h1>
+  }
 
   @switch (estado()) {
     @case ('cargando') {
@@ -65,7 +61,7 @@
 
       <!-- ---- Datos (CA-9 a CA-11) ---- -->
       <form [formGroup]="form" (ngSubmit)="guardar()" novalidate class="flex flex-col gap-5">
-        <h3 class="text-lg font-semibold text-tinta">Datos</h3>
+        <h2 class="text-lg font-semibold text-tinta">Datos</h2>
 
         <app-campo
           etiqueta="Nombre"

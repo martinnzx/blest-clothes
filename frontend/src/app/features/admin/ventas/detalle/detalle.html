@@ -1,6 +1,4 @@
 <section class="flex flex-col gap-5 pt-2">
-  <a appBoton variante="texto" routerLink="/admin/ventas" class="self-start">← Volver a Ventas</a>
-
   @switch (estado()) {
     @case ('cargando') {
       <p class="py-6 text-center text-tinta-suave" role="status">Cargando…</p>
@@ -26,9 +24,9 @@
     @case ('listo') {
       @if (venta(); as v) {
         <div class="flex flex-wrap items-center gap-3">
-          <h2 class="font-serif text-3xl font-medium text-tinta">
+          <h1 class="font-serif text-3xl font-medium text-tinta">
             Venta del {{ formatearFecha(v.fecha) }}
-          </h2>
+          </h1>
           @if (v.anuladaEn !== null) {
             <span class="rounded-full bg-error-suave px-3 py-1 text-sm font-medium text-error">
               Anulada

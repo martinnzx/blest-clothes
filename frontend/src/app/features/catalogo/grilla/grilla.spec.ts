@@ -275,6 +275,21 @@ describe('Grilla del catálogo', () => {
     expect(boton('Filtros (3)')).toBeTruthy();
   });
 
+  it('si la búsqueda se borra desde afuera (la barra), el buscador también se vacía', async () => {
+    await abrir('/?q=top', pagina([tarjeta(1)]));
+    const buscador = pantalla().querySelector<HTMLInputElement>('input[type="search"]')!;
+    expect(buscador.value).toBe('top');
+
+    await harness.navigateByUrl('/');
+    await estable();
+    pedidoListado().flush(pagina([tarjeta(1), tarjeta(2)]));
+    await estable();
+
+    expect(buscador.value).toBe('');
+    await esperar(350); // la espera del buscador no vuelve a poner lo viejo ni pide de más
+    expect(url()).toBe('/');
+  });
+
   it('cerrar el panel sin aplicar no cambia nada', async () => {
     await abrir('/', pagina([tarjeta(1)]));
 

@@ -1,35 +1,46 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
-import { Boton } from '../../../shared/ui/boton';
+import { AccionesFijas } from '../../../shared/ui/accion-fija';
+import { Barra, DestinoBarra } from '../../../shared/ui/barra';
+import { Logo } from '../../../shared/ui/logo';
 import { MENSAJE_GENERAL, linkWhatsApp } from '../whatsapp';
 
 /**
- * El marco de las pantallas públicas: la grilla y el detalle (feature 003).
- * El encabezado con el logo ya lo pone el shell de la app (app.html); acá se centra el contenido,
- * se le da un ancho máximo para las pantallas grandes y se muestra el pie con el link general de
- * WhatsApp (CA-9). Es una ruta padre, como la del panel, así lo público y el admin no se mezclan.
+ * El marco de las pantallas públicas: arriba el logo, que lleva al inicio y se va al deslizar, y abajo la barra
+ * con Inicio, Catálogo, Buscar y WhatsApp (CA-14 a CA-17 del rediseño visual). Sin pie de página.
+ *
+ * Es una ruta padre, como la del panel, así lo público y el admin no se mezclan.
  */
 @Component({
   selector: 'app-catalogo-layout',
-  imports: [Boton, RouterOutlet],
+  imports: [Barra, Logo, RouterLink, RouterOutlet],
   template: `
-    <div class="mx-auto w-full max-w-5xl">
-      <router-outlet />
-      <footer class="mt-10 border-t border-borde pt-4 text-center">
-        <a
-          appBoton
-          variante="texto"
-          [href]="enlaceGeneral"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Escribinos por WhatsApp<span class="sr-only"> (se abre WhatsApp)</span>
+    <div class="flex min-h-dvh flex-col">
+      <header class="px-3 pt-2.5 pb-3 text-center">
+        <a routerLink="/" aria-label="Blest, ir al inicio" class="inline-block">
+          <app-logo tamanio="mediano" />
         </a>
-      </footer>
+      </header>
+
+      <main class="mx-auto w-full max-w-5xl flex-1 px-4 pt-3 pb-8">
+        <router-outlet />
+      </main>
+
+      @if (!accionesFijas.hay()) {
+        <app-barra etiqueta="Principal" [destinos]="destinos" />
+      }
     </div>
   `,
 })
 export class Layout {
-  protected readonly enlaceGeneral = linkWhatsApp(MENSAJE_GENERAL);
+  protected readonly accionesFijas = inject(AccionesFijas);
+
+  // Hasta la T07 el inicio y el catálogo son la misma pantalla: se marca "Catálogo", que es lo que se ve
+  protected readonly destinos: DestinoBarra[] = [
+    { texto: 'Inicio', icono: 'inicio', ruta: '/', exacta: true, marcar: false },
+    { texto: 'Catálogo', icono: 'percha', ruta: '/', exacta: true },
+    { texto: 'Buscar', icono: 'buscar', ruta: '/', marcar: false, conservarFiltros: true },
+    { texto: 'WhatsApp', icono: 'whatsapp', enlace: linkWhatsApp(MENSAJE_GENERAL) },
+  ];
 }

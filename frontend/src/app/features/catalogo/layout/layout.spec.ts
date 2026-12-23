@@ -1,13 +1,20 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { AccionFija } from '../../../shared/ui/accion-fija';
 import { MENSAJE_GENERAL, linkWhatsApp } from '../whatsapp';
 import { Layout } from './layout';
 
 @Component({ template: '<p>pantalla del catálogo</p>' })
 class CatalogoFalso {}
+
+@Component({
+  imports: [AccionFija],
+  template: '<app-accion-fija><a href="#">Consultar por WhatsApp</a></app-accion-fija>',
+})
+class PrendaFalsa {}
 
 describe('Layout público del catálogo', () => {
   let harness: RouterTestingHarness;
@@ -19,25 +26,70 @@ describe('Layout público del catálogo', () => {
           {
             path: '',
             component: Layout,
-            children: [{ path: '', component: CatalogoFalso }],
+            children: [
+              { path: '', component: CatalogoFalso },
+              { path: 'prendas/:id', component: PrendaFalsa },
+            ],
           },
         ]),
       ],
     });
     harness = await RouterTestingHarness.create('/');
+    await harness.fixture.whenStable();
   });
 
   const pantalla = () => harness.fixture.nativeElement as HTMLElement;
+  const destinos = () => [...pantalla().querySelectorAll<HTMLAnchorElement>('nav a')];
+  const destino = (nombre: string) => destinos().find((a) => a.textContent?.includes(nombre))!;
 
-  it('muestra la pantalla hija y el link general de WhatsApp en el pie (CA-9, CA-10)', () => {
+  it('muestra la pantalla hija, el logo con el link al inicio y la barra, sin pie (CA-14)', () => {
     expect(pantalla().textContent).toContain('pantalla del catálogo');
+    expect(pantalla().querySelector('header a')?.getAttribute('href')).toBe('/');
+    expect(destinos()).toHaveLength(4);
+    expect(['Inicio', 'Catálogo', 'Buscar', 'WhatsApp'].every((n) => destino(n))).toBe(true);
+    expect(pantalla().querySelector('footer')).toBeNull();
+  });
 
-    const link = pantalla().querySelector<HTMLAnchorElement>('footer a')!;
-    expect(link).toBeTruthy();
-    expect(link.textContent).toContain('Escribinos por WhatsApp');
+  it('WhatsApp abre el mensaje general en otra pestaña (CA-16; CA-9 y CA-10 de la 004)', () => {
+    const link = destino('WhatsApp');
+
     expect(link.textContent).toContain('(se abre WhatsApp)');
     expect(link.getAttribute('href')).toBe(linkWhatsApp(MENSAJE_GENERAL));
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('marca una sola pantalla como actual, también con filtros en la URL', async () => {
+    const actuales = () =>
+      destinos()
+        .filter((a) => a.getAttribute('aria-current') === 'page')
+        .map((a) => a.textContent?.trim());
+    expect(actuales()).toEqual(['Catálogo']);
+
+    await harness.navigateByUrl('/?categoriaId=3');
+    await harness.fixture.whenStable();
+
+    expect(actuales()).toEqual(['Catálogo']);
+  });
+
+  it('"Buscar" conserva los filtros y "Catálogo" los saca', async () => {
+    await harness.navigateByUrl('/?categoriaId=3');
+    await harness.fixture.whenStable();
+    expect(destino('Buscar').getAttribute('href')).toBe('/?categoriaId=3');
+
+    destino('Catálogo').click();
+    await harness.fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/');
+  });
+
+  it('una acción fija saca la barra, que vuelve al salir de esa pantalla (CA-25)', async () => {
+    await harness.navigateByUrl('/prendas/4');
+    await harness.fixture.whenStable();
+    expect(pantalla().querySelector('nav')).toBeNull();
+
+    await harness.navigateByUrl('/');
+    await harness.fixture.whenStable();
+    expect(pantalla().querySelector('nav')).toBeTruthy();
   });
 });

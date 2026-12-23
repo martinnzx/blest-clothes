@@ -2,23 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    })
-      .compileComponents();
-  });
-
-  it('crea la app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('muestra el nombre de la marca en el header', async () => {
+  it('es solo el lugar donde va cada pantalla: el encabezado y la barra los pone cada marco', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Blest Clothes');
+    const app = fixture.nativeElement as HTMLElement;
+
+    expect(app.querySelector('router-outlet')).toBeTruthy();
+    expect(app.querySelector('header, nav, main')).toBeNull();
   });
 });

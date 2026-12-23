@@ -1,9 +1,4 @@
 <section class="flex flex-col gap-5 pt-2">
-  <div class="flex flex-col gap-1">
-    <a appBoton variante="texto" routerLink="/admin/ventas" class="self-start">← Volver a Ventas</a>
-    <h2 class="font-serif text-3xl font-medium text-tinta">Nueva venta</h2>
-  </div>
-
   @if (recuperada() && pendiente() && !registrada()) {
     <p role="status" class="rounded-lg bg-alerta-suave px-3 py-2 text-sm text-alerta">
       Quedó esta venta sin saber si se registró. Bajá y tocá "Volver a confirmar" antes de cargar
@@ -183,7 +178,7 @@
     <!-- 2. Líneas agregadas -->
     @if (venta.lineas().length > 0) {
       <div class="flex flex-col gap-3">
-        <h3 class="text-sm font-medium text-tinta-suave">Prendas en esta venta</h3>
+        <h2 class="text-sm font-medium text-tinta-suave">Prendas en esta venta</h2>
         <ul class="flex flex-col gap-2">
           @for (linea of venta.lineas(); track linea.varianteId) {
             <li class="flex flex-col gap-3 rounded-lg border border-borde bg-superficie p-3">

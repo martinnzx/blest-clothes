@@ -74,7 +74,8 @@ describe('Editar prenda: datos', () => {
 
   it('en /nueva crea la prenda y pasa a su pantalla de edición (CA-9)', async () => {
     await abrir('/admin/prendas/nueva');
-    expect(texto()).toContain('Nueva prenda');
+    expect(pantalla().querySelector('form')).toBeTruthy();
+    expect(pantalla().querySelector('h1')).toBeNull(); // el título "Nueva prenda" lo pone el encabezado del panel
     expect(pantalla().querySelector('#precio')!.getAttribute('inputmode')).toBe('numeric');
 
     escribir('nombre', ' Top morley ');

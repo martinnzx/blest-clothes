@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { mensajeDeError } from '../../../../core/api/errores';
 import { formatearFecha } from '../../../../shared/fecha';
@@ -23,7 +23,7 @@ const ANULACION_INCIERTA_AFUERA =
  */
 @Component({
   selector: 'app-detalle-venta',
-  imports: [RouterLink, Boton],
+  imports: [Boton],
   templateUrl: './detalle.html',
 })
 export class Detalle {
