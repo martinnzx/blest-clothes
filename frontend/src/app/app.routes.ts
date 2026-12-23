@@ -74,10 +74,10 @@ export const routes: Routes = [
       },
       {
         path: 'listas',
-        title: 'Listas · Blest Clothes',
-        loadComponent: () => import('./features/admin/listas/listas').then((m) => m.Listas),
+        pathMatch: 'full',
+        redirectTo: 'listas/categorias',
       },
-      // Las tres listas son la misma pantalla: data.tipo le dice cuál mostrar.
+      // Las tres listas son pestañas de la misma pantalla: data.tipo le dice cuál mostrar.
       {
         path: 'listas/categorias',
         title: 'Categorías · Blest Clothes',

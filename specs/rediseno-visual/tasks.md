@@ -216,12 +216,16 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     - Total, medio de pago y fecha aparecen recién con la primera prenda, como en el lienzo.
     - Piezas nuevas: `app-pesos` (la caja con el "$") y `agruparPorColor`, que usan la venta y la prenda.
 
-- [ ] **T16: 📱 Listas**
+- [x] **T16: 📱 Listas**
   - **Archivos:** `app.routes.ts`, `features/admin/listas/` (se borra la pantalla del menú), y sus specs.
   - **Qué hacer:** `/admin/listas` redirige a `/admin/listas/categorias`; pestañas como links; borrar con `Confirmacion`, y en uso, el aviso con la cantidad. "Listas" queda activa en la barra en las tres. Cubre CA-36, CA-53 y CA-54.
   - **Diseño:** `P-listas`.
   - **Cómo se prueba:** specs de las pestañas, la redirección, y borrar en uso y sin usar. `grep -rn "window.confirm" frontend/src` no devuelve nada fuera de los tests.
   - **Terminada cuando:** las tres listas andan y no queda ningún `window.confirm`.
+  - **Resultado (2026-12-23):** 367 tests de frontend, en verde (3 más), y el build compila. Revisado en Chrome a 320, 360 y 390 px, en las tres pestañas, con el Atrás y creando y borrando una categoría de prueba. Sin desborde ni objetivos chicos. No queda ningún `window.confirm` en el código.
+    - **Si está en uso, el aviso sale de la cantidad que ya se ve en la fila** y no se manda nada al backend. Si empezó a usarse mientras tanto, se muestra el mensaje del backend, que está escrito distinto ("tiene 1 prenda").
+    - Subir, bajar, editar y borrar son íconos en la misma fila, como en el lienzo.
+    - Pieza nueva: `appMuestra` (el selector de color), que también usa la pantalla de la prenda.
 
 ## Etapa 7: Cierre
 

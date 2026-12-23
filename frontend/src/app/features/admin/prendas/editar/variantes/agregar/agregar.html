@@ -34,11 +34,11 @@
       <div class="flex gap-2">
         @if (que === 'color') {
           <input
+            appMuestra
             type="color"
             aria-label="Muestra del color nuevo"
             [value]="hexNuevo()"
             (input)="escribirHexNuevo($event)"
-            class="h-12.5 w-14 shrink-0 cursor-pointer rounded-[0.625rem] border border-borde-fuerte bg-superficie p-1"
           />
         }
         <input

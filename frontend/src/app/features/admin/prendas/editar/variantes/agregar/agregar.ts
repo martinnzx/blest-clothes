@@ -14,6 +14,7 @@ import { Avisos } from '../../../../../../shared/ui/aviso';
 import { Boton } from '../../../../../../shared/ui/boton';
 import { Contador } from '../../../../../../shared/ui/contador';
 import { Entrada } from '../../../../../../shared/ui/entrada';
+import { Muestra } from '../../../../../../shared/ui/muestra';
 import { Color, ListasApi, Talle } from '../../../../listas/listas-api';
 import { PrendasApi, Variante } from '../../../prendas-api';
 import { STOCK_INVALIDO, STOCK_VALIDO, moverStock } from '../stock';
@@ -27,7 +28,7 @@ const NUEVO = 'nuevo';
  */
 @Component({
   selector: 'app-agregar-variante',
-  imports: [Boton, Contador, Entrada],
+  imports: [Boton, Contador, Entrada, Muestra],
   templateUrl: './agregar.html',
 })
 export class AgregarVariante {
