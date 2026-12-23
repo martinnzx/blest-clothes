@@ -1,0 +1,150 @@
+# Tareas: Rediseño visual
+
+**Estado:** 📝 para revisar (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+
+## Cómo se trabaja
+- Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
+- Antes de cada tarea se le pregunta qué conceptos no conoce, y se explican en el chat con su sí. 💡 marca las que traen uno nuevo.
+- **El diseño se lee del lienzo** (slug `95c85388-4732-485a-b22f-ebd64b9a239e`), con `read_file` y la ruta `project/<archivo>.dc.html` que indica cada tarea. De ahí salen medidas, textos y SVG. Los colores en hexadecimal se pasan a los tokens del `@theme`. Si el lienzo y la spec se contradicen, vale la spec.
+- Las fotos del lienzo no se bajan al repo.
+- Pruebas: `cd frontend && npm test` y `npm run build`; `cd backend && ./mvnw verify` (con Docker corriendo). Los tests que ya existen se adaptan **sin borrar lo que comprueban**.
+- 📱: además se prueba a 320, 360 y 390 px, sin scroll horizontal y con 44×44 px para tocar.
+- **En toda tarea de una pantalla** se cumplen también CA-56 (no mandar dos veces, error y reintento), CA-57 (recargar conserva todo) y CA-58 (carga, error y lista vacía).
+- Al terminar: se tilda, se anota el resultado debajo y se actualiza la documentación que cambió.
+
+Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`, según la tarea.
+
+## Etapa 1: Piezas comunes
+
+- [ ] **T01: Letra del logo, íconos, pestañas y estilos base**
+  - **Archivos:** `frontend/package.json`, `frontend/src/styles.css`, `shared/ui/logo.ts`, `shared/ui/icono.ts` y `shared/ui/pestana.ts` (nuevos), y los ajustes de `boton.ts`, `chip.ts`, `entrada.ts`, `campo.ts` y `miniatura.ts`.
+  - **Qué hacer:** instalar `@fontsource/gloock` y sumar `--font-logo`. `app-icono` con los SVG del lienzo, por nombre, siempre `aria-hidden`. `appPestana` para `button` y `a`, con la seleccionada en `marca` y subrayada. En `styles.css`: las sombras para texto sobre foto, con el contraste sobre blanco calculado y anotado, y la regla de `prefers-reduced-motion`. Los componentes base toman las medidas del lienzo sin cambiar cómo se usan (CA-1 a CA-4).
+  - **Diseño:** `F-catalogo`, `F-inicio`, `P-prendas`, `P-nueva`.
+  - **Cómo se prueba:** specs de `logo`, `icono`, `pestana` (seleccionada con `aria-pressed` o `aria-current`) y los que ya existen.
+  - **Terminada cuando:** la app se ve con el logo nuevo, los tests y el build están en verde, y la dependencia está justificada en `MEMORY.md`.
+
+- [ ] **T02: 💡 Hojas y confirmaciones**
+  - **Archivos:** `shared/ui/hoja.ts`, `shared/ui/confirmacion.ts` (nuevos), sus specs, `styles.css` y `features/catalogo/grilla/panel-filtros.ts`.
+  - **Qué hacer:** `app-hoja` sobre `<dialog>` y `showModal()`: se cierra tocando afuera, con "Volver" o con Escape, y la pantalla de atrás queda quieta (CA-55). Servicio `Confirmacion.preguntar({ titulo, detalle, accion, peligro })`, que devuelve `Promise<boolean>`, y su componente anfitrión. Al cambiar de pantalla responde `false`. El panel de filtros pasa a usar `app-hoja`.
+  - **Diseño:** la hoja de `P-detalle` y la de `P-inicio` ("Salir").
+  - **Cómo se prueba:** specs: confirmar, cancelar, Escape, tocar afuera, cambiar de ruta y dos preguntas seguidas. Los de filtros siguen pasando (jsdom: ver `grilla.spec.ts` para `showModal`).
+  - **Terminada cuando:** los filtros del catálogo abren en la hoja nueva y todo está en verde. Los `window.confirm` se reemplazan en las tareas de cada pantalla.
+
+## Etapa 2: Marcos
+
+- [ ] **T03: 📱 Encabezados, barras y acción fija**
+  - **Archivos:** `app.html`, `app.ts`, `features/catalogo/layout/`, `features/admin/layout/`, `features/admin/login/`, `shared/ui/barra.ts` y `shared/ui/accion-fija.ts` (nuevos), y sus specs.
+  - **Qué hacer:** `app.html` queda solo con el `router-outlet`, y cada marco pone su encabezado y su `app-barra`. Catálogo: Inicio, Catálogo, Buscar y WhatsApp (mensaje general de la 004), sin pie. Panel: encabezado blanco fijo con línea, ícono "Salir" con `Confirmacion` (solo en Inicio, Prendas, Ventas y Listas; en las demás, la flecha para volver) y barra de cuatro. `app-accion-fija` **saca** la barra del DOM mientras existe. Respetar la zona segura del iPhone y dejar lugar para que la barra no tape el final. Login con su estilo final. Cubre CA-14, CA-16, CA-17 y CA-32 a CA-34. Hasta la T07, Inicio y Catálogo apuntan los dos a `/`.
+  - **Diseño:** `F-inicio`, `P-inicio`, `P-detalle`, `P-login`.
+  - **Cómo se prueba:** specs de los dos marcos: destinos, activo con `aria-current`, "Salir" pregunta y solo cierra la sesión al confirmar, la barra desaparece con la acción fija y vuelve sin ella.
+  - **Terminada cuando:** todas las pantallas viejas se usan bien dentro de los marcos nuevos.
+
+## Etapa 3: Backend
+
+- [ ] **T04: Foto mediana**
+  - **Archivos:** `catalogo/foto/ProcesadorImagen.java`, `catalogo/foto/FotoUrls.java`, `catalogo/service/FotoService.java`, `catalogo/publico/CatalogoService.java`, y sus tests.
+  - **Qué hacer:** generar una mediana de hasta 800 px (`<clave>-med.jpg`), guardarla y borrarla junto con las otras dos, también en la compensación y al borrar la prenda. `PrendaPublicaTarjeta.portadaUrl` pasa a ser la mediana (CA-5). En la carpeta local de fotos, copiar una sola vez cada `<clave>.jpg` como `<clave>-med.jpg` si no existe (comando a mano, no código; anotarlo abajo).
+  - **Cómo se prueba:** `./mvnw verify`: tamaño y proporción de la mediana, una foto más chica que 800 px no se agranda, y borrar no deja archivos.
+  - **Terminada cuando:** la grilla local muestra las medianas sin fotos rotas.
+
+- [ ] **T05: 💡 `GET /api/public/inicio`**
+  - **Archivos:** `catalogo/publico/InicioPublico.java` (nuevo), `CatalogoController.java`, `CatalogoService.java`, `PrendaPublicaDetalle.java`, `catalogo/repository/CategoriaRepository.java`, e `InicioPublicoIntegrationTest` (nuevo).
+  - **Qué hacer:** el contrato está en `plan.md`. Consulta nativa con `DISTINCT ON`: por categoría, la prenda activa más nueva, primero las que tienen stock, con su foto principal y la cantidad de prendas activas. `recienLlegadas`: 5, con el mismo orden y armado que `listar`. El detalle público suma `categoriaId` (CA-28). RN-2, RN-3 y RN-4.
+  - **Cómo se prueba:** `./mvnw verify`, con los casos de "Tests" del plan.
+  - **Terminada cuando:** responde sin token, sin número de stock y con listas vacías si no hay datos.
+
+- [ ] **T06: Foto en el detalle de una venta**
+  - **Archivos:** `ventas/dto/VentaDetalleResponse.java`, `ventas/service/VentaConsultaService.java`, y sus tests.
+  - **Qué hacer:** `portadaUrl` (miniatura o `null`) en cada línea, con `buscarPortadas` y una sola consulta para toda la venta (CA-49).
+  - **Cómo se prueba:** `./mvnw verify`: con foto, sin fotos, dos líneas de la misma prenda y prenda inactiva.
+  - **Terminada cuando:** los tests están en verde. Si registrar o anular devuelven el mismo DTO, también llevan la foto.
+
+## Etapa 4: Clientas en el celular
+
+- [ ] **T07: 📱💡 Rutas e inicio del catálogo**
+  - **Archivos:** `app.routes.ts`, `features/catalogo/inicio/`, `features/catalogo/portada.ts` y `features/catalogo/link-viejo-guard.ts` (nuevos), `catalogo-api.ts`, `catalogo-estado.ts`, `layout/`, `detalle/`, `frontend/public/` (portada provisoria), y sus specs.
+  - **Qué hacer:** el inicio en `/` y la grilla en `/prendas`. El guard redirige solo si la URL trae `q`, `categoriaId`, `talleId`, `colorId` u `orden`, y conserva todos los parámetros. Revisar todos los links internos a `/`. La pantalla lleva cinta, portada, hasta cuatro categorías, recién llegadas y "Ver todo el catálogo", con carga, error y vacío; corte a los 30 segundos. Los datos quedan en `CatalogoEstado`: al volver se muestran y se actualizan por atrás. Portada provisoria: una imagen lisa bordó, no una foto de Instagram. Cubre CA-6 a CA-13 y CA-20 a CA-22.
+  - **Diseño:** `F-inicio`, `F-inicio-completo`.
+  - **Cómo se prueba:** specs del guard (filtros, `fbclid`, los dos juntos) y del inicio (4, 3, 1 y 0 categorías; categoría de la portada ausente; error y reintento; sin prendas; volver).
+  - **Terminada cuando:** un link viejo con filtros y uno de una prenda abren bien en el navegador.
+
+- [ ] **T08: 📱 Catálogo**
+  - **Archivos:** `features/catalogo/grilla/` (con `tarjeta` y `panel-filtros`), `layout/`, y sus specs.
+  - **Qué hacer:** buscador, pestañas de categorías, Ordenar, Filtrar con la cantidad, grilla de 2 columnas y "Ver más prendas". "Buscar" lleva a `/prendas` y enfoca el buscador; si ya está ahí, sube y conserva los filtros. Entre 640 y 1023 px, más columnas. La lógica de la 003 no cambia. Cubre CA-15, CA-18, CA-19 y CA-31.
+  - **Diseño:** `F-catalogo`, `F-catalogo-completo`, `F-filtros`.
+  - **Cómo se prueba:** los specs de la grilla siguen comprobando lo mismo, más el foco desde el inicio y desde el catálogo.
+  - **Terminada cuando:** buscar, filtrar, ordenar, "Ver más" y volver desde una prenda andan como antes.
+
+- [ ] **T09: 📱 Prenda**
+  - **Archivos:** `features/catalogo/detalle/`, `catalogo-estado.ts`, y sus specs.
+  - **Qué hacer:** fotos con el borde de la siguiente a la vista y puntitos (con una sola, ancho completo y sin puntitos), datos en el orden del lienzo, envíos y "Ver más <categoría>". WhatsApp en `app-accion-fija`, solo con la prenda cargada. Volver lleva al inicio o al catálogo, según de dónde vino. Cubre CA-23 a CA-28.
+  - **Diseño:** `F-prenda`, `F-prenda-completa`.
+  - **Cómo se prueba:** los specs de la 003 y la 004 siguen comprobando lo mismo, más: una foto, estados con la barra normal, volver desde cada origen y desde un link directo.
+  - **Terminada cuando:** el mensaje de WhatsApp lleva el talle y el color elegidos, igual que antes.
+
+## Etapa 5: Clientas en la computadora
+
+- [ ] **T10: Catálogo desde 1024 px**
+  - **Archivos:** `features/catalogo/` (`layout`, `inicio`, `grilla`, `detalle`) y `grilla/opciones-filtro.ts` (nuevo).
+  - **Qué hacer:** navegación arriba, sin barra abajo ni WhatsApp en el encabezado de una prenda; portada al lado de las categorías; filtros a la izquierda, que aplican al instante, con las mismas opciones que la hoja; fotos al lado de los datos, con botones para pasarlas. Cubre CA-29 y CA-30.
+  - **Diseño:** `C-inicio`, `C-catalogo`, `C-prenda`.
+  - **Cómo se prueba:** specs de `opciones-filtro` en los dos usos y de los botones de fotos. A mano a 1023, 1024 y 1440 px, y con el teclado.
+  - **Terminada cuando:** las tres pantallas coinciden con el lienzo y el celular no cambió.
+
+## Etapa 6: Panel
+
+- [ ] **T11: 📱 Inicio del panel**
+  - **Archivos:** `features/admin/panel/` (con `alertas`), y sus specs.
+  - **Qué hacer:** "Hoy" con fecha de Argentina, total, cantidad y "Nueva venta"; "Para reponer" como fila de fotos con "Ver las N" y "Ver menos"; "Este mes"; más vendidas, y "Cargar una prenda". Lo demás de la 006 no cambia. Cubre CA-37 a CA-42.
+  - **Diseño:** `P-inicio`, `P-inicio-completo`.
+  - **Cómo se prueba:** los specs de la 006 adaptados, más: más de dos talles, más de 5 prendas, todo a la vista (sin botón), y los dos botones andando con carga y con error.
+  - **Terminada cuando:** nunca se ve "$ 0" sin datos, y los totales abren Ventas con su período.
+
+- [ ] **T12: 📱 Lista de prendas y Nueva prenda**
+  - **Archivos:** `features/admin/prendas/lista/`, `features/admin/prendas/editar/`, y sus specs.
+  - **Qué hacer:** categorías como pestañas, estado como chips, marca solo en las inactivas y estados de siempre. En "Nueva prenda", "Crear prenda" en `app-accion-fija`. Cubre CA-35 (prenda) y CA-43.
+  - **Diseño:** `P-prendas`, `P-nueva`.
+  - **Cómo se prueba:** los specs que ya existen, más las pestañas y la marca de inactiva.
+  - **Terminada cuando:** se puede crear una prenda desde cero a 360 px.
+
+- [ ] **T13: 📱💡 Una prenda: fotos, visibilidad y stock**
+  - **Archivos:** `features/admin/prendas/editar/` (con `fotos` y `variantes`), y sus specs.
+  - **Qué hacer:** orden: fotos, visibilidad, stock y datos; "Borrar prenda" al final, solo si está inactiva. Stock por color, con −, número y +. Guardado: 1,5 segundos después del último toque, con "Guardar", al salir de la pantalla y al pasar a otra app; al escribir, al salir del campo. Un toque durante el guardado se guarda después. 409 y "¿Fue una venta?" como hoy. `Confirmacion` para borrar la prenda, una foto, y un talle y color. Cubre CA-36 y CA-44 a CA-47.
+  - **Diseño:** `P-prenda`, `P-prenda-completa`, `P-creada`.
+  - **Cómo se prueba:** specs con reloj falso: cinco toques son un pedido; salir guarda; toque durante el guardado; 409; falla sin la pantalla abierta (aviso general); no baja de 0.
+  - **Terminada cuando:** no se pierde ni se duplica ningún cambio de stock.
+
+- [ ] **T14: 📱 Lista y detalle de ventas**
+  - **Archivos:** `features/admin/ventas/lista/`, `features/admin/ventas/detalle/`, `features/admin/ventas/agrupar-por-dia.ts` (nuevo), `ventas-api.ts`, y sus specs.
+  - **Qué hacer:** períodos como pestañas, total del período y ventas por día. Detalle con el total como título, fecha y medio de pago, fotos, y subtotal y precio por unidad cuando hacen falta. Anular con `Confirmacion`. Cubre CA-48 a CA-50.
+  - **Diseño:** `P-ventas`, `P-detalle`.
+  - **Cómo se prueba:** spec de `agruparPorDia` (hoy, ayer, otro año, día cortado por "Ver más") y los de las dos pantallas.
+  - **Terminada cuando:** anular una venta actualiza la lista y el inicio, como hoy.
+
+- [ ] **T15: 📱 Nueva venta**
+  - **Archivos:** `features/admin/ventas/nueva/`, y sus specs. **No se tocan** `venta-en-curso.ts` ni `venta-pendiente.ts`.
+  - **Qué hacer:** el buscador a pantalla completa con `?agregar=1`: el Atrás lo cierra y vuelve a la venta. Líneas con foto, − y +. "Confirmar venta por $ …" en `app-accion-fija`. Se mantienen los avisos, la venta recuperada, "Volver a confirmar" y "Descartar" (con `Confirmacion`). Cubre CA-35 (venta), CA-51 y CA-52.
+  - **Diseño:** `P-venta`, `P-agregar`.
+  - **Cómo se prueba:** todos los specs de la 005 siguen comprobando lo mismo, más: Atrás con el buscador abierto, recargar con `?agregar=1` y la venta bloqueada, que no deja abrir el buscador.
+  - **Terminada cuando:** se registra una venta de dos prendas a 360 px, y otra cortando la conexión al confirmar.
+
+- [ ] **T16: 📱 Listas**
+  - **Archivos:** `app.routes.ts`, `features/admin/listas/` (se borra la pantalla del menú), y sus specs.
+  - **Qué hacer:** `/admin/listas` redirige a `/admin/listas/categorias`; pestañas como links; borrar con `Confirmacion`, y en uso, el aviso con la cantidad. "Listas" queda activa en la barra en las tres. Cubre CA-36, CA-53 y CA-54.
+  - **Diseño:** `P-listas`.
+  - **Cómo se prueba:** specs de las pestañas, la redirección, y borrar en uso y sin usar. `grep -rn "window.confirm" frontend/src` no devuelve nada fuera de los tests.
+  - **Terminada cuando:** las tres listas andan y no queda ningún `window.confirm`.
+
+## Etapa 7: Cierre
+
+- [ ] **T17: Prueba completa, revisión y documentación**
+  - **Qué hacer:**
+    1. Poner la **foto definitiva de la portada**, confirmada por la dueña. Sin ella no se cierra.
+    2. Recorrer los 58 criterios de la spec, a 320, 360, 390, 1024 y 1440 px, y anotar el resultado.
+    3. Probar en un celular de verdad: el teclado de "Buscar", las hojas, el stock y WhatsApp.
+    4. Lighthouse mobile con el build de producción: 90 o más en Performance y Accessibility. Resuelve el pendiente de la 003.
+    5. Terminar la prueba a 360 px que quedó pendiente de la identidad visual: Tab y "Slow 4G".
+    6. `/code-review` de la feature completa y corregir los hallazgos. Ofrecerle al usuario que Antigravity la mire también, porque la implementó Claude Code.
+    7. Actualizar `frontend/AGENTS.md` (piezas nuevas, Gloock y marcos), con permiso del usuario; `specs/constitution.md` si cambió una regla; `MEMORY.md`, `specs/roadmap.md`, esta lista y la memoria de Claude Code.
+  - **Cómo se prueba:** `./mvnw verify`, `npm test` y `npm run build`.
+  - **Terminada cuando:** todo está en verde, documentado y listo para el PR a `develop`.

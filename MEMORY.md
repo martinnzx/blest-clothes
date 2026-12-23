@@ -37,7 +37,26 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
   - **Categorías, Talles y Colores son pestañas de una sola pantalla**, sin el menú intermedio. *Motivo:* un toque menos.
   - **Las confirmaciones (borrar, anular) usan una hoja que sube desde abajo**, en lugar del cartel del navegador (`window.confirm`). *Motivo:* tener el estilo de Blest y quedar al alcance del pulgar.
   - **El detalle de una venta muestra la foto de cada prenda.** Suma un cambio chico en el backend, porque hoy la API no la manda.
-- **La fecha del inicio del panel y la del detalle de una venta no quedan como están en el diseño.** Es lo único que al usuario no le gustó; se corrige antes de la spec. La del detalle es el día en que se hizo la venta, y ese dato se mantiene.
+- **El inicio del panel empieza por "Hoy"** (opción 3 de https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-inicio): el título, la fecha chica y gris al lado, el total del día, la cantidad de ventas y un botón "Nueva venta". En la sección "Ventas" queda solo "Este mes". El encabezado tiene fondo blanco y una línea abajo, y queda fijo al deslizar.
+  *Motivo:* al usuario no le gustaban la fecha suelta ni el botón "Registrar una venta" a todo el ancho, y sin división el logo parecía parte del contenido. Se descartaron una fila única con la fecha y la acción, y un "+" en el centro de la barra.
+- **"Salir" es un ícono (puerta con flecha) en el encabezado, y pregunta antes de salir** con la hoja que sube desde abajo. Va en las pantallas principales del panel: Inicio, Prendas, Ventas y Listas.
+  *Motivo:* el usuario lo eligió entre tres opciones (https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-salir). Se descartaron un menú "Tu cuenta" y un "Salir del panel" al final del inicio.
+- **Todo el panel lleva el encabezado blanco con la línea abajo**, fijo al deslizar, salvo el login, que no tiene encabezado.
+  *Motivo:* es el que el usuario eligió para el inicio, y así todas las pantallas son iguales.
+- **En el detalle de una venta, el total es el título.** La fecha (Jost, 16 px, gris) va debajo, junto con el medio de pago.
+  *Motivo:* al usuario no le gustaba la fecha como título en cursiva, y en una venta lo que más importa es el total.
+- **La spec del rediseño está aprobada** (`specs/rediseno-visual/spec.md`), con sus seis propuestas: el inicio en `/` y el catálogo en `/prendas`; "Catálogo" y "Buscar" en la barra; el WhatsApp de la prenda reemplaza a la barra; solo se marcan las inactivas y las ventas van por día; versión de computadora desde 1024 px; y el encabezado del catálogo sin línea.
+- **El plan del rediseño está aprobado** (`specs/rediseno-visual/plan.md`). Lo principal:
+  - **Un solo pedido para el inicio** (`GET /api/public/inicio`), sin migraciones. *Motivo:* un solo estado de carga y de error, como el dashboard.
+  - **Una foto mediana de 800 px** para el catálogo; la miniatura de 400 px queda para el panel. A las fotos locales se les genera a mano, una sola vez. *Motivo:* con 400 px se verían borrosas, y todavía no hay producción.
+  - **Las hojas usan el `<dialog>` nativo**, y un servicio `Confirmacion` reemplaza a `window.confirm`. *Motivo:* sin librerías, y con el foco y Escape resueltos.
+  - **El stock con − y + se guarda solo a los 1,5 segundos del último toque**, y también al salir. *Motivo:* en iPhone los botones no reciben el foco, así que guardar al salir de la fila no funcionaría.
+  - **Dependencia nueva: `@fontsource/gloock`**, solo para el logo. *Motivo:* es la letra del diseño aprobado, y se sirve desde el propio sitio.
+- **Esta feature la implementa Claude Code**, no Antigravity. Es una excepción pedida por el usuario: los roles de `AGENTS.md` no cambian para las demás.
+- **La portada del catálogo es fija por ahora:** la foto, el título, el texto del link y la categoría van juntos en un solo archivo del frontend. Que la dueña la cambie desde el panel pasa a la **008**, la próxima feature.
+  *Motivo:* es una función nueva (pantalla, tabla y subida de foto) y mezclarla con el cambio visual haría todo más largo de revisar.
+- **Las fotos de las categorías del inicio son automáticas:** la foto principal de la prenda activa más nueva de cada una, con prioridad para las que tienen stock. Se muestran las cuatro categorías con más prendas activas.
+  *Motivo:* la dueña no carga nada extra y se renuevan solas. Se descartó subir una foto por categoría desde Listas.
 - **Los diseños se muestran con fotos reales de Blest.** El usuario autorizó bajar doce de su Instagram para el lienzo privado (https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb). No van al repo.
   *Motivo:* con prendas dibujadas, cualquier diseño parece hecho por IA y no se puede juzgar.
 - **Va como mini feature sin número**, en `feature/rediseno-visual` y `specs/rediseno-visual/`, igual que la identidad visual. No se toca código hasta elegir una dirección y aprobar spec y plan.

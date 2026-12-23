@@ -51,7 +51,7 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 
 **Con la 006, el MVP está completo.** Lo que sigue es cambiar la estética de la app.
 
-**Rediseño visual: el diseño está aprobado, salvo un detalle con las fechas** (rama `feature/rediseno-visual`, sin código ni spec todavía):
+**Rediseño visual: el diseño está cerrado y la spec y el plan, aprobados; las 17 tareas están escritas y falta implementarlas** (rama `feature/rediseno-visual`, sin código todavía):
 - **Por qué:** al usuario la app le resulta muy genérica, con aspecto de hecha por IA. **La paleta de colores se mantiene.**
 - **Dónde verlo:** en un solo lienzo, que se puede usar como prototipo y es la fuente del diseño (los archivos con los que se generó no están en el repo):
   - [catálogo en celular](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-f) ("Versión F");
@@ -74,31 +74,16 @@ Además:
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005 y la 006. Las fotos de prueba son rectángulos rosas: para juzgar un diseño hacen falta fotos parecidas a las reales.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Corregir la fecha en dos pantallas del lienzo.** Es lo único que al usuario no le gustó. Hoy es el título, en Bodoni cursiva:
-   - el [inicio del panel](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#play-P-inicio), "Martes 22 de diciembre" (también está en "Inicio completo");
-   - el [detalle de una venta](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#play-P-detalle), "Lunes 21 de diciembre". Es **el día en que se hizo la venta**: el dato se mantiene.
+1. **Implementar el rediseño, empezando por la T01** de `specs/rediseno-visual/tasks.md`. Lo hace Claude Code, por pedido del usuario para esta feature: una tarea por vez, preguntando antes qué conceptos no conoce y esperando su revisión después de cada una.
+2. Antes de empezar: leer `spec.md`, `plan.md` y `tasks.md` de esa carpeta, y levantar el entorno (ver "Para arrancar el entorno").
 
-   Falta saber qué no le gustó (la letra, el tamaño, el lugar o que esté): preguntárselo antes de cambiarla.
-2. **Escribir `specs/rediseno-visual/spec.md`**, y resolver con el usuario:
-   - **Portada:** de dónde salen la foto y el título (fijos, automáticos con la prenda más nueva, o cargados por la dueña). La API hoy no los tiene.
-   - **Foto de cada categoría:** la API hoy no la tiene. Una opción sin carga extra es la foto de la prenda más nueva de esa categoría.
-   - **Rutas:** hoy la grilla, con sus filtros, está en `/`. La propuesta es `/` para el inicio y `/prendas` para el catálogo, sin romper los links viejos con filtros. `/prendas/:id` no cambia.
-   - **"Buscar" en la barra:** la propuesta es abrir el catálogo con el buscador enfocado.
-   - **Panel:** confirmar que la etiqueta "Activa" desaparece (solo se marca la inactiva) y que las ventas se agrupan por día. En computadora, el panel sigue en una columna angosta.
-   - **Desde qué ancho se ve la versión de computadora:** la propuesta es 1024 px (`lg:` de Tailwind).
-   - **Dos propuestas de Claude Code que el usuario vio y no objetó**, para confirmar: "Catálogo" en la barra en lugar de "Categorías", y que en la prenda el botón de WhatsApp reemplace a la barra.
-3. `plan.md` → `tasks.md`, cada uno aprobado. Tener en cuenta:
-   - Gloock sería una dependencia nueva (`@fontsource/gloock`): justificarla en `MEMORY.md`;
-   - el texto sobre fotos necesita un sombreado que funcione con cualquier foto que suba la dueña;
-   - hay que mover el "Escribinos por WhatsApp" del pie (004) a la barra, con sus tests.
-4. Implementa Antigravity.
-
-**Para preguntarle a la dueña:** qué fotos puede usar en la web. Algunas de su Instagram parecen ser de proveedores o de otras marcas.
+**Para preguntarle a la dueña:** qué fotos puede usar en la web, y cuál va en la portada (vertical). Sin esa foto, el rediseño no se puede cerrar. Algunas de su Instagram parecen ser de proveedores o de otras marcas.
 
 ### Después
-1. **Deploy (Fase 6): el último paso.** Con tiempo, porque el usuario quiere aprender a desplegar. Antes va el límite de intentos de login.
-2. **007, ganancia:** postergada por el usuario, sin fecha.
-3. Los pendientes chicos de abajo, por ejemplo Lighthouse con el build de producción y Prettier.
+1. **008, portada editable desde el panel:** la dueña sube la foto, escribe el título y elige a qué categoría lleva. Es la feature que sigue al rediseño.
+2. **Deploy (Fase 6): el último paso.** Con tiempo, porque el usuario quiere aprender a desplegar. Antes va el límite de intentos de login.
+3. **007, ganancia:** postergada por el usuario, sin fecha.
+4. Los pendientes chicos de abajo, por ejemplo Lighthouse con el build de producción y Prettier.
 
 ### Notas técnicas de la 002 (algunas siguen vigentes para la 005)
 Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
@@ -156,7 +141,8 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ✅ (PR #15, 2026-12-21) |
 | 005 | Registro de ventas | `specs/005-ventas/` | ✅ (PR #16, 2026-12-21) |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ✅ (PR #17, 2026-12-22) |
-| — | **Rediseño visual** (después del MVP): otra estética para el catálogo y el panel, con la misma paleta | `specs/rediseno-visual/` (se crea con la spec) | ⬜ diseño aprobado, falta corregir la fecha en dos pantallas y escribir la spec |
+| — | **Rediseño visual** (después del MVP): otra estética para el catálogo y el panel, con la misma paleta | `specs/rediseno-visual/` | 📝 spec y plan aprobados, 17 tareas por implementar |
+| 008 | **Portada editable** (después del rediseño): foto, título y categoría de la portada, desde el panel | se crea con la spec | ⬜ |
 
 **Hito:** al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
 
