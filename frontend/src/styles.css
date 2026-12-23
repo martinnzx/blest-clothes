@@ -56,12 +56,27 @@
   /* Bodoni solo de 20 px para arriba (la portada y los títulos, en cursiva): en tamaños chicos se pierde */
   --font-serif: 'Bodoni Moda Variable', Georgia, 'Times New Roman', serif;
   --font-logo: 'Gloock', 'Bodoni Moda Variable', Georgia, serif;
+
+  /* Las hojas suben desde abajo (app-hoja) */
+  --animate-subir: subir 0.25s ease-out;
+  @keyframes subir {
+    from {
+      transform: translateY(100%);
+    }
+  }
 }
 
 @layer base {
   html {
     /* Evita que iOS agrande el texto al girar el celular */
     -webkit-text-size-adjust: 100%;
+    /* En la computadora reserva el lugar de la barra de scroll: al abrir una hoja, nada se corre */
+    scrollbar-gutter: stable;
+  }
+
+  /* Con una hoja abierta, la pantalla de atrás queda quieta (CA-55 del rediseño visual) */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   body {

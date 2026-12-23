@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { Auth } from '../../../core/auth/auth';
 import { Aviso } from '../../../shared/ui/aviso';
+import { HojaConfirmacion } from '../../../shared/ui/confirmacion';
 
 /**
  * El "marco" de todas las pantallas del panel: arriba el contenido de la pantalla actual
@@ -14,7 +15,7 @@ import { Aviso } from '../../../shared/ui/aviso';
  */
 @Component({
   selector: 'app-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Aviso],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Aviso, HojaConfirmacion],
   templateUrl: './layout.html',
 })
 export class Layout {

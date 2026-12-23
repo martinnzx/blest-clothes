@@ -15,6 +15,11 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 - **Los botones de ancho completo miden 52 px de alto.**
   *Motivo:* el lienzo usa 48, 52 y 54 según la pantalla; una sola medida evita sumar variantes que casi no se distinguen.
 
+- **La página reserva siempre el lugar de la barra de scroll** (`scrollbar-gutter: stable`, T02).
+  *Motivo:* al abrir una hoja se bloquea el scroll de atrás, y en la computadora la barra desaparecía y corría todo. En el celular no cambia nada.
+- **Si se cambia de pantalla o entra otra pregunta con una confirmación abierta, la respuesta es "no"** (T02).
+  *Motivo:* nunca se borra ni se anula algo sin que la dueña lo haya tocado.
+
 ## 2026-12-22: Se rehace la estética de Blest
 
 - **Con el MVP completo, lo próximo es un rediseño visual de la app.** El orden queda: rediseño → deploy → 007 (ganancia), que el usuario dejó para más adelante.

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { simularDialogo } from '../../../../testing/dialogo-de-prueba';
 import { jwtDePrueba } from '../../../../testing/jwt-de-prueba';
 import { CLAVE_TOKEN } from '../../../core/auth/auth';
 import { Layout } from './layout';
@@ -18,6 +19,8 @@ class VentasFalsa {}
 
 describe('Layout del panel', () => {
   let harness: RouterTestingHarness;
+
+  beforeAll(simularDialogo);
 
   beforeEach(async () => {
     localStorage.clear();

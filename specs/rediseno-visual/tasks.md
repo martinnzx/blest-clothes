@@ -1,6 +1,6 @@
 # Tareas: Rediseño visual
 
-**Estado:** 🔨 en desarrollo, 1 de 17 (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** 🔨 en desarrollo, 2 de 17 (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
@@ -31,12 +31,20 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     - **Hallazgo corregido:** al darle un ancho mínimo, el chip se achicaba en la fila de categorías y los textos se pisaban. Los tests no lo veían; se notó en las capturas.
     - **A la espera de su pantalla:** los títulos siguen sin cursiva, los precios grandes en Bodoni y los botones con flechas de texto. Se cambian de la T07 a la T16.
 
-- [ ] **T02: 💡 Hojas y confirmaciones**
+- [x] **T02: 💡 Hojas y confirmaciones**
   - **Archivos:** `shared/ui/hoja.ts`, `shared/ui/confirmacion.ts` (nuevos), sus specs, `styles.css` y `features/catalogo/grilla/panel-filtros.ts`.
   - **Qué hacer:** `app-hoja` sobre `<dialog>` y `showModal()`: se cierra tocando afuera, con "Volver" o con Escape, y la pantalla de atrás queda quieta (CA-55). Servicio `Confirmacion.preguntar({ titulo, detalle, accion, peligro })`, que devuelve `Promise<boolean>`, y su componente anfitrión. Al cambiar de pantalla responde `false`. El panel de filtros pasa a usar `app-hoja`.
   - **Diseño:** la hoja de `P-detalle` y la de `P-inicio` ("Salir").
   - **Cómo se prueba:** specs: confirmar, cancelar, Escape, tocar afuera, cambiar de ruta y dos preguntas seguidas. Los de filtros siguen pasando (jsdom: ver `grilla.spec.ts` para `showModal`).
   - **Terminada cuando:** los filtros del catálogo abren en la hoja nueva y todo está en verde. Los `window.confirm` se reemplazan en las tareas de cada pantalla.
+  - **Resultado (2026-12-22):** 288 tests de frontend y el build, en verde. Probado en Chrome a 320, 360 y 390 px: Escape, tocar afuera, el Atrás, Tab (nunca llega a la pantalla de atrás), el foco que vuelve al botón "Filtros", la pantalla de atrás quieta y sin animación con "menos movimiento". A 1280 px la hoja va centrada, como antes.
+    - **`app-hoja`:** `abrir()`, `cerrar()` y la salida `cerrada`. El título va adentro, y la hoja recibe su `id`.
+    - **`<app-confirmacion>`** quedó puesto en el marco del panel (`admin/layout`), listo para "Salir" en la T03. Fuera del panel no hay quien muestre la pregunta.
+    - **Variante nueva de `appBoton`:** `peligro-lleno`, el botón rojo que confirma. Los dos botones de la hoja miden lo mismo (en el lienzo, el rojo es un poco más ancho).
+    - **Hallazgo corregido:** el navegador avisa un instante después que la hoja se cerró, y ese aviso contestaba "no" a la pregunta siguiente si llegaba justo. Lo encontró un test.
+    - **Para los tests:** `src/testing/dialogo-de-prueba.ts` (`simularDialogo` y `apretarEscape`) reemplaza al arreglo que estaba en `grilla.spec.ts`.
+    - **Ojo al reemplazar cada `window.confirm`:** no frena el código. Después de la respuesta hay que volver a mirar si la acción sigue teniendo sentido.
+    - Los textos del panel de filtros ("Aplicar", ✕) se cambian en la T08.
 
 ## Etapa 2: Marcos
 

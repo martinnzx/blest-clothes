@@ -1,12 +1,13 @@
 import { Directive, computed, input } from '@angular/core';
 
 /**
- * principal: la acción más importante de la pantalla (una sola). peligro: borrar.
+ * principal: la acción más importante de la pantalla (una sola). peligro: borrar o reintentar.
+ * peligro-lleno: el botón que confirma un borrado, en una hoja.
  * texto: una acción menor, como "Limpiar". icono: un botón de 44 px, sin borde, con un ícono; lleva aria-label.
  * icono-peligro: lo mismo para borrar.
  */
 export type VarianteBoton =
-  'principal' | 'secundario' | 'peligro' | 'texto' | 'icono' | 'icono-peligro';
+  'principal' | 'secundario' | 'peligro' | 'peligro-lleno' | 'texto' | 'icono' | 'icono-peligro';
 export type AnchoBoton = 'normal' | 'completo';
 
 // Las clases van escritas enteras para que Tailwind las encuentre (frontend/AGENTS.md)
@@ -22,6 +23,7 @@ const VARIANTES: Record<VarianteBoton, string> = {
   principal: 'bg-marca px-4 text-blanco hover:bg-marca-oscura active:bg-marca-oscura',
   secundario: 'border border-marca px-4 text-marca hover:bg-borde/50 active:bg-borde/50',
   peligro: 'border border-error px-4 text-error hover:bg-error-suave active:bg-error-suave',
+  'peligro-lleno': 'bg-error px-4 text-blanco hover:bg-error/90 active:bg-error/90',
   texto: 'px-3 text-marca underline underline-offset-4 hover:text-marca-oscura',
   icono: 'min-w-11 text-tinta hover:bg-borde/50 active:bg-borde/50',
   'icono-peligro':

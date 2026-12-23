@@ -1,7 +1,8 @@
-import { Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
+import { Component, input, output, signal, viewChild } from '@angular/core';
 
 import { Boton } from '../../../shared/ui/boton';
 import { Chip } from '../../../shared/ui/chip';
+import { Hoja } from '../../../shared/ui/hoja';
 import { ColorOpcion, Opcion } from '../catalogo-api';
 import { CirculoColor } from '../circulo-color';
 
@@ -12,25 +13,17 @@ export interface EleccionFiltros {
 }
 
 /**
- * El panel de talles y colores (CA-7, CA-8): sube desde abajo, al alcance del pulgar.
- *
- * Es un <dialog> nativo abierto con showModal(): el navegador ya pone el fondo oscuro (::backdrop),
- * deja el foco adentro mientras está abierto, lo cierra con Escape y devuelve el foco al botón que
- * lo abrió. Sin librerías.
+ * El panel de talles y colores (CA-7, CA-8), en una hoja que sube desde abajo.
  *
  * Lo que se toca adentro es un borrador: recién "Aplicar" lo manda a la grilla (y a la URL). Cerrar
- * con ✕ o Escape lo descarta.
+ * con ✕, con Escape o tocando afuera lo descarta.
  */
 @Component({
   selector: 'app-panel-filtros',
-  imports: [Boton, Chip, CirculoColor],
+  imports: [Boton, Chip, CirculoColor, Hoja],
   template: `
-    <dialog
-      #dialogo
-      aria-labelledby="titulo-filtros"
-      class="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-2xl bg-superficie text-tinta backdrop:bg-tinta/50 sm:m-auto sm:max-w-md sm:rounded-2xl"
-    >
-      <div class="flex flex-col gap-5 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <app-hoja titulo="titulo-filtros">
+      <div class="flex flex-col gap-5">
         <div class="flex items-center justify-between">
           <h2 id="titulo-filtros" class="font-serif text-2xl font-medium">Filtros</h2>
           <button appBoton variante="icono" type="button" aria-label="Cerrar" (click)="cerrar()">
@@ -81,7 +74,7 @@ export interface EleccionFiltros {
           <button appBoton type="button" class="flex-1" (click)="confirmar()">Aplicar</button>
         </div>
       </div>
-    </dialog>
+    </app-hoja>
   `,
 })
 export class PanelFiltros {
@@ -92,7 +85,7 @@ export class PanelFiltros {
   readonly colorIds = input.required<number[]>();
   readonly aplicar = output<EleccionFiltros>();
 
-  private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
+  private readonly hoja = viewChild.required(Hoja);
   protected readonly borradorTalles = signal<number[]>([]);
   protected readonly borradorColores = signal<number[]>([]);
 
@@ -100,11 +93,11 @@ export class PanelFiltros {
   abrir(): void {
     this.borradorTalles.set([...this.talleIds()]);
     this.borradorColores.set([...this.colorIds()]);
-    this.dialogo().nativeElement.showModal();
+    this.hoja().abrir();
   }
 
   protected cerrar(): void {
-    this.dialogo().nativeElement.close();
+    this.hoja().cerrar();
   }
 
   protected alternarTalle(id: number): void {

@@ -8,6 +8,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { simularDialogo } from '../../../../testing/dialogo-de-prueba';
 import { Pagina } from '../../../core/api/pagina';
 import { FiltrosDisponibles, TarjetaCatalogo } from '../catalogo-api';
 import { Grilla } from './grilla';
@@ -63,17 +64,7 @@ describe('Grilla del catálogo', () => {
   const estable = () => harness.fixture.whenStable();
   const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  beforeAll(() => {
-    // jsdom (el navegador de los tests) no implementa showModal ni close del <dialog>; los navegadores
-    // de verdad sí. Este reemplazo mínimo solo abre y cierra, que es lo que miran los tests.
-    const proto = HTMLDialogElement.prototype as Partial<HTMLDialogElement>;
-    proto.showModal ??= function (this: HTMLDialogElement) {
-      this.open = true;
-    };
-    proto.close ??= function (this: HTMLDialogElement) {
-      this.open = false;
-    };
-  });
+  beforeAll(simularDialogo);
 
   beforeEach(() => {
     TestBed.configureTestingModule({

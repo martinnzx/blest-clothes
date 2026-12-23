@@ -51,7 +51,7 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 
 **Con la 006, el MVP está completo.** Lo que sigue es cambiar la estética de la app.
 
-**Rediseño visual: en desarrollo, 1 de 17 tareas** (rama `feature/rediseno-visual`, sin PR todavía). El diseño, la spec y el plan están aprobados. La **T01** (piezas comunes: logo en Gloock, íconos, pestañas y estilos base) está terminada; las pantallas siguen siendo las viejas, con el logo, los botones y los campos nuevos:
+**Rediseño visual: en desarrollo, 2 de 17 tareas** (rama `feature/rediseno-visual`, sin PR todavía). El diseño, la spec y el plan están aprobados. La **etapa 1** (piezas comunes) está terminada: logo en Gloock, íconos, pestañas y estilos base (T01), y las hojas y confirmaciones (T02). Las pantallas siguen siendo las viejas, con el logo, los botones y los campos nuevos:
 - **Por qué:** al usuario la app le resulta muy genérica, con aspecto de hecha por IA. **La paleta de colores se mantiene.**
 - **Dónde verlo:** en un solo lienzo, que se puede usar como prototipo y es la fuente del diseño (los archivos con los que se generó no están en el repo):
   - [catálogo en celular](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-f) ("Versión F");
@@ -69,12 +69,12 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 - **Lo que se descartó:** las direcciones A, B y C (primera ronda), D y E (segunda), y la barra bordó, clara o chocolate. Los motivos están en `MEMORY.md` (2026-12-22).
 
 Además:
-- **Tests:** 291 de backend (al cerrar la 006) y 274 de frontend (al cerrar la T01 del rediseño), en verde.
-- **Git:** `develop` está al día con el PR #17. `feature/rediseno-visual` sale de ahí y tiene la documentación y la T01. `develop` todavía no se pasó a `main`.
+- **Tests:** 291 de backend (al cerrar la 006) y 288 de frontend (al cerrar la T02 del rediseño), en verde.
+- **Git:** `develop` está al día con el PR #17. `feature/rediseno-visual` sale de ahí y tiene la documentación, la T01 y la T02. `develop` todavía no se pasó a `main`.
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005 y la 006. Las fotos de prueba son rectángulos rosas: para juzgar un diseño hacen falta fotos parecidas a las reales.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Seguir el rediseño por la T02** (hojas y confirmaciones) de `specs/rediseno-visual/tasks.md`. Lo hace Claude Code, por pedido del usuario para esta feature: una tarea por vez, sin explicar los conceptos antes, con un resumen breve y un commit al terminar cada una.
+1. **Seguir el rediseño por la T03** (encabezados, barras y acción fija) de `specs/rediseno-visual/tasks.md`. Lo hace Claude Code, por pedido del usuario para esta feature: una tarea por vez, sin explicar los conceptos antes, con un resumen breve y un commit al terminar cada una.
 2. Antes de empezar: leer `spec.md`, `plan.md` y `tasks.md` de esa carpeta, y levantar el entorno (ver "Para arrancar el entorno").
 
 **Para preguntarle a la dueña:** qué fotos puede usar en la web, y cuál va en la portada (vertical). Sin esa foto, el rediseño no se puede cerrar. Algunas de su Instagram parecen ser de proveedores o de otras marcas.
