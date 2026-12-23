@@ -24,6 +24,20 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
   *Motivo:* con dos botones de WhatsApp a la vista, la clienta podría usar el general y mandar el mensaje sin la prenda, el talle ni el color.
 - **El catálogo no lleva pie de página ni fondos rosas.** El "Escribinos por WhatsApp" del pie (004) pasa a la barra de abajo. La cinta "Envíos a todo el país. Comprás por WhatsApp" se queda arriba del inicio.
   *Motivo:* al usuario no le gustaron el contenido del pie ni esos colores; el mensaje de la cinta sí le sirve.
+- **El diseño del panel en el celular está aprobado** (https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-panel): es el catálogo visto desde adentro, con las mismas fotos, letras y barra negra, y sin cajas con borde. El usuario aceptó estos cambios sobre lo que ya había:
+  - **"Salir" pasa de la barra al encabezado**, y la barra queda con Inicio, Prendas, Ventas y Listas (cambia CA-2 y CA-3 de la 006). *Motivo:* no tocarlo sin querer y tener la misma barra de cuatro que el catálogo.
+  - **En "Nueva venta", "Confirmar venta por $ …" reemplaza a la barra.** *Motivo:* es la única acción de esa pantalla, y se ve el total antes de confirmar.
+  - **En "Para reponer", cada prenda muestra hasta dos talles y "y N más"**; "Ver las N" abre todas con el detalle completo (cambia CA-4 y CA-6 de la 006). *Motivo:* son fotos que se deslizan, y una prenda agotada en todos sus talles estiraría la fila.
+  - **En una prenda, el orden es fotos, visibilidad, stock y datos**, con el stock agrupado por color y botones − y +. *Motivo:* el stock es lo que más se toca, y a esa pantalla se llega desde las alertas.
+- **El catálogo en computadora está aprobado** (https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-compu). La barra de abajo no se muestra y sus cuatro destinos pasan al encabezado; los filtros quedan a la vista, a la izquierda; la portada va al lado de las categorías, y en la prenda el encabezado no lleva WhatsApp.
+  *Motivo:* las fotos de Blest son verticales y a todo el ancho cortarían la prenda. En la prenda queda un solo WhatsApp, el que lleva la prenda, el talle y el color.
+- **Se dibujan todas las pantallas del panel antes de la spec**, también Listas, "Nueva prenda", el detalle de una venta y el login.
+  *Motivo:* Antigravity implementa desde los archivos, y lo que no está dibujado lo tendría que improvisar.
+- **Listas, "Nueva prenda", la prenda recién creada, el detalle de una venta y el login también están aprobados**, con estos cambios:
+  - **Categorías, Talles y Colores son pestañas de una sola pantalla**, sin el menú intermedio. *Motivo:* un toque menos.
+  - **Las confirmaciones (borrar, anular) usan una hoja que sube desde abajo**, en lugar del cartel del navegador (`window.confirm`). *Motivo:* tener el estilo de Blest y quedar al alcance del pulgar.
+  - **El detalle de una venta muestra la foto de cada prenda.** Suma un cambio chico en el backend, porque hoy la API no la manda.
+- **La fecha del inicio del panel y la del detalle de una venta no quedan como están en el diseño.** Es lo único que al usuario no le gustó; se corrige antes de la spec. La del detalle es el día en que se hizo la venta, y ese dato se mantiene.
 - **Los diseños se muestran con fotos reales de Blest.** El usuario autorizó bajar doce de su Instagram para el lienzo privado (https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb). No van al repo.
   *Motivo:* con prendas dibujadas, cualquier diseño parece hecho por IA y no se puede juzgar.
 - **Va como mini feature sin número**, en `feature/rediseno-visual` y `specs/rediseno-visual/`, igual que la identidad visual. No se toca código hasta elegir una dirección y aprobar spec y plan.

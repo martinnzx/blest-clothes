@@ -51,11 +51,14 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 
 **Con la 006, el MVP está completo.** Lo que sigue es cambiar la estética de la app.
 
-**Rediseño visual, con la dirección elegida: la versión F** (rama `feature/rediseno-visual`, sin código ni spec todavía):
+**Rediseño visual: el diseño está aprobado, salvo un detalle con las fechas** (rama `feature/rediseno-visual`, sin código ni spec todavía):
 - **Por qué:** al usuario la app le resulta muy genérica, con aspecto de hecha por IA. **La paleta de colores se mantiene.**
-- **Dónde verla:** [lienzo, página "Versión F"](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-f). Se puede usar como un prototipo. El lienzo es la fuente del diseño: los archivos con los que se generó no están en el repo.
+- **Dónde verlo:** en un solo lienzo, que se puede usar como prototipo y es la fuente del diseño (los archivos con los que se generó no están en el repo):
+  - [catálogo en celular](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-f) ("Versión F");
+  - [catálogo en computadora](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-compu);
+  - [panel en el celular](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-panel), con todas sus pantallas.
 - **Referencias del usuario:** [Enbabia](https://www.enbabiabsas.com.ar/) (la que más le gustó, sobre todo el catálogo), [Cataleia](https://cataleia.com.ar/), [Lioness](https://lionessfashion.com/) y [Oh Polly](https://www.ohpolly.com/es). En las cuatro, la foto hace el diseño y el resto es neutro.
-- **Cómo es, a 390 px:**
+- **Cómo es el catálogo, a 390 px** (los cambios del panel y de computadora están en `MEMORY.md`, 2026-12-22):
   - **Inicio:** cinta casi negra ("Envíos a todo el país. Comprás por WhatsApp"), logo, foto de portada con título, cuatro categorías con foto, "Recién llegadas" (se desliza) y "Ver todo el catálogo".
   - **Catálogo:** buscador, categorías como pestañas, Ordenar, Filtrar (se abre como una hoja desde abajo) y grilla de 2 columnas.
   - **Prenda:** fotos que se deslizan, con el borde de la siguiente a la vista y puntitos; nombre, precio, color, talle, aviso de última unidad, descripción y envíos.
@@ -71,12 +74,18 @@ Además:
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005 y la 006. Las fotos de prueba son rectángulos rosas: para juzgar un diseño hacen falta fotos parecidas a las reales.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Diseñar lo que falta, en el mismo lienzo y con el estilo de la F:** el panel admin en celular (inicio, prendas y venta como mínimo) y la versión de computadora del catálogo. El usuario los revisa.
+1. **Corregir la fecha en dos pantallas del lienzo.** Es lo único que al usuario no le gustó. Hoy es el título, en Bodoni cursiva:
+   - el [inicio del panel](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#play-P-inicio), "Martes 22 de diciembre" (también está en "Inicio completo");
+   - el [detalle de una venta](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#play-P-detalle), "Lunes 21 de diciembre". Es **el día en que se hizo la venta**: el dato se mantiene.
+
+   Falta saber qué no le gustó (la letra, el tamaño, el lugar o que esté): preguntárselo antes de cambiarla.
 2. **Escribir `specs/rediseno-visual/spec.md`**, y resolver con el usuario:
    - **Portada:** de dónde salen la foto y el título (fijos, automáticos con la prenda más nueva, o cargados por la dueña). La API hoy no los tiene.
    - **Foto de cada categoría:** la API hoy no la tiene. Una opción sin carga extra es la foto de la prenda más nueva de esa categoría.
    - **Rutas:** hoy la grilla, con sus filtros, está en `/`. La propuesta es `/` para el inicio y `/prendas` para el catálogo, sin romper los links viejos con filtros. `/prendas/:id` no cambia.
    - **"Buscar" en la barra:** la propuesta es abrir el catálogo con el buscador enfocado.
+   - **Panel:** confirmar que la etiqueta "Activa" desaparece (solo se marca la inactiva) y que las ventas se agrupan por día. En computadora, el panel sigue en una columna angosta.
+   - **Desde qué ancho se ve la versión de computadora:** la propuesta es 1024 px (`lg:` de Tailwind).
    - **Dos propuestas de Claude Code que el usuario vio y no objetó**, para confirmar: "Catálogo" en la barra en lugar de "Categorías", y que en la prenda el botón de WhatsApp reemplace a la barra.
 3. `plan.md` → `tasks.md`, cada uno aprobado. Tener en cuenta:
    - Gloock sería una dependencia nueva (`@fontsource/gloock`): justificarla en `MEMORY.md`;
@@ -147,7 +156,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ✅ (PR #15, 2026-12-21) |
 | 005 | Registro de ventas | `specs/005-ventas/` | ✅ (PR #16, 2026-12-21) |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ✅ (PR #17, 2026-12-22) |
-| — | **Rediseño visual** (después del MVP): otra estética para el catálogo y el panel, con la misma paleta | `specs/rediseno-visual/` (se crea con la spec) | ⬜ dirección elegida (versión F), falta la spec |
+| — | **Rediseño visual** (después del MVP): otra estética para el catálogo y el panel, con la misma paleta | `specs/rediseno-visual/` (se crea con la spec) | ⬜ diseño aprobado, falta corregir la fecha en dos pantallas y escribir la spec |
 
 **Hito:** al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
 
