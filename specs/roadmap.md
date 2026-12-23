@@ -51,7 +51,7 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 
 **Con la 006, el MVP está completo.** Lo que sigue es cambiar la estética de la app.
 
-**Rediseño visual: en desarrollo, 16 de 17 tareas** (rama `feature/rediseno-visual`, sin PR todavía). El diseño, la spec y el plan están aprobados. La **etapa 1** (piezas comunes) está terminada: logo en Gloock, íconos, pestañas y estilos base (T01), y las hojas y confirmaciones (T02). La **etapa 2** (marcos) también: encabezados, barra negra de cuatro, "Salir" con confirmación y el login con su estilo final (T03). La **etapa 3** (backend) también: foto mediana de 800 px (T04), `GET /api/public/inicio` (T05) y la foto en cada línea de una venta (T06). La **etapa 4** (clientas en el celular) también: el inicio nuevo y los links viejos (T07), el catálogo (T08) y la prenda (T09). La **etapa 5** (catálogo desde 1024 px) también (T10). La **etapa 6** (panel) también: el inicio (T11), la lista de prendas y "Nueva prenda" (T12), la prenda con el stock que se guarda solo (T13), las ventas por día y su detalle (T14), "Nueva venta" con el buscador a pantalla completa (T15) y las listas en pestañas (T16). **Falta la T17**, el cierre:
+**Rediseño visual: en desarrollo, 16 de 17 tareas** (rama `feature/rediseno-visual`, sin PR todavía). El diseño, la spec y el plan están aprobados. La **etapa 1** (piezas comunes) está terminada: logo en Gloock, íconos, pestañas y estilos base (T01), y las hojas y confirmaciones (T02). La **etapa 2** (marcos) también: encabezados, barra negra de cuatro, "Salir" con confirmación y el login con su estilo final (T03). La **etapa 3** (backend) también: foto mediana de 800 px (T04), `GET /api/public/inicio` (T05) y la foto en cada línea de una venta (T06). La **etapa 4** (clientas en el celular) también: el inicio nuevo y los links viejos (T07), el catálogo (T08) y la prenda (T09). La **etapa 5** (catálogo desde 1024 px) también (T10). La **etapa 6** (panel) también: el inicio (T11), la lista de prendas y "Nueva prenda" (T12), la prenda con el stock que se guarda solo (T13), las ventas por día y su detalle (T14), "Nueva venta" con el buscador a pantalla completa (T15) y las listas en pestañas (T16). **La T17, el cierre, está en curso**: pruebas en Chrome, Lighthouse y `/code-review` hechos, con los hallazgos corregidos. Falta la prueba manual, la foto de la portada y el PR:
 - **Por qué:** al usuario la app le resulta muy genérica, con aspecto de hecha por IA. **La paleta de colores se mantiene.**
 - **Dónde verlo:** en un solo lienzo, que se puede usar como prototipo y es la fuente del diseño (los archivos con los que se generó no están en el repo):
   - [catálogo en celular](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-f) ("Versión F");
@@ -69,14 +69,16 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 - **Lo que se descartó:** las direcciones A, B y C (primera ronda), D y E (segunda), y la barra bordó, clara o chocolate. Los motivos están en `MEMORY.md` (2026-12-22).
 
 Además:
-- **Tests:** 299 de backend (al cerrar la T06 del rediseño) y 367 de frontend (al cerrar la T16 del rediseño), en verde.
-- **Git:** `develop` está al día con el PR #17. `feature/rediseno-visual` sale de ahí y tiene la documentación y las tareas terminadas. `develop` todavía no se pasó a `main`.
+- **Tests:** 299 de backend (al cerrar la T06 del rediseño) y 373 de frontend (durante la T17), en verde.
+- **Git:** `develop` está al día con el PR #17. `feature/rediseno-visual` sale de ahí y tiene la documentación, las tareas terminadas y los arreglos de la T17. **Los commits del 2026-12-23 de la T17 están solo en la compu: falta subirlos** (`git push`). `develop` todavía no se pasó a `main`.
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005, la 006 y el rediseño (las 11 y 12, anuladas). Las fotos de prueba son rectángulos rosas: para juzgar un diseño hacen falta fotos parecidas a las reales.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Que el usuario mire el panel nuevo** desde el celular y diga qué corregir.
-2. **Hacer la T17** (`specs/rediseno-visual/tasks.md`), el cierre del rediseño: recorrer los 58 criterios, probar en un celular de verdad, Lighthouse, `/code-review` de la feature completa y el PR a `develop`. **Necesita la foto definitiva de la portada**, confirmada por la dueña.
-3. En la T17 también se actualiza `frontend/AGENTS.md`, con permiso del usuario: las piezas nuevas de `shared/ui/` están anotadas en el resultado de cada tarea.
+1. **La prueba manual, guiada por Claude Code** (lo pidió el usuario): un bloque por vez, con la "Guía de la prueba manual" de la T17 (`specs/rediseno-visual/tasks.md`). Ahí está cómo levantar todo para entrar desde el celular. El primer bloque es mirar el panel nuevo, que el usuario todavía no revisó, y decir qué corregir.
+2. **Terminar la T17.** Ya están las pruebas en Chrome, Lighthouse, `impeccable`, `frontend/AGENTS.md` y el `/code-review`, con sus 3 hallazgos corregidos. Después de la prueba manual quedan:
+   - ofrecerle al usuario que Antigravity mire el código, porque lo escribió y lo revisó Claude Code;
+   - **la foto definitiva de la portada**, confirmada por la dueña, y repetir con ella el Lighthouse del inicio;
+   - el PR a `develop`.
 
 **Para preguntarle a la dueña:** qué fotos puede usar en la web, y cuál va en la portada (vertical). Sin esa foto, el rediseño no se puede cerrar. Algunas de su Instagram parecen ser de proveedores o de otras marcas.
 
@@ -84,7 +86,7 @@ Además:
 1. **008, portada editable desde el panel:** la dueña sube la foto, escribe el título y elige a qué categoría lleva. Es la feature que sigue al rediseño.
 2. **Deploy (Fase 6): el último paso.** Con tiempo, porque el usuario quiere aprender a desplegar. Antes va el límite de intentos de login.
 3. **007, ganancia:** postergada por el usuario, sin fecha.
-4. Los pendientes chicos de abajo, por ejemplo Lighthouse con el build de producción y Prettier.
+4. Los pendientes chicos de abajo, por ejemplo Prettier.
 
 ### Notas técnicas de la 002 (algunas siguen vigentes para la 005)
 Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
@@ -110,11 +112,11 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 - [ ] `backend/AGENTS.md`: avisar que si se cambia `DB_PASSWORD` en el `.env`, Spring sigue usando el default `blest` de `application-dev.yml` y no conecta.
 - [ ] `frontend/AGENTS.md`: aclarar que la regla "no usar `@apply`" es para componentes; en los estilos base de `styles.css` (`body`) está permitido.
 - [ ] Prettier está en el proyecto (`.prettierrc`) pero nadie lo corre: `npx prettier --check "src/**/*.{ts,html}"` marca archivos viejos (`login.html`, `main.ts`, `index.html`). Los archivos de la 002 sí están formateados. Decidir si se suma al CI o un script `npm run format`.
-- [ ] **Identidad visual: terminar la prueba manual a 360 px** (la T09 quedó parcial). Revisar con DevTools a 360 px que ninguna pantalla del panel tenga scroll horizontal, que el foco se vea al recorrer con Tab, y que con "Slow 4G" el texto aparezca con la fuente de respaldo mientras cargan las fuentes. Postergada el 2026-12-18. Conviene hacerla con la prueba manual del rediseño visual, que va a cambiar estas pantallas.
-- [ ] **Lighthouse de la 003 con el build de producción** (`npm run build` y servir `dist/`): con `npm start` dio Performance 60 (sin minificar). La meta es ≥ 90 (constitution §7).
+- [x] (Hecha el 2026-12-23, en la T17 del rediseño.) **Identidad visual: terminar la prueba manual a 360 px** (la T09 quedó parcial). Revisar con DevTools a 360 px que ninguna pantalla del panel tenga scroll horizontal, que el foco se vea al recorrer con Tab, y que con "Slow 4G" el texto aparezca con la fuente de respaldo mientras cargan las fuentes. Postergada el 2026-12-18. Conviene hacerla con la prueba manual del rediseño visual, que va a cambiar estas pantallas.
+- [x] (Hecho el 2026-12-23, en la T17 del rediseño: 96 o más.) **Lighthouse de la 003 con el build de producción** (`npm run build` y servir `dist/`): con `npm start` dio Performance 60 (sin minificar). La meta es ≥ 90 (constitution §7).
 - [ ] Reemplazar `public/favicon.ico` (es el de Angular; hoy es solo el respaldo del `favicon.svg`) cuando haya un logo definitivo.
 - [ ] Los tests del backend escriben fotos en `backend/data/fotos`, la carpeta de desarrollo, y dejan 3 sueltas por corrida: usar una carpeta temporal en los tests.
-- [ ] **Pasar `impeccable detect` por las pantallas del rediseño** del catálogo (T01 a T10). El usuario pidió que las skills de diseño se usen de verdad. En el panel (T11 a T16) ya se corrió: marca el fondo crema, que es la paleta de Blest, y la primera foto pegada al borde en una prenda, que es así en el lienzo. A más tardar, en la T17.
+- [x] (Hecho el 2026-12-23: solo marca rasgos del diseño aprobado.) **Pasar `impeccable detect` por las pantallas del rediseño** del catálogo (T01 a T10). El usuario pidió que las skills de diseño se usen de verdad. En el panel (T11 a T16) ya se corrió: marca el fondo crema, que es la paleta de Blest, y la primera foto pegada al borde en una prenda, que es así en el lienzo. A más tardar, en la T17.
 - Apuntes pendientes, para cuando se usen: signals en detalle, `@if`/`@for` y rutas lazy con guards.
 
 ### Para arrancar el entorno

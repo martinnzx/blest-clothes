@@ -24,9 +24,16 @@ src/app/
 ```
 - Las pantallas no usan `HttpClient` directo: cada feature tiene su `*-api.ts` (`DashboardApi`, `ListasApi`, `PrendasApi`).
 - Los errores del backend se muestran con `core/api/errores.ts`: `mensajeDeError` (el `detail` de los 4xx, o un mensaje genérico) y `erroresPorCampo` (los `errores` de un 400, para marcar cada campo).
-- Ayudantes de los tests en `src/testing/`: `jwtDePrueba`, `prendaDePrueba` (admin) y `prendaCatalogo` / `variante` (catálogo público).
-- `shared/precio.ts`: `formatearPrecio` ("$ 18.000"), común al panel y al catálogo.
-- jsdom no implementa `showModal()` ni `close()` del `<dialog>`: el test que lo abra los reemplaza en un `beforeAll` (ver `grilla.spec.ts`). El código de producción usa los nativos.
+- Ayudantes de los tests en `src/testing/`: `jwtDePrueba`, `prendaDePrueba` (admin), `prendaCatalogo` / `variante` (catálogo público) y `simularDialogo` / `apretarEscape` (hojas).
+- En `shared/`: `formatearPrecio` ("$ 18.000"), las fechas en hora de Argentina (`fecha.ts`), `idDeUrl` y `esperarNavegacion` (para un buscador que escribe en la URL: no cancela un cambio de pantalla en curso).
+- jsdom no implementa `showModal()` ni `close()` del `<dialog>`: el test que abra una hoja llama a `simularDialogo` en un `beforeAll`. El código de producción usa los nativos.
+- **Los filtros, el período y las pestañas viven en la URL**, así recargar o volver los conserva.
+
+## Marcos
+`catalogo/layout` y `admin/layout` ponen el encabezado y la barra de abajo; las pantallas no los dibujan. Cada ruta les dice qué mostrar en su `data` (`app.routes.ts`): `MarcoCatalogo` (cinta, sin WhatsApp) y `EncabezadoPanel` (flecha para volver, título).
+- El marco del panel no pone márgenes: los pone cada pantalla, porque las fotos llegan al borde.
+- El catálogo cambia a la versión de computadora en `lg:` (1024 px). El panel sigue en una columna angosta.
+- Si cambia el alto del encabezado o de la barra, hay que revisar el `scroll-padding` de `styles.css`: evita que lo enfocado con Tab quede tapado.
 
 ## Tailwind v4
 - La configuración es CSS-first: el tema está en `src/styles.css` (`@theme`). **No existe `tailwind.config.js`.**
@@ -39,17 +46,34 @@ src/app/
   - estados: `error`, `exito` y `alerta`, cada uno con su `-suave`.
   
   El contraste de cada combinación está anotado en `styles.css`.
-- Fuentes: `font-sans` (Jost, la de siempre) y `font-serif` (Bodoni Moda, solo de 20 px para arriba: logo, títulos y precios grandes).
+- Fuentes:
+  - `font-sans` (Jost): todo, incluidos los nombres de las prendas y los precios;
+  - `font-serif` (Bodoni Moda, en cursiva): la portada y los títulos, solo de 20 px para arriba;
+  - `font-logo` (Gloock): solo el logo, con `<app-logo>`.
+- Texto sobre una foto: `sombra-portada` o `sombra-categoria`, que aseguran el contraste aunque la foto sea blanca.
 - Primero se escriben las clases sin prefijo (celular) y después las mejoras con `sm:`, `md:`, `lg:`.
 - Nunca armar nombres de clase concatenando strings: Tailwind no los detecta.
 - Si un bloque de clases se repite, se extrae un componente en `shared/ui/` (no usar `@apply`).
 - **Componentes base de `shared/ui/`:** van como atributos sobre los elementos nativos, para que sigan siendo botones, inputs y enlaces de verdad:
-  - `<button appBoton>` y `<a appBoton>`, con `variante` (`principal`, `secundario`, `peligro`, `texto` o `icono`) y `ancho`;
+  - `<button appBoton>` y `<a appBoton>`, con `variante` (`principal`, `secundario`, `peligro`, `peligro-lleno`, `texto`, `icono` o `icono-peligro`) y `ancho`;
   - `<input appEntrada>`, que también sirve para `select` y `textarea`;
   - `<button appChip [seleccionado] [tachado]>` (tachado: deshabilitado y tachado, para un talle sin stock);
   - `<app-campo etiqueta para [error]>`, que envuelve al control;
-  - `<app-miniatura [url]>`, la foto cuadrada de 80 px de una prenda, o "Sin foto" si es `null`;
+  - `<button appPestana [seleccionada]>` y `<a appPestana>`, dentro de una fila con `[appFilaDePestanas]`, que deja la elegida a la vista;
+  - `<h1 appTitulo>` y `<h2 appTitulo="seccion">`, los títulos del panel;
+  - `<input type="color" appMuestra>`.
+
+  Y estos componentes:
+  - `<app-miniatura [url] tamanio>`, la foto vertical de una prenda (`chica`, `grande` o `completa`), o un lugar neutro si es `null`;
+  - `<app-icono nombre>`, siempre decorativo: el botón que solo tiene un ícono lleva `aria-label`;
+  - `<app-contador>`, un número con − y +; `<app-pesos>`, la caja de un importe;
+  - `<app-accion-fija>`, el botón principal fijo abajo. Mientras existe, el marco saca la barra. Va al final de la pantalla;
+  - `<app-hoja>`, una hoja que sube desde abajo;
+  - `<app-fallo (reintentar)>`, el error de carga de una pantalla del panel;
   - `<app-logo>`.
+
+  El ejemplo de uso está en el comentario de cada uno.
   
   Una pantalla nueva los usa, no repite las clases.
+- **Para confirmar algo en el panel:** `await Confirmacion.preguntar(...)`, nunca `window.confirm`. No frena el código: después del `await` hay que volver a leer los datos, que pueden haber cambiado. Para avisar que algo se guardó, `Avisos.mostrar(...)`.
 - **A un componente base solo se le suman clases de ubicación** (`self-start`, `flex-1`, `mt-4`, `w-full`), nunca clases que compitan con las suyas (`px-*`, `min-h-*`, `text-*`, `bg-*`). Cuando dos clases tocan la misma propiedad, gana la que Tailwind generó después en el CSS, y ese orden no es confiable. Si hace falta otro aspecto, se agrega una variante al componente, como pasó con `icono`.

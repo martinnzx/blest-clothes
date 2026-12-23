@@ -35,6 +35,15 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 - **Al filtrar, el catálogo no vuelve arriba** (T10). En la computadora los filtros se aplican en el momento, desde una columna a la izquierda.
   *Motivo:* si la página saltara con cada toque, se perderían de vista los colores que se están eligiendo.
 
+Etapa 7, el cierre (2026-12-23):
+
+- **Un stock sin guardar siempre viaja con el número que la dueña vio al cambiarlo**, aunque la pantalla ya haya traído uno más nuevo de los otros talles (code review de la T17).
+  *Motivo:* ese número es el que le permite al backend darse cuenta de que hubo una venta en el medio. Con el nuevo, lo escrito antes de la venta la pisaba.
+- **Lo que se escribe en un buscador espera si se está yendo a otra pantalla** (`shared/esperar-navegacion.ts`), y cambiar solo los filtros de la URL ya no cierra una confirmación abierta.
+  *Motivo:* con una conexión lenta, la búsqueda cancelaba el cambio de pantalla y el toque se perdía.
+- **La página reserva el alto del encabezado y de la barra al enfocar algo** (`scroll-padding`, en `styles.css`).
+  *Motivo:* al recorrer con Tab, lo enfocado quedaba escondido detrás de la barra de abajo. Ni los tests ni Lighthouse lo detectan.
+
 Etapa 6, el panel (2026-12-23):
 
 - **El marco del panel no pone márgenes: los pone cada pantalla** (T11).

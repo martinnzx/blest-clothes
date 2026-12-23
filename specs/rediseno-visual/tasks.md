@@ -1,6 +1,6 @@
 # Tareas: Rediseño visual
 
-**Estado:** 🔨 en desarrollo, 16 de 17 (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** 🔨 en desarrollo, 16 de 17, con la T17 en curso (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
@@ -240,3 +240,40 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     7. Actualizar `frontend/AGENTS.md` (piezas nuevas, Gloock y marcos), con permiso del usuario; `specs/constitution.md` si cambió una regla; `MEMORY.md`, `specs/roadmap.md`, esta lista y la memoria de Claude Code.
   - **Cómo se prueba:** `./mvnw verify`, `npm test` y `npm run build`.
   - **Terminada cuando:** todo está en verde, documentado y listo para el PR a `develop`.
+  - **Avance (2026-12-23), sin cerrar.** 299 tests de backend y 373 de frontend (6 más), y el build, en verde.
+    - [x] **Pantallas** (paso 2): todas a 320, 360, 390, 1024 y 1440 px, sin scroll horizontal, textos cortados ni objetivos de menos de 44 px.
+    - [x] **Comportamiento** (paso 2): unos 40 casos en Chrome, con el build de producción: links viejos, volver con su scroll, hojas, errores y reintentos, stock y "Nueva venta". Los criterios que dependen de la vista (CA-1 a CA-5) se terminan de mirar con fotos reales.
+    - [x] **Lighthouse** (paso 4): inicio 100, catálogo 96 y prenda 98 en Performance; 100 en Accessibility en las tres. Hay que repetir el del inicio con la foto definitiva de la portada, que va a pesar más.
+    - [x] **Tab y red lenta** (paso 5): el texto aparece con la fuente de respaldo antes que Gloock y Bodoni. Con Tab, varios elementos quedaban detrás de la barra de abajo (los − y + del stock, por ejemplo): corregido con `scroll-padding` en `styles.css`.
+    - [x] **`impeccable detect`** en el catálogo: solo marca el fondo crema y la cursiva de Bodoni, que son del diseño aprobado.
+    - [x] **`/code-review`** (paso 6), 3 hallazgos importantes, corregidos y con tests:
+      1. Si el stock de un talle daba conflicto por una venta, el número sin guardar de otro talle podía pisar esa venta. Ahora viaja con el stock que se veía, y el backend lo rechaza.
+      2. Al bajar el stock y volver enseguida a Prendas, la lista podía quedar con el número viejo. Ahora se actualiza cuando termina el guardado.
+      3. Tocar otra pantalla justo después de escribir en un buscador podía no hacer nada, en el panel y en el catálogo. Ahora la búsqueda espera (`shared/esperar-navegacion.ts`).
+    - [x] **`frontend/AGENTS.md`** (paso 7), con permiso del usuario: piezas nuevas, letras y marcos.
+    - [ ] **La prueba manual del usuario** (paso 3), con la guía de abajo. Es lo próximo.
+    - [ ] Ofrecerle que Antigravity mire el código antes del PR.
+    - [ ] La foto de la portada (paso 1), repetir el Lighthouse del inicio y abrir el PR.
+
+### Guía de la prueba manual (T17, paso 3)
+**Cómo se hace:** Claude Code guía al usuario por el chat, **un bloque por vez**: le dice qué tocar y qué tiene que ver, espera su respuesta, anota el resultado acá y recién entonces pasa al siguiente. Lo que no le guste del diseño también se anota. Los arreglos se hacen al final de cada bloque.
+
+**Preparar:**
+1. Docker (`docker compose up -d`) y el backend (`cd backend && ./mvnw spring-boot:run`).
+2. El frontend abierto a la red: `cd frontend && npm start -- --host 0.0.0.0`. Si ya hay un `npm start` en el 4200, hay que cerrarlo antes: ese solo atiende a la compu.
+3. En el celular, con el mismo Wi-Fi: `http://<IP de la compu>:4200` (el 2026-12-23 era 192.168.18.8; se ve con `ipconfig`). El login está en el roadmap.
+
+- [ ] **Bloque 1, el panel a primera vista** (lo que el usuario todavía no vio): entrar por el login y recorrer Inicio, Prendas, una prenda, Ventas, una venta y Listas. ¿Qué le parece, y qué cambiaría?
+- [ ] **Bloque 2, prendas y stock:**
+  - crear una prenda, con una foto sacada con el celular, y activarla;
+  - tocar + tres veces: el número cambia en el acto y se guarda una sola vez;
+  - tocar − y volver enseguida a Prendas: la lista termina con el número nuevo;
+  - tocar + y bloquear el celular: al volver, quedó guardado;
+  - con la prenda abierta en el celular, vender una unidad desde la compu y después cambiar ese stock en el celular: avisa que cambió y muestra el actual;
+  - escribir un número en el stock: el teclado es numérico y no tapa el campo.
+- [ ] **Bloque 3, ventas:** registrar una venta de dos prendas con un descuento; abrir "Agregar prenda" y volver con el Atrás del celular sin perder lo cargado; ver el detalle y anularla. El stock vuelve.
+- [ ] **Bloque 4, hojas:** "Salir", borrar un color sin usar y "Filtrar" en el catálogo. Suben bien, la pantalla de atrás no se mueve, y se cierran tocando afuera y con el Atrás o "Volver", sin hacer nada. Anotar qué hace el Atrás del celular: la spec no lo define.
+- [ ] **Bloque 5, el catálogo como clienta:** inicio, categoría, prenda y volver al mismo lugar; "Buscar" desde el inicio abre el teclado (en iPhone puede enfocar sin abrirlo: anotarlo); deslizar las fotos; WhatsApp desde la barra y desde una prenda, con el talle y el color en el mensaje.
+- [ ] **Bloque 6, en la compu:** el catálogo a pantalla completa, los filtros de la izquierda, los botones de las fotos, y el recorrido con Tab.
+
+**Al terminar:** borrar la prenda de prueba (hay que desactivarla antes) y comprobar que las ventas de prueba quedaron anuladas.
