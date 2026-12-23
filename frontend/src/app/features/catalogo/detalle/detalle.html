@@ -1,9 +1,9 @@
 @switch (estado()) {
   @case ('cargando') {
     <div class="relative">
-      <div aria-hidden="true" class="animate-pulse">
-        <div class="aspect-3/4 w-9/10 bg-borde/60 sm:w-md"></div>
-        <div class="flex flex-col gap-3 px-4 pt-10">
+      <div aria-hidden="true" class="animate-pulse lg:flex">
+        <div class="aspect-3/4 w-9/10 bg-borde/60 sm:w-md lg:h-170 lg:w-auto"></div>
+        <div class="flex flex-col gap-3 px-4 pt-10 lg:flex-1 lg:pl-14">
           <div class="h-7 w-3/4 rounded bg-borde"></div>
           <div class="h-6 w-1/3 rounded bg-borde"></div>
         </div>
@@ -35,54 +35,89 @@
   }
   @case ('listo') {
     @if (prenda(); as prenda) {
-      <article>
-        <div class="relative">
-          <!-- Se deslizan con el dedo (scroll-snap), con el borde de la siguiente a la vista (CA-23) -->
-          <ul
-            class="flex snap-x snap-mandatory gap-1 overflow-x-auto [scrollbar-width:none]"
-            aria-label="Fotos de la prenda"
-            (scroll)="alDeslizar($event)"
-          >
-            @for (foto of prenda.fotos; track foto.id; let i = $index) {
-              <li
-                class="shrink-0 snap-start sm:w-md"
-                [class.w-full]="prenda.fotos.length === 1"
-                [class.w-9/10]="prenda.fotos.length > 1"
+      <!-- Desde lg, las fotos van al lado de los datos (CA-30) -->
+      <article class="lg:flex lg:items-start lg:gap-8 lg:pr-10 lg:pb-20 xl:gap-14">
+        <div class="lg:min-w-0 lg:flex-1">
+          <div class="relative">
+            <!-- Se deslizan con el dedo (scroll-snap), con el borde de la siguiente a la vista (CA-23) -->
+            <ul
+              #fila
+              class="flex snap-x snap-mandatory gap-1 overflow-x-auto scroll-smooth [scrollbar-width:none] lg:snap-proximity lg:gap-1.5"
+              aria-label="Fotos de la prenda"
+              (scroll)="medirFotos()"
+            >
+              @for (foto of prenda.fotos; track foto.id; let i = $index) {
+                <li
+                  class="shrink-0 snap-start sm:w-md lg:aspect-3/4 lg:h-170 lg:w-auto"
+                  [class.w-full]="prenda.fotos.length === 1"
+                  [class.w-9/10]="prenda.fotos.length > 1"
+                >
+                  <!-- La primera carga ya (es lo primero que se ve); las demás, cuando se acercan -->
+                  <img
+                    [src]="foto.url"
+                    [alt]="prenda.nombre + ', foto ' + (i + 1) + ' de ' + prenda.fotos.length"
+                    width="600"
+                    height="800"
+                    [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+                    [attr.fetchpriority]="i === 0 ? 'high' : null"
+                    class="block aspect-3/4 w-full bg-borde/50 object-cover lg:h-full"
+                  />
+                </li>
+              }
+            </ul>
+            <ng-container [ngTemplateOutlet]="flecha" />
+            @if (prenda.fotos.length > 1) {
+              <!-- Para la computadora, donde no se desliza con el dedo. En cada punta, el que no sirve desaparece -->
+              <button
+                type="button"
+                aria-label="Fotos anteriores"
+                class="left-5"
+                [class]="clasesPasar"
+                [disabled]="extremos().inicio"
+                (click)="pasarFotos(-1)"
               >
-                <!-- La primera carga ya (es lo primero que se ve); las demás, cuando se acercan -->
-                <img
-                  [src]="foto.url"
-                  [alt]="prenda.nombre + ', foto ' + (i + 1) + ' de ' + prenda.fotos.length"
-                  width="600"
-                  height="800"
-                  [attr.loading]="i === 0 ? 'eager' : 'lazy'"
-                  [attr.fetchpriority]="i === 0 ? 'high' : null"
-                  class="block aspect-3/4 w-full bg-borde/50 object-cover"
-                />
-              </li>
-            }
-          </ul>
-          <ng-container [ngTemplateOutlet]="flecha" />
-        </div>
-        @if (prenda.fotos.length > 1) {
-          <div class="flex justify-center gap-2 pt-3.5" aria-hidden="true">
-            @for (foto of prenda.fotos; track foto.id; let i = $index) {
-              <span
-                class="size-2 rounded-full"
-                [class.bg-marca]="i === fotoActual()"
-                [class.bg-borde-fuerte]="i !== fotoActual()"
-              ></span>
+                <app-icono nombre="izquierda" />
+              </button>
+              <button
+                type="button"
+                aria-label="Más fotos"
+                class="right-5"
+                [class]="clasesPasar"
+                [disabled]="extremos().fin"
+                (click)="pasarFotos(1)"
+              >
+                <app-icono nombre="derecha" />
+              </button>
             }
           </div>
-          <p class="sr-only" aria-live="polite">
-            Foto {{ fotoActual() + 1 }} de {{ prenda.fotos.length }}
-          </p>
-        }
+          @if (prenda.fotos.length > 1) {
+            <div class="flex justify-center gap-2 pt-3.5 lg:hidden" aria-hidden="true">
+              @for (foto of prenda.fotos; track foto.id; let i = $index) {
+                <span
+                  class="size-2 rounded-full"
+                  [class.bg-marca]="i === fotoActual()"
+                  [class.bg-borde-fuerte]="i !== fotoActual()"
+                ></span>
+              }
+            </div>
+            <p class="sr-only" aria-live="polite">
+              Foto {{ fotoActual() + 1 }} de {{ prenda.fotos.length }}
+            </p>
+          }
+        </div>
 
-        <div class="flex flex-col gap-6 px-4 pt-4 pb-10">
+        <div
+          class="flex flex-col gap-6 px-4 pt-4 lg:w-85 lg:shrink-0 lg:gap-7 lg:px-0 lg:pt-3 xl:w-100"
+        >
           <div class="flex flex-col gap-1">
-            <h1 class="text-[1.6875rem] leading-8.25 font-medium">{{ prenda.nombre }}</h1>
-            <p class="text-2xl font-semibold">{{ formatearPrecio(prenda.precio) }}</p>
+            <h1
+              class="text-[1.6875rem] leading-8.25 font-medium lg:text-[2.125rem] lg:leading-10.25"
+            >
+              {{ prenda.nombre }}
+            </h1>
+            <p class="text-2xl font-semibold lg:text-[1.75rem] lg:leading-9">
+              {{ formatearPrecio(prenda.precio) }}
+            </p>
             @if (prenda.sinStock) {
               <p
                 class="mt-1 self-start rounded-full bg-marca px-2.5 py-0.75 text-sm font-medium text-blanco"
@@ -143,6 +178,28 @@
             <p role="status" class="text-[1.0625rem] font-medium text-marca">{{ aviso }}</p>
           }
 
+          <!--
+          En lugar de la barra, y solo con la prenda cargada (CA-25 y CA-26). order-last: en el celular está fijo abajo
+          y el lugar que reserva va al final; en la computadora queda acá, debajo del talle.
+        -->
+          <app-accion-fija
+            [soloEnCelular]="true"
+            data-lugar="whatsapp"
+            class="order-last lg:order-none"
+          >
+            <a
+              appBoton
+              ancho="completo"
+              [href]="enlaceWhatsApp()"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <app-icono nombre="whatsapp" />
+              {{ prenda.sinStock ? 'Consultar si vuelve a entrar' : 'Consultar por WhatsApp' }}
+              <span class="sr-only">(se abre WhatsApp)</span>
+            </a>
+          </app-accion-fija>
+
           @if (prenda.descripcion) {
             <p class="text-[1.0625rem] leading-6.5 whitespace-pre-line text-tinta-suave">
               {{ prenda.descripcion }}
@@ -154,25 +211,10 @@
             variante="texto"
             routerLink="/prendas"
             [queryParams]="{ categoriaId: prenda.categoriaId }"
-            class="-ml-3 self-start"
+            class="mb-4 -ml-3 self-start lg:mb-0"
             >Ver más {{ prenda.categoria.toLowerCase() }}</a
           >
         </div>
-
-        <!-- En lugar de la barra, y solo con la prenda cargada (CA-25 y CA-26) -->
-        <app-accion-fija data-lugar="whatsapp">
-          <a
-            appBoton
-            ancho="completo"
-            [href]="enlaceWhatsApp()"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <app-icono nombre="whatsapp" />
-            {{ prenda.sinStock ? 'Consultar si vuelve a entrar' : 'Consultar por WhatsApp' }}
-            <span class="sr-only">(se abre WhatsApp)</span>
-          </a>
-        </app-accion-fija>
       </article>
     }
   }

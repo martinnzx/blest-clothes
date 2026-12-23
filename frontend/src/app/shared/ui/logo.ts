@@ -1,13 +1,13 @@
 import { Component, computed, input } from '@angular/core';
 
-/** chico: el encabezado del panel. mediano: el del catálogo. grande: el del catálogo en computadora. portada: el login. */
-export type TamanioLogo = 'chico' | 'mediano' | 'grande' | 'portada';
+/** chico: el encabezado del panel. mediano: el del catálogo, más grande en computadora. portada: el login. */
+export type TamanioLogo = 'chico' | 'mediano' | 'portada';
 
 // Las clases van escritas enteras para que Tailwind las encuentre (frontend/AGENTS.md)
 const TAMANIOS: Record<TamanioLogo, string> = {
   chico: 'inline-block font-logo text-[2rem] leading-11 text-tinta',
-  mediano: 'inline-block font-logo text-[2.375rem] leading-11 text-tinta',
-  grande: 'inline-block font-logo text-[2.875rem] leading-13 text-tinta',
+  mediano:
+    'inline-block font-logo text-[2.375rem] leading-11 text-tinta lg:text-[2.875rem] lg:leading-13',
   portada: 'inline-block font-logo text-[4.75rem] leading-21 text-tinta',
 };
 

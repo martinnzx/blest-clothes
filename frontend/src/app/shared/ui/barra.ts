@@ -31,6 +31,31 @@ const EN_LA_RUTA: IsActiveMatchOptions = {
 };
 const ADENTRO: IsActiveMatchOptions = { ...EN_LA_RUTA, paths: 'subset' };
 
+/** Devuelve cómo saber si un destino es la pantalla que se está viendo. Se llama en un campo del componente. */
+export function detectorDeDestino(): (destino: DestinoBarra) => boolean {
+  const router = inject(Router);
+  const url = toSignal(
+    router.events.pipe(
+      filter((evento) => evento instanceof NavigationEnd),
+      map(() => router.url),
+    ),
+    { initialValue: router.url },
+  );
+  return (destino) => {
+    url(); // isActive no es una signal: leer la URL hace que se vuelva a preguntar al navegar
+    return (
+      destino.ruta !== undefined &&
+      destino.marcar !== false &&
+      router.isActive(destino.ruta, destino.exacta ? EN_LA_RUTA : ADENTRO)
+    );
+  };
+}
+
+/** Con Ctrl, Cmd o Mayúscula se abre en otra pestaña: en esta no pasa nada. */
+export function tocarDestino(evento: MouseEvent, destino: DestinoBarra): void {
+  if (!evento.ctrlKey && !evento.metaKey && !evento.shiftKey) destino.alTocar?.();
+}
+
 /**
  * La barra fija de abajo, casi negra, con cuatro destinos al alcance del pulgar (CA-14 y CA-33 del rediseño visual).
  * La usan el catálogo y el panel, cada uno con los suyos.
@@ -79,29 +104,9 @@ export class Barra {
   /** El nombre de la barra para el lector de pantalla. */
   readonly etiqueta = input.required<string>();
 
-  private readonly router = inject(Router);
-  private readonly url = toSignal(
-    this.router.events.pipe(
-      filter((evento) => evento instanceof NavigationEnd),
-      map(() => this.router.url),
-    ),
-    { initialValue: this.router.url },
-  );
+  protected readonly esActual = detectorDeDestino();
+  protected readonly tocar = tocarDestino;
 
   protected readonly clases =
     'flex min-h-14.5 flex-col items-center justify-center gap-0.75 text-sm leading-4.5 text-blanco focus-visible:-outline-offset-4 focus-visible:outline-blanco aria-[current=page]:font-semibold aria-[current=page]:shadow-[inset_0_3px_0_var(--color-blanco)]';
-
-  /** Con Ctrl, Cmd o Mayúscula se abre en otra pestaña: en esta no pasa nada. */
-  protected tocar(evento: MouseEvent, destino: DestinoBarra): void {
-    if (!evento.ctrlKey && !evento.metaKey && !evento.shiftKey) destino.alTocar?.();
-  }
-
-  protected esActual(destino: DestinoBarra): boolean {
-    this.url(); // isActive no es una signal: leer la URL hace que se vuelva a preguntar al navegar
-    return (
-      destino.ruta !== undefined &&
-      destino.marcar !== false &&
-      this.router.isActive(destino.ruta, destino.exacta ? EN_LA_RUTA : ADENTRO)
-    );
-  }
 }

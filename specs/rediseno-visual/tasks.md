@@ -1,6 +1,6 @@
 # Tareas: Rediseño visual
 
-**Estado:** 🔨 en desarrollo, 9 de 17 (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** 🔨 en desarrollo, 10 de 17 (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
@@ -127,12 +127,18 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
 
 ## Etapa 5: Clientas en la computadora
 
-- [ ] **T10: Catálogo desde 1024 px**
+- [x] **T10: Catálogo desde 1024 px**
   - **Archivos:** `features/catalogo/` (`layout`, `inicio`, `grilla`, `detalle`) y `grilla/opciones-filtro.ts` (nuevo).
   - **Qué hacer:** navegación arriba, sin barra abajo ni WhatsApp en el encabezado de una prenda; portada al lado de las categorías; filtros a la izquierda, que aplican al instante, con las mismas opciones que la hoja; fotos al lado de los datos, con botones para pasarlas. Cubre CA-29 y CA-30.
   - **Diseño:** `C-inicio`, `C-catalogo`, `C-prenda`.
   - **Cómo se prueba:** specs de `opciones-filtro` en los dos usos y de los botones de fotos. A mano a 1023, 1024 y 1440 px, y con el teclado.
   - **Terminada cuando:** las tres pantallas coinciden con el lienzo y el celular no cambió.
+  - **Resultado (2026-12-23):** 331 tests de frontend, en verde (7 más), y `npm run build` sin avisos. Revisado en Chrome a 360, 1023, 1024 y 1440 px, sin desborde ni objetivos chicos; con Tab, el foco se ve en todo el recorrido.
+    - Talles y colores son un solo componente (`app-opciones-filtro`): la hoja junta los toques en un borrador y la columna los aplica en el momento.
+    - Al filtrar, la página ya no salta arriba: en la columna se perdían de vista los colores.
+    - De 1024 a 1279 px la grilla es de 3 columnas, y desde 1280, de 4. El lienzo cambia en 1180; se usó el corte de Tailwind.
+    - En la computadora, la prenda conserva la flecha para volver sobre la foto, igual que en el celular.
+    - Las fotos de prueba son rectángulos: falta mirarlo con fotos reales (T17).
 
 ## Etapa 6: Panel
 

@@ -33,7 +33,7 @@ describe('Layout público del catálogo', () => {
             children: [
               { path: '', pathMatch: 'full', component: InicioFalso, data: { cinta: true } },
               { path: 'prendas', component: CatalogoFalso },
-              { path: 'prendas/:id', component: PrendaFalsa },
+              { path: 'prendas/:id', component: PrendaFalsa, data: { sinWhatsApp: true } },
             ],
           },
         ]),
@@ -44,12 +44,14 @@ describe('Layout público del catálogo', () => {
   });
 
   const pantalla = () => harness.fixture.nativeElement as HTMLElement;
-  const destinos = () => [...pantalla().querySelectorAll<HTMLAnchorElement>('nav a')];
+  const destinos = () => [...pantalla().querySelectorAll<HTMLAnchorElement>('app-barra a')];
   const destino = (nombre: string) => destinos().find((a) => a.textContent?.includes(nombre))!;
 
   it('muestra la pantalla hija, el logo con el link al inicio y la barra, sin pie (CA-14)', () => {
     expect(pantalla().textContent).toContain('pantalla de inicio');
-    expect(pantalla().querySelector('header a')?.getAttribute('href')).toBe('/');
+    expect(
+      pantalla().querySelector('header a[aria-label="Blest, ir al inicio"]')?.getAttribute('href'),
+    ).toBe('/');
     expect(destinos()).toHaveLength(4);
     expect(['Inicio', 'Catálogo', 'Buscar', 'WhatsApp'].every((n) => destino(n))).toBe(true);
     expect(pantalla().querySelector('footer')).toBeNull();
@@ -107,13 +109,30 @@ describe('Layout público del catálogo', () => {
     expect(pedir).toHaveBeenCalledOnce();
   });
 
+  it('en la computadora, los cuatro van en el encabezado, y en una prenda sin WhatsApp (CA-29)', async () => {
+    const enElEncabezado = () =>
+      [...pantalla().querySelectorAll<HTMLAnchorElement>('header a:not([aria-label])')].map((a) =>
+        a.textContent?.replace('(se abre WhatsApp)', '').trim(),
+      );
+    const marcado = () =>
+      pantalla().querySelector('header [aria-current="page"]')?.textContent?.trim();
+    expect(enElEncabezado()).toEqual(['Inicio', 'Catálogo', 'Buscar', 'WhatsApp']);
+    expect(marcado()).toBe('Inicio');
+
+    await harness.navigateByUrl('/prendas/4');
+    await harness.fixture.whenStable();
+
+    expect(enElEncabezado()).toEqual(['Inicio', 'Catálogo', 'Buscar']);
+    expect(marcado()).toBe('Catálogo');
+  });
+
   it('una acción fija saca la barra, que vuelve al salir de esa pantalla (CA-25)', async () => {
     await harness.navigateByUrl('/prendas/4');
     await harness.fixture.whenStable();
-    expect(pantalla().querySelector('nav')).toBeNull();
+    expect(pantalla().querySelector('app-barra')).toBeNull();
 
     await harness.navigateByUrl('/');
     await harness.fixture.whenStable();
-    expect(pantalla().querySelector('nav')).toBeTruthy();
+    expect(pantalla().querySelector('app-barra')).toBeTruthy();
   });
 });

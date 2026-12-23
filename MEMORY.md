@@ -32,6 +32,8 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
   *Motivo:* la foto definitiva la tiene que confirmar la dueña. Para cambiarla alcanza con ese archivo.
 - **"Volver", en una prenda, se decide por lo que la tarjeta anotó en el historial** (`DESDE_UNA_TARJETA`, T09).
   *Motivo:* es un dato de cada entrada del historial, así que sigue siendo cierto al recargar o al ir y volver con los botones del navegador. La memoria anterior podía sacar a la clienta del sitio.
+- **Al filtrar, el catálogo no vuelve arriba** (T10). En la computadora los filtros se aplican en el momento, desde una columna a la izquierda.
+  *Motivo:* si la página saltara con cada toque, se perderían de vista los colores que se están eligiendo.
 
 ## 2026-12-22: Se rehace la estética de Blest
 

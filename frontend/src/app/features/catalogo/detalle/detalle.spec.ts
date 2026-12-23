@@ -73,6 +73,53 @@ describe('Detalle de una prenda', () => {
     expect(texto()).not.toContain('Foto 1 de 1');
   });
 
+  it('los botones pasan de a una foto y se apagan en las puntas (CA-30)', async () => {
+    await abrir(
+      prendaCatalogo({
+        fotos: [1, 2, 3].map((id) => ({ id, orden: id, url: `/${id}.jpg`, urlMiniatura: '' })),
+      }),
+    );
+    // jsdom no calcula medidas: 3 fotos de 510 px, cada 516, en una fila de 900
+    const fila = pantalla().querySelector<HTMLElement>('ul[aria-label="Fotos de la prenda"]')!;
+    Object.defineProperties(fila, {
+      clientWidth: { value: 900 },
+      scrollWidth: { value: 1542 },
+      scrollLeft: { value: 0, writable: true },
+    });
+    [...fila.children].forEach((li, i) =>
+      Object.defineProperty(li, 'offsetLeft', { value: i * 516 }),
+    );
+    const boton = (nombre: string) =>
+      pantalla().querySelector<HTMLButtonElement>(`button[aria-label="${nombre}"]`)!;
+    const deslizar = async (a = fila.scrollLeft) => {
+      fila.scrollLeft = Math.min(a, 1542 - 900); // el navegador no pasa del final
+      fila.dispatchEvent(new Event('scroll'));
+      await estable();
+    };
+    await deslizar(0);
+    expect([boton('Fotos anteriores').disabled, boton('Más fotos').disabled]).toEqual([
+      true,
+      false,
+    ]);
+
+    boton('Más fotos').click();
+    await deslizar();
+    expect(fila.scrollLeft).toBe(516);
+    expect(texto()).toContain('Foto 2 de 3');
+    expect([boton('Fotos anteriores').disabled, boton('Más fotos').disabled]).toEqual([
+      false,
+      false,
+    ]);
+
+    boton('Más fotos').click();
+    await deslizar();
+    expect(texto()).toContain('Foto 3 de 3');
+    expect(boton('Más fotos').disabled).toBe(true);
+
+    boton('Fotos anteriores').click();
+    expect(fila.scrollLeft).toBe(642 - 516);
+  });
+
   it('"Ver más" lleva al catálogo filtrado por su categoría (CA-28)', async () => {
     await abrir(prendaCatalogo());
 

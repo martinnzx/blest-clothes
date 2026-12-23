@@ -1,6 +1,15 @@
 import { Location, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DOCUMENT, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DOCUMENT,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -20,6 +29,19 @@ import { avisoDe, coloresDe, tallesDe } from './variantes';
 
 type Estado = 'cargando' | 'listo' | 'no-disponible' | 'error';
 
+/** Los px de diferencia que se perdonan al comparar: el navegador redondea. */
+const MARGEN = 8;
+
+function enElFinal(fila: HTMLElement): boolean {
+  return fila.scrollLeft + fila.clientWidth >= fila.scrollWidth - MARGEN;
+}
+
+/** De una foto a la siguiente, contando el espacio entre las dos. */
+function anchoDeFoto(fila: HTMLElement): number {
+  const [primera, segunda] = [...fila.children] as HTMLElement[];
+  return segunda ? segunda.offsetLeft - primera.offsetLeft : 0;
+}
+
 /**
  * La primera foto que se ve entera. En el final de la fila es siempre la última: como se ve también un borde de la
  * anterior, la última nunca llega a quedar contra la izquierda.
@@ -27,8 +49,8 @@ type Estado = 'cargando' | 'listo' | 'no-disponible' | 'error';
 function fotoALaVista(fila: HTMLElement): number {
   const fotos = [...fila.children] as HTMLElement[];
   if (fotos.length < 2) return 0;
-  if (fila.scrollLeft + fila.clientWidth >= fila.scrollWidth - 8) return fotos.length - 1;
-  const paso = fotos[1].offsetLeft - fotos[0].offsetLeft;
+  if (enElFinal(fila)) return fila.scrollWidth > fila.clientWidth ? fotos.length - 1 : 0;
+  const paso = anchoDeFoto(fila);
   return paso > 0 ? Math.round(fila.scrollLeft / paso) : 0;
 }
 
@@ -44,6 +66,7 @@ function fotoALaVista(fila: HTMLElement): number {
   selector: 'app-detalle',
   imports: [AccionFija, Boton, Chip, CirculoColor, Icono, NgTemplateOutlet, RouterLink],
   templateUrl: './detalle.html',
+  host: { '(window:resize)': 'medirFotos()' },
 })
 export class Detalle {
   private readonly api = inject(CatalogoApi);
@@ -56,6 +79,10 @@ export class Detalle {
   protected readonly estado = signal<Estado>('cargando');
   /** La foto que se está viendo (0 = la portada). */
   protected readonly fotoActual = signal(0);
+
+  /** Si la fila de fotos está en una de sus puntas: ahí el botón de ese lado no tiene nada que mostrar. */
+  protected readonly extremos = signal({ inicio: true, fin: true });
+  private readonly fila = viewChild<ElementRef<HTMLElement>>('fila');
 
   // ---- Talle y color (HU-003.5): la lógica vive en variantes.ts ----
   protected readonly talleId = signal<number | null>(null);
@@ -127,6 +154,11 @@ export class Detalle {
         this.titulo.setTitle(`${resultado.nombre} · Blest Clothes`);
         this.estado.set('listo');
       });
+
+    // Apenas se dibujan las fotos ya se sabe si entran todas
+    afterRenderEffect(() => {
+      if (this.fila()) this.medirFotos();
+    });
   }
 
   protected reintentar(): void {
@@ -142,6 +174,9 @@ export class Detalle {
     (this.location.getState() as Partial<typeof DESDE_UNA_TARJETA> | null)?.desdeUnaTarjeta ===
     true;
 
+  // Van con left-5 o right-5. Ocultos en el celular, donde se desliza con el dedo
+  protected readonly clasesPasar =
+    'absolute top-1/2 hidden size-13 -translate-y-1/2 items-center justify-center rounded-full bg-fondo text-tinta transition-opacity disabled:opacity-0 lg:flex';
   protected readonly clasesFlecha =
     'absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-fondo text-tinta';
 
@@ -158,8 +193,17 @@ export class Detalle {
     this.colorId.update((actual) => (actual === id ? null : id));
   }
 
-  /** Al deslizar: qué foto quedó a la vista. */
-  protected alDeslizar(evento: Event): void {
-    this.fotoActual.set(fotoALaVista(evento.target as HTMLElement));
+  /** Al deslizar, o si cambia el ancho: qué foto quedó a la vista y si hay más para cada lado. */
+  protected medirFotos(): void {
+    const fila = this.fila()?.nativeElement;
+    if (!fila) return;
+    this.fotoActual.set(fotoALaVista(fila));
+    this.extremos.set({ inicio: fila.scrollLeft < MARGEN, fin: enElFinal(fila) });
+  }
+
+  /** Los botones de la computadora (CA-30): una foto para cada lado. */
+  protected pasarFotos(hacia: 1 | -1): void {
+    const fila = this.fila()?.nativeElement;
+    if (fila) fila.scrollLeft += hacia * anchoDeFoto(fila);
   }
 }

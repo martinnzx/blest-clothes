@@ -12,7 +12,7 @@ describe('CatalogoEstado', () => {
   it('devuelve lo guardado solo para los mismos filtros', () => {
     expect(memoria.grilla('a')).toBeNull();
 
-    const guardada = { clave: 'a', tarjetas: [], pagina: 2, ultima: false };
+    const guardada = { clave: 'a', tarjetas: [], pagina: 2, ultima: false, total: 30 };
     memoria.guardarGrilla(guardada);
 
     expect(memoria.grilla('a')).toEqual(guardada);

@@ -121,6 +121,7 @@ export const routes: Routes = [
         // El detalle pone su propio título con el nombre de la prenda cuando carga
         path: 'prendas/:id',
         title: 'Prenda · Blest Clothes',
+        data: { sinWhatsApp: true } satisfies MarcoCatalogo,
         loadComponent: () => import('./features/catalogo/detalle/detalle').then((m) => m.Detalle),
       },
     ],

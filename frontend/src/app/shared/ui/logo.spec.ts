@@ -22,10 +22,7 @@ describe('Logo', () => {
     fixture.componentRef.setInput('tamanio', 'mediano');
     fixture.detectChanges();
     expect(logo.classList).toContain('text-[2.375rem]');
-
-    fixture.componentRef.setInput('tamanio', 'grande');
-    fixture.detectChanges();
-    expect(logo.classList).toContain('text-[2.875rem]');
+    expect(logo.classList).toContain('lg:text-[2.875rem]');
     expect(logo.classList).not.toContain('text-[2rem]');
   });
 });

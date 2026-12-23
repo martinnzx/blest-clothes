@@ -37,6 +37,7 @@ import {
   TarjetaCatalogo,
 } from '../catalogo-api';
 import { SIN_FILTROS, aUrl, cantidadDeFiltros, clave, desdeUrl, hayFiltros } from '../filtros-url';
+import { OpcionesFiltro, alternar } from './opciones-filtro';
 import { PanelFiltros } from './panel-filtros';
 import { CatalogoEstado } from '../catalogo-estado';
 import { Tarjeta } from './tarjeta';
@@ -56,7 +57,7 @@ import { Tarjeta } from './tarjeta';
  */
 @Component({
   selector: 'app-grilla',
-  imports: [Boton, Icono, PanelFiltros, Pestana, Tarjeta],
+  imports: [Boton, Icono, OpcionesFiltro, PanelFiltros, Pestana, Tarjeta],
   templateUrl: './grilla.html',
 })
 export class Grilla {
@@ -110,6 +111,12 @@ export class Grilla {
   protected readonly sinResultados = computed(
     () => this.estado() === 'listo' && this.tarjetas().length === 0,
   );
+  private readonly total = signal(0);
+  /** "1 prenda", "13 prendas", o nada si todavía no se sabe. */
+  protected readonly cuantas = computed(() => {
+    if (this.estado() !== 'listo') return '';
+    return this.total() === 1 ? '1 prenda' : `${this.total()} prendas`;
+  });
   private readonly pagina = signal(0);
   protected readonly ultima = signal(true);
   protected readonly cargandoMas = signal(false);
@@ -119,6 +126,9 @@ export class Grilla {
 
   /** Las tarjetas grises mientras carga (CA-27). */
   protected readonly esqueletos = Array.from({ length: 6 }, (_, i) => i);
+
+  /** Para la columna de la computadora: aplica cada toque sobre lo que dice la URL. */
+  protected readonly alternar = alternar;
 
   protected readonly ordenes: { valor: Orden; nombre: string }[] = [
     { valor: 'nuevas', nombre: 'Más nuevas' },
@@ -148,6 +158,7 @@ export class Grilla {
       this.tarjetas.set(guardada.tarjetas);
       this.pagina.set(guardada.pagina);
       this.ultima.set(guardada.ultima);
+      this.total.set(guardada.total);
       this.estado.set('listo');
     }
 
@@ -263,13 +274,17 @@ export class Grilla {
     this.cambiar({ ...SIN_FILTROS, orden: this.filtros().orden });
   }
 
-  /** Cambia la URL; la grilla se actualiza sola porque lee de ahí. */
+  /**
+   * Cambia la URL; la grilla se actualiza sola porque lee de ahí. scroll manual: la pantalla no salta arriba con cada
+   * toque, que en la columna de la computadora haría perder de vista los colores.
+   */
   protected cambiar(cambios: Partial<FiltrosCatalogo>): void {
     this.busquedaEnviada = cambios.q ?? this.filtros().q;
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: aUrl({ ...this.filtros(), ...cambios }),
       replaceUrl: true,
+      scroll: 'manual',
     });
   }
 
@@ -277,11 +292,13 @@ export class Grilla {
   private mostrarPagina(pagina: Pagina<TarjetaCatalogo>): void {
     this.pagina.set(pagina.pagina);
     this.ultima.set(pagina.ultima);
+    this.total.set(pagina.totalElementos);
     this.memoria.guardarGrilla({
       clave: clave(this.filtros()),
       tarjetas: this.tarjetas(),
       pagina: pagina.pagina,
       ultima: pagina.ultima,
+      total: pagina.totalElementos,
     });
   }
 }

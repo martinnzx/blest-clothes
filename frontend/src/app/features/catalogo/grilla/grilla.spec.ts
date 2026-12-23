@@ -277,6 +277,21 @@ describe('Grilla del catálogo', () => {
     expect(boton('Filtrar (3)')).toBeTruthy();
   });
 
+  it('en la columna de la computadora, cada toque se aplica en el momento (CA-30)', async () => {
+    await abrir('/prendas?talleId=10', pagina([tarjeta(1)]));
+    const columna = pantalla().querySelector('app-opciones-filtro')!;
+    expect(columna.closest('dialog')).toBeNull();
+
+    boton('Negro', columna)!.click();
+    await estable();
+
+    expect(url()).toBe('/prendas?talleId=10&colorId=20');
+    pedidoListado().flush(pagina([tarjeta(1)]));
+    await estable();
+    expect(boton('Negro', columna)!.getAttribute('aria-pressed')).toBe('true');
+    expect(pantalla().querySelector('[role="status"]')?.textContent).toBe('1 prenda');
+  });
+
   it('si la búsqueda se borra desde afuera (la barra), el buscador también se vacía', async () => {
     await abrir('/prendas?q=top', pagina([tarjeta(1)]));
     const buscador = pantalla().querySelector<HTMLInputElement>('input[type="search"]')!;

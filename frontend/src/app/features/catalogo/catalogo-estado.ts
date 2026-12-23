@@ -19,6 +19,8 @@ export interface GrillaGuardada {
   /** La última página cargada con "Ver más". */
   pagina: number;
   ultima: boolean;
+  /** Cuántas prendas hay con esos filtros, contando las que faltan cargar. */
+  total: number;
 }
 
 /**
