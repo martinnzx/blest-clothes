@@ -1,6 +1,6 @@
 # Tareas: Rediseño visual
 
-**Estado:** 🔨 en desarrollo, 4 de 17 (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** 🔨 en desarrollo, 5 de 17 (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
@@ -73,11 +73,14 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     - **Comando para las fotos que ya estaban** (se corrió una vez, desde `backend/data/fotos`): `for f in *.jpg; do case "$f" in *-min.jpg|*-med.jpg) ;; *) cp -n "$f" "${f%.jpg}-med.jpg";; esac; done`. Son copias de la grande, así que pesan más que una mediana de verdad.
     - **Hallazgo, de antes:** al correr los tests del backend quedan 3 fotos sueltas en `backend/data/fotos`, la carpeta de desarrollo. No rompe nada; anotado en los pendientes del roadmap.
 
-- [ ] **T05: 💡 `GET /api/public/inicio`**
+- [x] **T05: 💡 `GET /api/public/inicio`**
   - **Archivos:** `catalogo/publico/InicioPublico.java` (nuevo), `CatalogoController.java`, `CatalogoService.java`, `PrendaPublicaDetalle.java`, `catalogo/repository/CategoriaRepository.java`, e `InicioPublicoIntegrationTest` (nuevo).
   - **Qué hacer:** el contrato está en `plan.md`. Consulta nativa con `DISTINCT ON`: por categoría, la prenda activa más nueva, primero las que tienen stock, con su foto principal y la cantidad de prendas activas. `recienLlegadas`: 5, con el mismo orden y armado que `listar`. El detalle público suma `categoriaId` (CA-28). RN-2, RN-3 y RN-4.
   - **Cómo se prueba:** `./mvnw verify`, con los casos de "Tests" del plan.
   - **Terminada cuando:** responde sin token, sin número de stock y con listas vacías si no hay datos.
+  - **Resultado (2026-12-23):** 298 tests de backend, en verde (7 nuevos en `InicioPublicoIntegrationTest`). Son 4 consultas chicas, sin importar cuántas categorías haya.
+    - El armado de las tarjetas (portada y "sin stock") quedó en un solo método, que usan `listar` y `inicio`.
+    - El detalle público suma `categoriaId`. El tipo del frontend se actualiza en la T09, que es la que lo usa.
 
 - [ ] **T06: Foto en el detalle de una venta**
   - **Archivos:** `ventas/dto/VentaDetalleResponse.java`, `ventas/service/VentaConsultaService.java`, y sus tests.

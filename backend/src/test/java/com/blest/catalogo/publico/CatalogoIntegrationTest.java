@@ -67,6 +67,8 @@ class CatalogoIntegrationTest {
                 .andExpect(jsonPath("$.nombre").value("Top morley"))
                 .andExpect(jsonPath("$.descripcion").value("De algodón"))
                 .andExpect(jsonPath("$.categoria").value("Tops"))
+                .andExpect(jsonPath("$.categoriaId").value(jdbc.queryForObject(
+                        "SELECT id FROM categoria WHERE nombre = 'Tops'", Integer.class)))
                 .andExpect(jsonPath("$.precio").value(18000))
                 .andExpect(jsonPath("$.sinStock").value(false))
                 .andExpect(jsonPath("$.fotos[*].urlMiniatura").value(contains(
