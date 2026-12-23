@@ -51,16 +51,19 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 
 **Con la 006, el MVP está completo.** Lo que sigue es cambiar la estética de la app.
 
-**Rediseño visual, en exploración** (rama `feature/rediseno-visual`, sin código ni spec todavía):
+**Rediseño visual, con la dirección elegida: la versión F** (rama `feature/rediseno-visual`, sin código ni spec todavía):
 - **Por qué:** al usuario la app le resulta muy genérica, con aspecto de hecha por IA. **La paleta de colores se mantiene.**
-- **Diagnóstico de Claude Code:** Bodoni fina sobre fondo crema, chips y tarjetas redondeadas y mayúsculas espaciadas son la receta típica de la IA. Además, no se parece al Instagram de la marca (@blest_clothess):
-  - logo serif grueso, casi sin espaciado;
-  - fotos frente al espejo y prendas apoyadas en cemento;
-  - encaje, lentejuelas, corazones difuminados y destellos;
-  - flyers rosas con letras bordó enormes, y un tono joven y cercano.
-- **Primera ronda, descartada:** [tres direcciones](https://claude.ai/artifact/VJ6kKZuUYkaQqB2QNxYw4y) ("A. Afiche", "B. Etiqueta" y "C. Encaje"). **Ninguna convenció al usuario.** Falta saber qué le gustó y qué no de cada una.
-- **Referencias miradas:** Complot, Miaou, Réalisation Par y Paloma Wool.
-- **Skills de diseño listas en Claude Code:** `frontend-design`, `impeccable` y `design-taste-frontend` (Taste Skill). El detalle está en `MEMORY.md` (2026-12-22).
+- **Dónde verla:** [lienzo, página "Versión F"](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-f). Se puede usar como un prototipo. El lienzo es la fuente del diseño: los archivos con los que se generó no están en el repo.
+- **Referencias del usuario:** [Enbabia](https://www.enbabiabsas.com.ar/) (la que más le gustó, sobre todo el catálogo), [Cataleia](https://cataleia.com.ar/), [Lioness](https://lionessfashion.com/) y [Oh Polly](https://www.ohpolly.com/es). En las cuatro, la foto hace el diseño y el resto es neutro.
+- **Cómo es, a 390 px:**
+  - **Inicio:** cinta casi negra ("Envíos a todo el país. Comprás por WhatsApp"), logo, foto de portada con título, cuatro categorías con foto, "Recién llegadas" (se desliza) y "Ver todo el catálogo".
+  - **Catálogo:** buscador, categorías como pestañas, Ordenar, Filtrar (se abre como una hoja desde abajo) y grilla de 2 columnas.
+  - **Prenda:** fotos que se deslizan, con el borde de la siguiente a la vista y puntitos; nombre, precio, color, talle, aviso de última unidad, descripción y envíos.
+  - **Barra fija abajo**, casi negra con íconos blancos: Inicio, Catálogo, Buscar y WhatsApp. En la prenda la reemplaza "Consultar por WhatsApp".
+  - **Sin** pie de página, fondos rosas ni miniaturas.
+- **Letras:** Gloock en el logo, Bodoni Moda cursiva en la portada y los títulos, y Jost en todo lo demás, incluidos los nombres y los precios.
+- **Colores:** `tinta` en la barra y la cinta, `marca` en los botones y lo seleccionado, `fondo` de base.
+- **Lo que se descartó:** las direcciones A, B y C (primera ronda), D y E (segunda), y la barra bordó, clara o chocolate. Los motivos están en `MEMORY.md` (2026-12-22).
 
 Además:
 - **Tests:** 291 de backend y 263 de frontend, en verde al cerrar la 006.
@@ -68,9 +71,20 @@ Además:
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005 y la 006. Las fotos de prueba son rectángulos rosas: para juzgar un diseño hacen falta fotos parecidas a las reales.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Preguntarle al usuario qué le gustó y qué no** de las tres direcciones, y qué sitios o cuentas le gustan. Sin eso, otra ronda es adivinar.
-2. **Segunda ronda de direcciones**, con las tres skills y la misma paleta, hasta que elija una.
-3. Con la dirección elegida: `spec.md` → `plan.md` → `tasks.md` en `specs/rediseno-visual/`, cada uno aprobado. Implementa Antigravity.
+1. **Diseñar lo que falta, en el mismo lienzo y con el estilo de la F:** el panel admin en celular (inicio, prendas y venta como mínimo) y la versión de computadora del catálogo. El usuario los revisa.
+2. **Escribir `specs/rediseno-visual/spec.md`**, y resolver con el usuario:
+   - **Portada:** de dónde salen la foto y el título (fijos, automáticos con la prenda más nueva, o cargados por la dueña). La API hoy no los tiene.
+   - **Foto de cada categoría:** la API hoy no la tiene. Una opción sin carga extra es la foto de la prenda más nueva de esa categoría.
+   - **Rutas:** hoy la grilla, con sus filtros, está en `/`. La propuesta es `/` para el inicio y `/prendas` para el catálogo, sin romper los links viejos con filtros. `/prendas/:id` no cambia.
+   - **"Buscar" en la barra:** la propuesta es abrir el catálogo con el buscador enfocado.
+   - **Dos propuestas de Claude Code que el usuario vio y no objetó**, para confirmar: "Catálogo" en la barra en lugar de "Categorías", y que en la prenda el botón de WhatsApp reemplace a la barra.
+3. `plan.md` → `tasks.md`, cada uno aprobado. Tener en cuenta:
+   - Gloock sería una dependencia nueva (`@fontsource/gloock`): justificarla en `MEMORY.md`;
+   - el texto sobre fotos necesita un sombreado que funcione con cualquier foto que suba la dueña;
+   - hay que mover el "Escribinos por WhatsApp" del pie (004) a la barra, con sus tests.
+4. Implementa Antigravity.
+
+**Para preguntarle a la dueña:** qué fotos puede usar en la web. Algunas de su Instagram parecen ser de proveedores o de otras marcas.
 
 ### Después
 1. **Deploy (Fase 6): el último paso.** Con tiempo, porque el usuario quiere aprender a desplegar. Antes va el límite de intentos de login.
@@ -133,7 +147,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ✅ (PR #15, 2026-12-21) |
 | 005 | Registro de ventas | `specs/005-ventas/` | ✅ (PR #16, 2026-12-21) |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ✅ (PR #17, 2026-12-22) |
-| — | **Rediseño visual** (después del MVP): otra estética para el catálogo y el panel, con la misma paleta | `specs/rediseno-visual/` (se crea con la spec) | ⬜ en exploración |
+| — | **Rediseño visual** (después del MVP): otra estética para el catálogo y el panel, con la misma paleta | `specs/rediseno-visual/` (se crea con la spec) | ⬜ dirección elegida (versión F), falta la spec |
 
 **Hito:** al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
 

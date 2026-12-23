@@ -11,7 +11,21 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 - **La paleta de colores no cambia.** Lo demás de "Bordó satinado" (2026-12-17) queda abierto: tipografías, formas, composición y componentes.
   *Motivo:* el usuario está conforme con los colores.
 - **Las tres primeras direcciones se descartaron:** "A. Afiche", "B. Etiqueta" y "C. Encaje" (lienzo: https://claude.ai/artifact/VJ6kKZuUYkaQqB2QNxYw4y).
-  *Motivo:* ninguna terminó de convencer al usuario. Falta que cuente qué le gustó y qué no.
+  *Motivo:* ninguna terminó de convencer al usuario.
+- **La base del rediseño es el catálogo de Enbabia, con rasgos de Cataleia.** El usuario trajo cuatro referencias (Lioness, Oh Polly, Enbabia y Cataleia) y eligió esas dos. Enbabia es la que más le gustó.
+  *Motivo:* son tiendas donde la foto hace el diseño y el resto es neutro, lo contrario de la primera ronda.
+- **El inicio y el catálogo van en pantallas separadas.** El inicio tiene la portada, las categorías con foto y las recién llegadas; el catálogo, el buscador, los filtros y la grilla. Reemplaza la idea anterior de poner la portada arriba de la grilla.
+  *Motivo:* lo propuso el usuario al ver el diseño. Con la barra de abajo, cada pantalla tiene su lugar y se llega al catálogo con un toque.
+- **La dirección elegida es la "versión F"** (https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-f). Parte de la E, con las correcciones del usuario: encabezado claro con el logo oscuro, Jost en los nombres y precios, y fotos de la prenda que se deslizan, sin miniaturas. De la E quedan la portada con su letra (Bodoni Moda cursiva) y la barra fija de abajo.
+  *Motivo:* le gustaron la D y la E, más la E, y eligió qué tomar de cada una.
+- **La barra fija y la cinta de avisos van en `tinta` (casi negro), con letra blanca.** Se descartaron la barra bordó, la clara y la chocolate.
+  *Motivo:* al usuario no le cerraba el bordó, y eligió la negra después de comparar las tres opciones en pantalla.
+- **En la prenda, "Consultar por WhatsApp" reemplaza a la barra.** Es una propuesta de Claude Code que el usuario vio y no objetó: se confirma en la spec.
+  *Motivo:* con dos botones de WhatsApp a la vista, la clienta podría usar el general y mandar el mensaje sin la prenda, el talle ni el color.
+- **El catálogo no lleva pie de página ni fondos rosas.** El "Escribinos por WhatsApp" del pie (004) pasa a la barra de abajo. La cinta "Envíos a todo el país. Comprás por WhatsApp" se queda arriba del inicio.
+  *Motivo:* al usuario no le gustaron el contenido del pie ni esos colores; el mensaje de la cinta sí le sirve.
+- **Los diseños se muestran con fotos reales de Blest.** El usuario autorizó bajar doce de su Instagram para el lienzo privado (https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb). No van al repo.
+  *Motivo:* con prendas dibujadas, cualquier diseño parece hecho por IA y no se puede juzgar.
 - **Va como mini feature sin número**, en `feature/rediseno-visual` y `specs/rediseno-visual/`, igual que la identidad visual. No se toca código hasta elegir una dirección y aprobar spec y plan.
 - **Se suman dos skills de diseño a Claude Code**, además de `frontend-design`, que ya estaba. Son de usuario (`~/.claude/skills/`): no están en el repo ni son dependencias de la app, y Antigravity no las tiene.
   - `impeccable` 4.13.20 (https://github.com/pbakaus/impeccable): comandos para criticar y pulir, y un detector de rasgos típicos de IA. Usa un ejecutable propio en `~/.impeccable/bin/`.
