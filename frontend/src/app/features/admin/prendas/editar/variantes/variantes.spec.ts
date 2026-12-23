@@ -509,6 +509,59 @@ describe('Variantes', () => {
     expect(pantalla().querySelector('li [role=status]')!.textContent).toContain('Volvé a poner 3');
   });
 
+  describe('si otro talle cambió por una venta (hallazgos del code review del rediseño)', () => {
+    const mNegro: Variante = { id: 12, talle: m, color: negro, stock: 3 };
+    const URL_M_NEGRO = '/api/admin/prendas/7/variantes/12';
+    const deM = (que: string) =>
+      pantalla().querySelector<HTMLButtonElement>(`[aria-label="${que}, M negro"]`)!;
+    const numeroDeM = () =>
+      pantalla().querySelector<HTMLInputElement>('[aria-label="Stock de M negro"]')!.value;
+    /** S se quiso guardar y dio conflicto: se vendió 1 de S y 2 de M. */
+    async function chocarConLaVenta() {
+      backend
+        .expectOne(URL_S_NEGRO)
+        .flush(...conflicto('El stock cambió mientras tanto: ahora es 2.'));
+      backend.expectOne('/api/admin/prendas/7').flush(
+        prendaDePrueba({
+          variantes: [
+            { ...sNegro, stock: 2 },
+            { ...mNegro, stock: 1 },
+          ],
+        }),
+      );
+      await pasar(100); // y se dibuja
+    }
+
+    it('lo que volvió a su número no se manda al salir', async () => {
+      await abrir(prendaDePrueba({ variantes: [sNegro, mNegro] }));
+      vi.useFakeTimers();
+      deM('Sumar uno').click();
+      deM('Restar uno').click();
+      menos().click();
+      await pasar(1500);
+      await chocarConLaVenta();
+
+      expect(numeroDeM()).toBe('1');
+      fixture.destroy();
+      backend.expectNone(URL_M_NEGRO);
+    });
+
+    it('lo que quedó sin guardar viaja con el stock que se veía, y el backend lo rechaza', async () => {
+      await abrir(prendaDePrueba({ variantes: [sNegro, mNegro] }));
+      vi.useFakeTimers();
+      menos().click();
+      await pasar(1400);
+      deM('Sumar uno').click();
+      await pasar(100);
+      await chocarConLaVenta();
+      await pasar(1500);
+
+      const pedido = backend.expectOne(URL_M_NEGRO);
+      expect(pedido.request.body).toEqual({ stock: 4, stockAnterior: 3 });
+      pedido.flush({ ...mNegro, stock: 4 });
+    });
+  });
+
   it('sin talles, el formulario ya está abierto; con talles, lo abre el botón y queda abierto', async () => {
     await abrir(prendaDePrueba());
     expect(pantalla().querySelector('form')).toBeTruthy();

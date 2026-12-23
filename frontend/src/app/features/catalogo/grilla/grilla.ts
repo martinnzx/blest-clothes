@@ -25,6 +25,7 @@ import {
 } from 'rxjs';
 
 import { Pagina } from '../../../core/api/pagina';
+import { esperarNavegacion } from '../../../shared/esperar-navegacion';
 import { Boton } from '../../../shared/ui/boton';
 import { Icono } from '../../../shared/ui/icono';
 import { Pestana } from '../../../shared/ui/pestana';
@@ -193,6 +194,7 @@ export class Grilla {
         debounceTime(300),
         map((t) => t.trim()),
         distinctUntilChanged(),
+        esperarNavegacion(),
         takeUntilDestroyed(),
       )
       .subscribe((q) => this.cambiar({ q }));

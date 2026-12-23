@@ -72,6 +72,10 @@
     -webkit-text-size-adjust: 100%;
     /* En la computadora reserva el lugar de la barra de scroll: al abrir una hoja, nada se corre */
     scrollbar-gutter: stable;
+    /* Lo que recibe el foco queda a la vista, y no detrás del encabezado del panel (56 px) ni de la barra
+       o el botón de abajo (hasta 77 px). Lo que sobra es para el aro del foco */
+    scroll-padding-top: 4rem;
+    scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
   }
 
   /* Con una hoja abierta, la pantalla de atrás queda quieta (CA-55 del rediseño visual) */

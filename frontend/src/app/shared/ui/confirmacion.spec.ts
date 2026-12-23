@@ -105,6 +105,16 @@ describe('Confirmacion', () => {
     expect(dialogo().open).toBe(false);
   });
 
+  it('si solo cambian los filtros de la pantalla (una búsqueda que se aplica), la pregunta sigue', async () => {
+    await preguntar();
+
+    await TestBed.inject(Router).navigate([], { queryParams: { q: 'top' }, replaceUrl: true });
+    await fixture.whenStable();
+
+    expect(dialogo().open).toBe(true);
+    confirmacion.responder(false);
+  });
+
   it('una segunda pregunta contesta que no a la primera y ocupa su lugar', async () => {
     const primera = await preguntar('¿Borrar la foto 1?');
     const segunda = await preguntar('¿Borrar la foto 2?');

@@ -13,6 +13,7 @@ import {
 } from 'rxjs';
 
 import { Pagina } from '../../../../core/api/pagina';
+import { esperarNavegacion } from '../../../../shared/esperar-navegacion';
 import { idDeUrl } from '../../../../shared/id-de-url';
 import { Boton } from '../../../../shared/ui/boton';
 import { Chip } from '../../../../shared/ui/chip';
@@ -87,7 +88,12 @@ export class Lista {
   /** Se incrementa con "Reintentar" para volver a pedir con los mismos filtros. */
   private readonly recargas = signal(0);
   /** Un objeto nuevo en cada carga: identifica de qué lista es una respuesta. */
-  private readonly consulta = computed(() => ({ filtros: this.filtros(), vez: this.recargas() }));
+  private readonly consulta = computed(() => ({
+    filtros: this.filtros(),
+    vez: this.recargas(),
+    // El stock se guarda también al salir de la prenda: ese pedido puede terminar con la lista ya abierta
+    cambios: this.api.cambios(),
+  }));
 
   // ---- Resultados ----
   protected readonly tarjetas = signal<PrendaTarjeta[]>([]);
@@ -139,6 +145,7 @@ export class Lista {
         debounceTime(300),
         map((t) => t.trim()),
         distinctUntilChanged(),
+        esperarNavegacion(),
         takeUntilDestroyed(),
       )
       .subscribe((q) => this.cambiar({ q }));

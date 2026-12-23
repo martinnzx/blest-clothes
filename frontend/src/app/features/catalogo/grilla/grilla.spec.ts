@@ -5,6 +5,7 @@ import {
   TestRequest,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -14,6 +15,9 @@ import { Pagina } from '../../../core/api/pagina';
 import { FiltrosDisponibles, TarjetaCatalogo } from '../catalogo-api';
 import { Buscador } from '../buscador';
 import { Grilla } from './grilla';
+
+@Component({ template: '' })
+class OtraPantalla {}
 
 describe('Grilla del catálogo', () => {
   let harness: RouterTestingHarness;
@@ -236,6 +240,28 @@ describe('Grilla del catálogo', () => {
     await estable();
     expect(url()).toBe('/prendas?q=camperon&orden=precio-desc');
     pedidoListado().flush(pagina([]));
+  });
+
+  it('si se tocó otra pantalla justo después de escribir, la búsqueda no cancela el cambio de pantalla', async () => {
+    await abrir('/prendas', pagina([tarjeta(1)]));
+    const router = TestBed.inject(Router);
+    let descargada!: () => void;
+    const descarga = new Promise<void>((r) => (descargada = r));
+    router.resetConfig([
+      ...router.config,
+      { path: 'lenta', loadComponent: () => descarga.then(() => OtraPantalla) },
+    ]);
+
+    const buscador = pantalla().querySelector<HTMLInputElement>('input[type="search"]')!;
+    buscador.value = 'top';
+    buscador.dispatchEvent(new Event('input'));
+    const llego = router.navigateByUrl('/lenta');
+    await esperar(350); // la búsqueda iría a la URL acá, con la otra pantalla todavía descargándose
+    descargada();
+
+    expect(await llego).toBe(true);
+    await estable();
+    expect(router.url).toBe('/lenta');
   });
 
   it('sin resultados muestra el mensaje y "Limpiar filtros" deja el orden', async () => {

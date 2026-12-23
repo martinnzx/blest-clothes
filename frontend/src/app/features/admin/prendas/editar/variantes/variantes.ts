@@ -163,7 +163,11 @@ export class Variantes {
       if (texto !== viajando) this.otraVez.add(id);
       return;
     }
-    if (texto === String(variante.stock)) return;
+    if (texto === String(variante.stock)) {
+      // Volvió al número guardado: se olvida, para que no parezca un cambio si después ese stock se actualiza
+      this.escritos.update((escritos) => sin(escritos, id));
+      return;
+    }
     if (!STOCK_VALIDO.test(texto.trim())) {
       this.fallo(variante, STOCK_INVALIDO);
       return;
@@ -205,7 +209,13 @@ export class Variantes {
     });
   }
 
-  /** El stock cambió mientras la pantalla estaba abierta (por ejemplo, por una venta): muestra el actual. */
+  /**
+   * El stock cambió mientras la pantalla estaba abierta (por ejemplo, por una venta): muestra el actual.
+   *
+   * Los otros talles también se actualizan, salvo los que tienen algo sin guardar. Esos conservan el stock que la
+   * dueña vio al cambiarlos, que viaja como "anterior": si también se vendieron, el backend los rechaza y avisa. Con
+   * el stock nuevo, el número escrito antes de la venta la pisaría.
+   */
   private traerStockActual(id: number): void {
     this.dejarDeEsperar(id);
     if (this.cerrada) return;
@@ -217,7 +227,11 @@ export class Variantes {
         terminar();
         this.escritos.update((escritos) => sin(escritos, id));
         this.antesDeBajar.update((numeros) => sin(numeros, id));
-        this.actualizar(variantes);
+        this.actualizar(
+          variantes.map((v) =>
+            v.id in this.escritos() || v.id in this.guardando() ? (this.buscar(v.id) ?? v) : v,
+          ),
+        );
       },
       error: terminar, // el mensaje del talle ya dice cuál es el stock actual
     });

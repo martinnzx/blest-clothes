@@ -33,10 +33,17 @@ export class Confirmacion {
   private resolver?: (respuesta: boolean) => void;
 
   constructor() {
-    // Al cambiar de pantalla (el Atrás del celular, la sesión que venció) la pregunta ya no tiene sentido
-    inject(Router)
-      .events.pipe(
+    // Al cambiar de pantalla (el Atrás del celular, la sesión que venció) la pregunta ya no tiene sentido. Si solo
+    // se reemplazan los filtros en la URL, como al terminar de escribir en un buscador, se sigue en la misma
+    const router = inject(Router);
+    const sinFiltros = (url: string) => url.split(/[?#]/)[0];
+    const soloFiltros = (url: string) =>
+      router.currentNavigation()?.extras.replaceUrl === true &&
+      sinFiltros(url) === sinFiltros(router.url);
+    router.events
+      .pipe(
         filter((evento) => evento instanceof NavigationStart),
+        filter((evento) => !soloFiltros(evento.url)),
         takeUntilDestroyed(),
       )
       .subscribe(() => this.responder(false));

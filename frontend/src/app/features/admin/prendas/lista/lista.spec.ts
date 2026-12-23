@@ -4,13 +4,17 @@ import {
   TestRequest,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Pagina } from '../../../../core/api/pagina';
-import { PrendaTarjeta } from '../prendas-api';
+import { PrendaTarjeta, PrendasApi } from '../prendas-api';
 import { Lista } from './lista';
+
+@Component({ template: '' })
+class OtraPantalla {}
 
 describe('Lista de prendas', () => {
   let harness: RouterTestingHarness;
@@ -122,6 +126,40 @@ describe('Lista de prendas', () => {
     await estable();
 
     expect(nombres()).toEqual(['Camperón de cuero']);
+  });
+
+  it('si se tocó otra pantalla justo después de escribir, la búsqueda no cancela el cambio de pantalla', async () => {
+    await abrir(pagina([tarjeta(1)]));
+    const router = TestBed.inject(Router);
+    let descargada!: () => void;
+    const descarga = new Promise<void>((r) => (descargada = r));
+    router.resetConfig([
+      ...router.config,
+      { path: 'lenta', loadComponent: () => descarga.then(() => OtraPantalla) },
+    ]);
+
+    const buscador = pantalla().querySelector<HTMLInputElement>('input[type="search"]')!;
+    buscador.value = 'top';
+    buscador.dispatchEvent(new Event('input'));
+    const llego = router.navigateByUrl('/lenta');
+    await esperar(350); // la búsqueda iría a la URL acá, con la otra pantalla todavía descargándose
+    descargada();
+
+    expect(await llego).toBe(true);
+    await estable();
+    expect(router.url).toBe('/lenta');
+  });
+
+  it('si termina de guardarse un stock con la lista ya abierta, se actualiza', async () => {
+    await abrir(pagina([tarjeta(1, { stockTotal: 1 })]));
+
+    TestBed.inject(PrendasApi).cambiarStock(1, 10, 0, 1).subscribe();
+    backend.expectOne('/api/admin/prendas/1/variantes/10').flush({ id: 10, stock: 0 });
+    await estable();
+    pedidoListado().flush(pagina([tarjeta(1, { stockTotal: 0 })]));
+    await estable();
+
+    expect(texto()).not.toContain('1 en stock');
   });
 
   it('los filtros se combinan entre sí (CA-30)', async () => {
