@@ -27,7 +27,7 @@ describe('Detalle de una prenda', () => {
         provideHttpClientTesting(),
         provideRouter([
           { path: 'prendas/:id', component: Detalle },
-          { path: '', children: [] },
+          { path: 'prendas', children: [] },
         ]),
       ],
     });
@@ -83,7 +83,7 @@ describe('Detalle de una prenda', () => {
     const volver = [...pantalla().querySelectorAll('a')].find((a) =>
       a.textContent?.includes('Ver el catálogo'),
     );
-    expect(volver?.getAttribute('href')).toBe('/');
+    expect(volver?.getAttribute('href')).toBe('/prendas');
   });
 
   it('un link mal copiado dice que no está disponible, sin preguntarle al backend', async () => {
@@ -118,7 +118,9 @@ describe('Detalle de una prenda', () => {
   it('si entró directo por un link, ofrece ir al catálogo', async () => {
     await abrir(prendaCatalogo());
 
-    expect(pantalla().querySelector('a[href="/"]')?.textContent).toContain('Ver el catálogo');
+    expect(pantalla().querySelector('a[href="/prendas"]')?.textContent).toContain(
+      'Ver el catálogo',
+    );
   });
 
   it('si vino de la grilla, "Volver al catálogo" es el Atrás del navegador', async () => {

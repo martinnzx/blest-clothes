@@ -1,16 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import {
-  ActivatedRoute,
-  ActivatedRouteSnapshot,
-  NavigationEnd,
-  Router,
-  RouterLink,
-  RouterOutlet,
-} from '@angular/router';
-import { filter, map, startWith } from 'rxjs';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
 import { Auth } from '../../../core/auth/auth';
+import { datosDeLaPantalla } from '../../../shared/datos-de-ruta';
 import { AccionesFijas } from '../../../shared/ui/accion-fija';
 import { Aviso } from '../../../shared/ui/aviso';
 import { Barra, DestinoBarra } from '../../../shared/ui/barra';
@@ -45,17 +37,9 @@ export interface EncabezadoPanel {
 export class Layout {
   private readonly auth = inject(Auth);
   private readonly confirmacion = inject(Confirmacion);
-  private readonly ruta = inject(ActivatedRoute);
   protected readonly accionesFijas = inject(AccionesFijas);
 
-  private readonly datos = toSignal(
-    inject(Router).events.pipe(
-      filter((evento) => evento instanceof NavigationEnd),
-      startWith(null),
-      map(() => ultimaHija(this.ruta.snapshot).data as EncabezadoPanel),
-    ),
-    { requireSync: true },
-  );
+  private readonly datos = datosDeLaPantalla<EncabezadoPanel>();
   protected readonly volver = computed(() => this.datos().volver);
   protected readonly titulo = computed(() => this.datos().titulo);
 
@@ -75,8 +59,4 @@ export class Layout {
     });
     if (si) this.auth.logout(); // CA-6 de la 001
   }
-}
-
-function ultimaHija(ruta: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
-  return ruta.firstChild ? ultimaHija(ruta.firstChild) : ruta;
 }

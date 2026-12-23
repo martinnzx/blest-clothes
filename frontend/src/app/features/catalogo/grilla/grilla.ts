@@ -46,6 +46,7 @@ import { Tarjeta } from './tarjeta';
   selector: 'app-grilla',
   imports: [Boton, Chip, Entrada, PanelFiltros, Tarjeta],
   templateUrl: './grilla.html',
+  host: { class: 'mx-auto block max-w-5xl px-4 pt-3 pb-8' },
 })
 export class Grilla {
   private readonly api = inject(CatalogoApi);

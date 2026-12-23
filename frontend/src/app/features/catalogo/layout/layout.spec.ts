@@ -7,6 +7,9 @@ import { AccionFija } from '../../../shared/ui/accion-fija';
 import { MENSAJE_GENERAL, linkWhatsApp } from '../whatsapp';
 import { Layout } from './layout';
 
+@Component({ template: '<p>pantalla de inicio</p>' })
+class InicioFalso {}
+
 @Component({ template: '<p>pantalla del catálogo</p>' })
 class CatalogoFalso {}
 
@@ -27,7 +30,8 @@ describe('Layout público del catálogo', () => {
             path: '',
             component: Layout,
             children: [
-              { path: '', component: CatalogoFalso },
+              { path: '', pathMatch: 'full', component: InicioFalso, data: { cinta: true } },
+              { path: 'prendas', component: CatalogoFalso },
               { path: 'prendas/:id', component: PrendaFalsa },
             ],
           },
@@ -43,7 +47,7 @@ describe('Layout público del catálogo', () => {
   const destino = (nombre: string) => destinos().find((a) => a.textContent?.includes(nombre))!;
 
   it('muestra la pantalla hija, el logo con el link al inicio y la barra, sin pie (CA-14)', () => {
-    expect(pantalla().textContent).toContain('pantalla del catálogo');
+    expect(pantalla().textContent).toContain('pantalla de inicio');
     expect(pantalla().querySelector('header a')?.getAttribute('href')).toBe('/');
     expect(destinos()).toHaveLength(4);
     expect(['Inicio', 'Catálogo', 'Buscar', 'WhatsApp'].every((n) => destino(n))).toBe(true);
@@ -64,23 +68,32 @@ describe('Layout público del catálogo', () => {
       destinos()
         .filter((a) => a.getAttribute('aria-current') === 'page')
         .map((a) => a.textContent?.trim());
-    expect(actuales()).toEqual(['Catálogo']);
+    expect(actuales()).toEqual(['Inicio']);
 
-    await harness.navigateByUrl('/?categoriaId=3');
+    await harness.navigateByUrl('/prendas?categoriaId=3');
     await harness.fixture.whenStable();
 
     expect(actuales()).toEqual(['Catálogo']);
   });
 
-  it('"Buscar" conserva los filtros y "Catálogo" los saca', async () => {
-    await harness.navigateByUrl('/?categoriaId=3');
+  it('la cinta de avisos va solo en el inicio (CA-6)', async () => {
+    expect(pantalla().textContent).toContain('Envíos a todo el país. Comprás por WhatsApp');
+
+    await harness.navigateByUrl('/prendas');
     await harness.fixture.whenStable();
-    expect(destino('Buscar').getAttribute('href')).toBe('/?categoriaId=3');
+
+    expect(pantalla().textContent).not.toContain('Envíos a todo el país');
+  });
+
+  it('"Buscar" conserva los filtros y "Catálogo" los saca', async () => {
+    await harness.navigateByUrl('/prendas?categoriaId=3');
+    await harness.fixture.whenStable();
+    expect(destino('Buscar').getAttribute('href')).toBe('/prendas?categoriaId=3');
 
     destino('Catálogo').click();
     await harness.fixture.whenStable();
 
-    expect(TestBed.inject(Router).url).toBe('/');
+    expect(TestBed.inject(Router).url).toBe('/prendas');
   });
 
   it('una acción fija saca la barra, que vuelve al salir de esa pantalla (CA-25)', async () => {

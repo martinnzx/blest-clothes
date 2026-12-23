@@ -1,6 +1,6 @@
 import { Service } from '@angular/core';
 
-import { FiltrosDisponibles, TarjetaCatalogo } from './catalogo-api';
+import { FiltrosDisponibles, InicioCatalogo, TarjetaCatalogo } from './catalogo-api';
 
 /** Lo que la grilla ya tenía cargado para unos filtros. */
 export interface GrillaGuardada {
@@ -29,6 +29,9 @@ export class CatalogoEstado {
   private guardada: GrillaGuardada | null = null;
   private disponibles: FiltrosDisponibles | null = null;
   private grillaVisitada = false;
+  private datosDelInicio: InicioCatalogo | null = null;
+  /** Hasta dónde se deslizó la fila de recién llegadas del inicio, en px. */
+  recienLlegadasEn = 0;
 
   /** Lo guardado para esos filtros, o null si no hay o es de otros filtros. */
   grilla(clave: string): GrillaGuardada | null {
@@ -38,6 +41,15 @@ export class CatalogoEstado {
   guardarGrilla(grilla: GrillaGuardada): void {
     this.guardada = grilla;
     this.grillaVisitada = true;
+  }
+
+  /** Lo último que mostró el inicio: al volver se ve en el acto, mientras se actualiza (CA-27 del rediseño). */
+  inicio(): InicioCatalogo | null {
+    return this.datosDelInicio;
+  }
+
+  guardarInicio(datos: InicioCatalogo): void {
+    this.datosDelInicio = datos;
   }
 
   /** Las opciones de filtro ya pedidas: cambian poco, no hace falta pedirlas cada vez. */

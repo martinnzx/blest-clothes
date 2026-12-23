@@ -1,6 +1,6 @@
 # Tareas: Rediseño visual
 
-**Estado:** 🔨 en desarrollo, 6 de 17 (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** 🔨 en desarrollo, 7 de 17 (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
@@ -93,12 +93,15 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
 
 ## Etapa 4: Clientas en el celular
 
-- [ ] **T07: 📱💡 Rutas e inicio del catálogo**
+- [x] **T07: 📱💡 Rutas e inicio del catálogo**
   - **Archivos:** `app.routes.ts`, `features/catalogo/inicio/`, `features/catalogo/portada.ts` y `features/catalogo/link-viejo-guard.ts` (nuevos), `catalogo-api.ts`, `catalogo-estado.ts`, `layout/`, `detalle/`, `frontend/public/` (portada provisoria), y sus specs.
   - **Qué hacer:** el inicio en `/` y la grilla en `/prendas`. El guard redirige solo si la URL trae `q`, `categoriaId`, `talleId`, `colorId` u `orden`, y conserva todos los parámetros. Revisar todos los links internos a `/`. La pantalla lleva cinta, portada, hasta cuatro categorías, recién llegadas y "Ver todo el catálogo", con carga, error y vacío; corte a los 30 segundos. Los datos quedan en `CatalogoEstado`: al volver se muestran y se actualizan por atrás. Portada provisoria: una imagen lisa bordó, no una foto de Instagram. Cubre CA-6 a CA-13 y CA-20 a CA-22.
   - **Diseño:** `F-inicio`, `F-inicio-completo`.
   - **Cómo se prueba:** specs del guard (filtros, `fbclid`, los dos juntos) y del inicio (4, 3, 1 y 0 categorías; categoría de la portada ausente; error y reintento; sin prendas; volver).
   - **Terminada cuando:** un link viejo con filtros y uno de una prenda abren bien en el navegador.
+  - **Resultado (2026-12-23):** 317 tests de frontend, en verde (20 nuevos). Revisado en Chrome a 320, 360, 390 y 768 px: sin desborde, sin objetivos de menos de 44 px y sin textos cortados. Un link viejo llega a `/prendas` con sus filtros, `fbclid` abre el inicio, y al volver de una prenda quedan el scroll y la fila de recién llegadas en su lugar.
+    - Fuera de los archivos previstos: `grilla/tarjeta.ts` tomó acá el estilo nuevo, porque el inicio la usa; `core/api/espera.ts` (el corte de 30 segundos, que estaba en las ventas del panel) y `shared/datos-de-ruta.ts` (lo que cada ruta le dice a su marco, que ya usaba el panel).
+    - Mientras los datos cargan, la portada dice "Ver vestidos", pero todavía lleva al catálogo sin filtro: el id de la categoría llega con ellos.
 
 - [ ] **T08: 📱 Catálogo**
   - **Archivos:** `features/catalogo/grilla/` (con `tarjeta` y `panel-filtros`), `layout/`, y sus specs.

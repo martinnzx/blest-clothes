@@ -72,7 +72,7 @@ describe('Grilla del catálogo', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([
-          { path: '', component: Grilla },
+          { path: 'prendas', component: Grilla },
           { path: 'prendas/:id', children: [] },
         ]),
       ],
@@ -92,7 +92,7 @@ describe('Grilla del catálogo', () => {
   }
 
   it('muestra tarjetas grises mientras carga y después las prendas', async () => {
-    harness = await RouterTestingHarness.create('/');
+    harness = await RouterTestingHarness.create('/prendas');
     await estable();
     expect(pantalla().querySelectorAll('.animate-pulse').length).toBeGreaterThan(0);
 
@@ -111,7 +111,7 @@ describe('Grilla del catálogo', () => {
   });
 
   it('marca las prendas sin stock', async () => {
-    await abrir('/', pagina([tarjeta(1), tarjeta(2, { sinStock: true })]));
+    await abrir('/prendas', pagina([tarjeta(1), tarjeta(2, { sinStock: true })]));
 
     const tarjetas = pantalla().querySelectorAll('app-tarjeta');
     expect(tarjetas[1].textContent).toContain('Sin stock');
@@ -119,7 +119,7 @@ describe('Grilla del catálogo', () => {
   });
 
   it('"Ver más" suma la página siguiente debajo y desaparece al final', async () => {
-    await abrir('/', pagina([tarjeta(1)], 0, false));
+    await abrir('/prendas', pagina([tarjeta(1)], 0, false));
 
     boton('Ver más')!.click();
     await estable();
@@ -133,7 +133,7 @@ describe('Grilla del catálogo', () => {
   });
 
   it('si falla, muestra el error y "Reintentar" vuelve a pedir', async () => {
-    harness = await RouterTestingHarness.create('/');
+    harness = await RouterTestingHarness.create('/prendas');
     await estable();
     backend.expectOne('/api/public/filtros').flush(DISPONIBLES);
     pedidoListado().flush(null, { status: 500, statusText: 'Error' });
@@ -150,7 +150,7 @@ describe('Grilla del catálogo', () => {
   });
 
   it('al cambiar los filtros no queda el error ni el "Cargando…" de "Ver más"', async () => {
-    await abrir('/', pagina([tarjeta(1)], 0, false));
+    await abrir('/prendas', pagina([tarjeta(1)], 0, false));
 
     // "Ver más" falla, y la clienta toca otra categoría
     boton('Ver más')!.click();
@@ -185,7 +185,7 @@ describe('Grilla del catálogo', () => {
 
   it('lee los filtros de la URL y los manda al backend', async () => {
     harness = await RouterTestingHarness.create(
-      '/?categoriaId=2&talleId=10&talleId=11&orden=precio-asc&q=top',
+      '/prendas?categoriaId=2&talleId=10&talleId=11&orden=precio-asc&q=top',
     );
     await estable();
     backend.expectOne('/api/public/filtros').flush(DISPONIBLES);
@@ -203,53 +203,53 @@ describe('Grilla del catálogo', () => {
   });
 
   it('tocar una categoría la escribe en la URL y vuelve a pedir', async () => {
-    await abrir('/', pagina([tarjeta(1)]));
+    await abrir('/prendas', pagina([tarjeta(1)]));
 
     chipCategoria('Tops').click();
     await estable();
 
-    expect(url()).toBe('/?categoriaId=1');
+    expect(url()).toBe('/prendas?categoriaId=1');
     expect(pedidoListado().request.params.get('categoriaId')).toBe('1');
 
     chipCategoria('Todo').click();
     await estable();
-    expect(url()).toBe('/');
+    expect(url()).toBe('/prendas');
     expect(pedidoListado().request.params.has('categoriaId')).toBe(false);
   });
 
   it('el buscador espera a que se deje de escribir y el orden va a la URL', async () => {
-    await abrir('/', pagina([tarjeta(1)]));
+    await abrir('/prendas', pagina([tarjeta(1)]));
 
     const buscador = pantalla().querySelector<HTMLInputElement>('input[type="search"]')!;
     buscador.value = 'camperon';
     buscador.dispatchEvent(new Event('input'));
     await esperar(350);
     await estable();
-    expect(url()).toBe('/?q=camperon');
+    expect(url()).toBe('/prendas?q=camperon');
     pedidoListado().flush(pagina([]));
 
     const orden = pantalla().querySelector<HTMLSelectElement>('select')!;
     orden.value = 'precio-desc';
     orden.dispatchEvent(new Event('change'));
     await estable();
-    expect(url()).toBe('/?q=camperon&orden=precio-desc');
+    expect(url()).toBe('/prendas?q=camperon&orden=precio-desc');
     pedidoListado().flush(pagina([]));
   });
 
   it('sin resultados muestra el mensaje y "Limpiar filtros" deja el orden', async () => {
-    await abrir('/?categoriaId=1&talleId=10&orden=precio-asc', pagina([]));
+    await abrir('/prendas?categoriaId=1&talleId=10&orden=precio-asc', pagina([]));
 
     expect(texto()).toContain('No encontramos prendas con estos filtros');
 
     boton('Limpiar filtros', pantalla().querySelector('.py-8')!)!.click();
     await estable();
 
-    expect(url()).toBe('/?orden=precio-asc');
+    expect(url()).toBe('/prendas?orden=precio-asc');
     pedidoListado().flush(pagina([tarjeta(1)]));
   });
 
   it('el panel de filtros elige talles y colores, y Aplicar los escribe en la URL', async () => {
-    await abrir('/?talleId=10', pagina([tarjeta(1)]));
+    await abrir('/prendas?talleId=10', pagina([tarjeta(1)]));
 
     const abrirPanel = boton('Filtros (1)')!;
     abrirPanel.click();
@@ -266,7 +266,7 @@ describe('Grilla del catálogo', () => {
     await estable();
 
     expect(dialogo.open).toBe(false);
-    expect(url()).toBe('/?talleId=10&talleId=11&colorId=20');
+    expect(url()).toBe('/prendas?talleId=10&talleId=11&colorId=20');
     const pedido = pedidoListado();
     expect(pedido.request.params.getAll('talleId')).toEqual(['10', '11']);
     expect(pedido.request.params.getAll('colorId')).toEqual(['20']);
@@ -276,22 +276,22 @@ describe('Grilla del catálogo', () => {
   });
 
   it('si la búsqueda se borra desde afuera (la barra), el buscador también se vacía', async () => {
-    await abrir('/?q=top', pagina([tarjeta(1)]));
+    await abrir('/prendas?q=top', pagina([tarjeta(1)]));
     const buscador = pantalla().querySelector<HTMLInputElement>('input[type="search"]')!;
     expect(buscador.value).toBe('top');
 
-    await harness.navigateByUrl('/');
+    await harness.navigateByUrl('/prendas');
     await estable();
     pedidoListado().flush(pagina([tarjeta(1), tarjeta(2)]));
     await estable();
 
     expect(buscador.value).toBe('');
     await esperar(350); // la espera del buscador no vuelve a poner lo viejo ni pide de más
-    expect(url()).toBe('/');
+    expect(url()).toBe('/prendas');
   });
 
   it('cerrar el panel sin aplicar no cambia nada', async () => {
-    await abrir('/', pagina([tarjeta(1)]));
+    await abrir('/prendas', pagina([tarjeta(1)]));
 
     boton('Filtros')!.click();
     await estable();
@@ -301,18 +301,18 @@ describe('Grilla del catálogo', () => {
     await estable();
 
     expect(dialogo.open).toBe(false);
-    expect(url()).toBe('/');
+    expect(url()).toBe('/prendas');
   });
 
   it('al volver del detalle con los mismos filtros muestra lo ya cargado sin pedir nada', async () => {
-    await abrir('/?categoriaId=1', pagina([tarjeta(1)], 0, false));
+    await abrir('/prendas?categoriaId=1', pagina([tarjeta(1)], 0, false));
     boton('Ver más')!.click();
     await estable();
     pedidoListado().flush(pagina([tarjeta(2)], 1, false));
     await estable();
 
     await harness.navigateByUrl('/prendas/2');
-    await harness.navigateByUrl('/?categoriaId=1');
+    await harness.navigateByUrl('/prendas?categoriaId=1');
     await estable();
 
     // Ni las opciones de filtro ni la grilla se vuelven a pedir (backend.verify lo controla)
@@ -328,10 +328,10 @@ describe('Grilla del catálogo', () => {
   });
 
   it('con otros filtros no usa lo guardado', async () => {
-    await abrir('/?categoriaId=1', pagina([tarjeta(1)]));
+    await abrir('/prendas?categoriaId=1', pagina([tarjeta(1)]));
 
     await harness.navigateByUrl('/prendas/1');
-    await harness.navigateByUrl('/?categoriaId=2');
+    await harness.navigateByUrl('/prendas?categoriaId=2');
     await estable();
 
     const pedido = pedidoListado();

@@ -51,7 +51,7 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 
 **Con la 006, el MVP está completo.** Lo que sigue es cambiar la estética de la app.
 
-**Rediseño visual: en desarrollo, 6 de 17 tareas** (rama `feature/rediseno-visual`, sin PR todavía). El diseño, la spec y el plan están aprobados. La **etapa 1** (piezas comunes) está terminada: logo en Gloock, íconos, pestañas y estilos base (T01), y las hojas y confirmaciones (T02). La **etapa 2** (marcos) también: encabezados, barra negra de cuatro, "Salir" con confirmación y el login con su estilo final (T03). La **etapa 3** (backend) también: foto mediana de 800 px (T04), `GET /api/public/inicio` (T05) y la foto en cada línea de una venta (T06). Por dentro, las demás pantallas siguen siendo las viejas:
+**Rediseño visual: en desarrollo, 7 de 17 tareas** (rama `feature/rediseno-visual`, sin PR todavía). El diseño, la spec y el plan están aprobados. La **etapa 1** (piezas comunes) está terminada: logo en Gloock, íconos, pestañas y estilos base (T01), y las hojas y confirmaciones (T02). La **etapa 2** (marcos) también: encabezados, barra negra de cuatro, "Salir" con confirmación y el login con su estilo final (T03). La **etapa 3** (backend) también: foto mediana de 800 px (T04), `GET /api/public/inicio` (T05) y la foto en cada línea de una venta (T06). Por dentro, las demás pantallas siguen siendo las viejas:
 - **Por qué:** al usuario la app le resulta muy genérica, con aspecto de hecha por IA. **La paleta de colores se mantiene.**
 - **Dónde verlo:** en un solo lienzo, que se puede usar como prototipo y es la fuente del diseño (los archivos con los que se generó no están en el repo):
   - [catálogo en celular](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-f) ("Versión F");
@@ -69,12 +69,12 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 - **Lo que se descartó:** las direcciones A, B y C (primera ronda), D y E (segunda), y la barra bordó, clara o chocolate. Los motivos están en `MEMORY.md` (2026-12-22).
 
 Además:
-- **Tests:** 299 de backend (al cerrar la T06 del rediseño) y 297 de frontend (al cerrar la T03 del rediseño), en verde.
+- **Tests:** 299 de backend (al cerrar la T06 del rediseño) y 317 de frontend (al cerrar la T07 del rediseño), en verde.
 - **Git:** `develop` está al día con el PR #17. `feature/rediseno-visual` sale de ahí y tiene la documentación y las tareas terminadas. `develop` todavía no se pasó a `main`.
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005 y la 006. Las fotos de prueba son rectángulos rosas: para juzgar un diseño hacen falta fotos parecidas a las reales.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Seguir el rediseño por la T07** (rutas e inicio del catálogo, la primera de la etapa 4) de `specs/rediseno-visual/tasks.md`. Lo hace Claude Code, por pedido del usuario para esta feature: una tarea por vez, sin explicar los conceptos antes, con un resumen breve y un commit al terminar cada una.
+1. **Seguir el rediseño por la T08** (catálogo en el celular) de `specs/rediseno-visual/tasks.md`. Lo hace Claude Code, por pedido del usuario para esta feature: una tarea por vez, sin explicar los conceptos antes, con un resumen breve y un commit al terminar cada una.
 2. Antes de empezar: leer `spec.md`, `plan.md` y `tasks.md` de esa carpeta, y levantar el entorno (ver "Para arrancar el entorno").
 
 **Para preguntarle a la dueña:** qué fotos puede usar en la web, y cuál va en la portada (vertical). Sin esa foto, el rediseño no se puede cerrar. Algunas de su Instagram parecen ser de proveedores o de otras marcas.

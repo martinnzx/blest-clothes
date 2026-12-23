@@ -30,6 +30,7 @@ type Estado = 'cargando' | 'listo' | 'no-disponible' | 'error';
   selector: 'app-detalle',
   imports: [Boton, Chip, CirculoColor, RouterLink],
   templateUrl: './detalle.html',
+  host: { class: 'mx-auto block max-w-5xl px-4 pt-3 pb-8' },
 })
 export class Detalle {
   private readonly api = inject(CatalogoApi);

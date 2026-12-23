@@ -4,7 +4,7 @@
     ← Volver al catálogo
   </button>
 } @else {
-  <a appBoton variante="texto" routerLink="/" class="-ml-3 mb-2">← Ver el catálogo</a>
+  <a appBoton variante="texto" routerLink="/prendas" class="-ml-3 mb-2">← Ver el catálogo</a>
 }
 
 @switch (estado()) {
@@ -27,7 +27,7 @@
     <div class="flex flex-col items-center gap-4 py-12 text-center">
       <h1 class="font-serif text-2xl font-medium text-tinta">Esta prenda ya no está disponible</h1>
       <p class="text-tinta-suave">Pero hay muchas más esperándote en el catálogo.</p>
-      <a appBoton routerLink="/">Ver el catálogo</a>
+      <a appBoton routerLink="/prendas">Ver el catálogo</a>
     </div>
   }
   @case ('error') {

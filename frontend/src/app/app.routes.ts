@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/auth/auth-guard';
 import type { EncabezadoPanel } from './features/admin/layout/layout';
+import type { MarcoCatalogo } from './features/catalogo/layout/layout';
+import { linkViejoGuard } from './features/catalogo/link-viejo-guard';
 
 const listaEditable = () =>
   import('./features/admin/listas/lista-editable/lista-editable').then((m) => m.ListaEditable);
@@ -106,6 +108,13 @@ export const routes: Routes = [
       {
         path: '',
         title: 'Blest Clothes',
+        data: { cinta: true } satisfies MarcoCatalogo,
+        canActivate: [linkViejoGuard],
+        loadComponent: () => import('./features/catalogo/inicio/inicio').then((m) => m.Inicio),
+      },
+      {
+        path: 'prendas',
+        title: 'Catálogo · Blest Clothes',
         loadComponent: () => import('./features/catalogo/grilla/grilla').then((m) => m.Grilla),
       },
       {
@@ -116,6 +125,6 @@ export const routes: Routes = [
       },
     ],
   },
-  // Cualquier otra dirección vuelve al catálogo
+  // Cualquier otra dirección vuelve al inicio del catálogo
   { path: '**', redirectTo: '' },
 ];

@@ -28,6 +28,9 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 - **La foto de una línea de venta es la que la prenda tiene hoy, no la del día de la venta** (T06).
   *Motivo:* la foto solo ayuda a reconocer la prenda. El nombre, el talle, el color y el precio sí quedan como estaban al vender.
 
+- **La portada provisoria es `public/portada.svg`, una imagen lisa bordó** (T07). Los textos, la imagen y la categoría están en `features/catalogo/portada.ts`.
+  *Motivo:* la foto definitiva la tiene que confirmar la dueña. Para cambiarla alcanza con ese archivo.
+
 ## 2026-12-22: Se rehace la estética de Blest
 
 - **Con el MVP completo, lo próximo es un rediseño visual de la app.** El orden queda: rediseño → deploy → 007 (ganancia), que el usuario dejó para más adelante.
