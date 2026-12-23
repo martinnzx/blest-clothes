@@ -1,6 +1,6 @@
 # Tareas: Rediseño visual
 
-**Estado:** 🔨 en desarrollo, 3 de 17 (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** 🔨 en desarrollo, 4 de 17 (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
@@ -64,11 +64,14 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
 
 ## Etapa 3: Backend
 
-- [ ] **T04: Foto mediana**
+- [x] **T04: Foto mediana**
   - **Archivos:** `catalogo/foto/ProcesadorImagen.java`, `catalogo/foto/FotoUrls.java`, `catalogo/service/FotoService.java`, `catalogo/publico/CatalogoService.java`, y sus tests.
   - **Qué hacer:** generar una mediana de hasta 800 px (`<clave>-med.jpg`), guardarla y borrarla junto con las otras dos, también en la compensación y al borrar la prenda. `PrendaPublicaTarjeta.portadaUrl` pasa a ser la mediana (CA-5). En la carpeta local de fotos, copiar una sola vez cada `<clave>.jpg` como `<clave>-med.jpg` si no existe (comando a mano, no código; anotarlo abajo).
   - **Cómo se prueba:** `./mvnw verify`: tamaño y proporción de la mediana, una foto más chica que 800 px no se agranda, y borrar no deja archivos.
   - **Terminada cuando:** la grilla local muestra las medianas sin fotos rotas.
+  - **Resultado (2026-12-23):** 291 tests de backend, en verde. En la base local, las 13 prendas del catálogo muestran su mediana.
+    - **Comando para las fotos que ya estaban** (se corrió una vez, desde `backend/data/fotos`): `for f in *.jpg; do case "$f" in *-min.jpg|*-med.jpg) ;; *) cp -n "$f" "${f%.jpg}-med.jpg";; esac; done`. Son copias de la grande, así que pesan más que una mediana de verdad.
+    - **Hallazgo, de antes:** al correr los tests del backend quedan 3 fotos sueltas en `backend/data/fotos`, la carpeta de desarrollo. No rompe nada; anotado en los pendientes del roadmap.
 
 - [ ] **T05: 💡 `GET /api/public/inicio`**
   - **Archivos:** `catalogo/publico/InicioPublico.java` (nuevo), `CatalogoController.java`, `CatalogoService.java`, `PrendaPublicaDetalle.java`, `catalogo/repository/CategoriaRepository.java`, e `InicioPublicoIntegrationTest` (nuevo).

@@ -69,7 +69,7 @@ class FotoServiceTest {
 
         prenda = new Prenda("Top", null, 1000, new Categoria("Tops"), Instant.parse("2026-01-01T00:00:00Z"));
         when(repository.findDetalleById(7L)).thenReturn(Optional.of(prenda));
-        when(procesador.procesar(any())).thenReturn(new ImagenProcesada(new byte[] { 2 }, new byte[] { 3 }));
+        when(procesador.procesar(any())).thenReturn(new ImagenProcesada(new byte[] { 2 }, new byte[] { 4 }, new byte[] { 3 }));
     }
 
     /** Agrega fotos con ids 1, 2, 3... y orden 1, 2, 3... */
@@ -112,6 +112,7 @@ class FotoServiceTest {
         assertThat(subida.orden()).isEqualTo(3);
         assertThat(subida.url()).startsWith("/api/public/fotos/").endsWith(".jpg");
         assertThat(subida.urlMiniatura()).endsWith("-min.jpg");
+        verify(storage).guardar(endsWith("-med.jpg"), any());
         verify(storage).guardar(endsWith("-min.jpg"), any());
         assertThat(prenda.getFotos()).hasSize(3);
         assertThat(prenda.getActualizadoEn()).isEqualTo(HOY);
@@ -155,7 +156,7 @@ class FotoServiceTest {
         accionAnotada(false).run(); // lo que haría Spring al hacer rollback
 
         ArgumentCaptor<String> guardados = ArgumentCaptor.forClass(String.class);
-        verify(storage, times(2)).guardar(guardados.capture(), any());
+        verify(storage, times(3)).guardar(guardados.capture(), any());
         guardados.getAllValues().forEach(nombre -> verify(storage).borrar(nombre));
     }
 
@@ -197,6 +198,7 @@ class FotoServiceTest {
         accionAnotada(true).run(); // lo que haría Spring al confirmar
 
         verify(storage).borrar("clave-1.jpg");
+        verify(storage).borrar("clave-1-med.jpg");
         verify(storage).borrar("clave-1-min.jpg");
     }
 

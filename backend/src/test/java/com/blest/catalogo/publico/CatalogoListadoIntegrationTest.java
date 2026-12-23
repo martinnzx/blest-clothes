@@ -97,7 +97,7 @@ class CatalogoListadoIntegrationTest {
                         contains("Top morley", "Remera básica", "Vestido lino")))
                 .andExpect(jsonPath("$.contenido[*].sinStock").value(contains(false, false, true)))
                 .andExpect(jsonPath("$.contenido[0].precio").value(10000))
-                .andExpect(jsonPath("$.contenido[0].portadaUrl").value("/api/public/fotos/top-frente-min.jpg"));
+                .andExpect(jsonPath("$.contenido[0].portadaUrl").value("/api/public/fotos/top-frente-med.jpg"));
     }
 
     @Test

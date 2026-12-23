@@ -99,7 +99,7 @@ public class CatalogoService {
                 p.getId(),
                 p.getNombre(),
                 p.getPrecio(),
-                portadas.containsKey(p.getId()) ? FotoUrls.urlMiniatura(portadas.get(p.getId())) : null,
+                portadas.containsKey(p.getId()) ? FotoUrls.urlMediana(portadas.get(p.getId())) : null,
                 stock.getOrDefault(p.getId(), 0L) == 0)));
     }
 

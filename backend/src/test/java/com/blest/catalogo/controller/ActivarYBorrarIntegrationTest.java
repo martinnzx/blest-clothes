@@ -140,6 +140,7 @@ class ActivarYBorrarIntegrationTest {
         agregarVariante();
         String clave = subirFoto();
         Path grande = fotosProperties.carpeta().resolve(clave + ".jpg");
+        Path mediana = fotosProperties.carpeta().resolve(clave + "-med.jpg");
         Path miniatura = fotosProperties.carpeta().resolve(clave + "-min.jpg");
         assertThat(grande).exists();
 
@@ -152,6 +153,7 @@ class ActivarYBorrarIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM foto_prenda WHERE prenda_id = ?", Integer.class, prendaId))
                 .isZero();
         assertThat(grande).doesNotExist();
+        assertThat(mediana).doesNotExist();
         assertThat(miniatura).doesNotExist();
     }
 

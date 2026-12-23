@@ -32,7 +32,7 @@ import com.blest.shared.RecursoNoEncontradoException;
 /**
  * Las fotos de una prenda (HU-002.6): subir, reordenar y borrar.
  *
- * Cada foto vive en dos lugares: la fila en la base y sus 2 archivos en FotoStorage. La base se puede
+ * Cada foto vive en dos lugares: la fila en la base y sus 3 archivos en FotoStorage. La base se puede
  * deshacer con un rollback, los archivos no. Por eso el orden de las cosas importa:
  * - al subir, primero los archivos y después la fila; si la fila no llega a guardarse, se borran los
  *   archivos (compensación);
@@ -78,6 +78,7 @@ public class FotoService {
         String clave = UUID.randomUUID().toString();
         despues.alDeshacer(() -> borrarArchivos(clave)); // compensación: se anota ANTES de escribir
         storage.guardar(FotoUrls.archivoGrande(clave), imagen.grande());
+        storage.guardar(FotoUrls.archivoMediana(clave), imagen.mediana());
         storage.guardar(FotoUrls.archivoMiniatura(clave), imagen.miniatura());
 
         int orden = prenda.getFotos().stream().mapToInt(FotoPrenda::getOrden).max().orElse(0) + 1;
@@ -139,9 +140,10 @@ public class FotoService {
         despues.alConfirmar(() -> borrarArchivos(clave));
     }
 
-    /** Borra los 2 archivos de una foto. También lo usa el borrado de una prenda (PrendaService). */
+    /** Borra los 3 archivos de una foto. También lo usa el borrado de una prenda (PrendaService). */
     void borrarArchivos(String clave) {
         storage.borrar(FotoUrls.archivoGrande(clave));
+        storage.borrar(FotoUrls.archivoMediana(clave));
         storage.borrar(FotoUrls.archivoMiniatura(clave));
     }
 

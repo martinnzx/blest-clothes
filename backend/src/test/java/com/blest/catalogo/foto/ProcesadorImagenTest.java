@@ -58,6 +58,7 @@ class ProcesadorImagenTest {
         ImagenProcesada resultado = procesador.procesar(foto);
 
         assertThat(describir(resultado.grande())).isEqualTo("jpeg 1600x1067");   // mantiene la proporción
+        assertThat(describir(resultado.mediana())).isEqualTo("jpeg 800x533");
         assertThat(describir(resultado.miniatura())).isEqualTo("jpeg 400x267");
         assertThat(resultado.grande().length).isLessThan(foto.length);
     }
@@ -67,6 +68,7 @@ class ProcesadorImagenTest {
         ImagenProcesada resultado = procesador.procesar(imagen(1200, 4000, "jpg", BufferedImage.TYPE_INT_RGB));
 
         assertThat(describir(resultado.grande())).isEqualTo("jpeg 480x1600");
+        assertThat(describir(resultado.mediana())).isEqualTo("jpeg 240x800");
         assertThat(describir(resultado.miniatura())).isEqualTo("jpeg 120x400");
     }
 
@@ -75,6 +77,7 @@ class ProcesadorImagenTest {
         ImagenProcesada resultado = procesador.procesar(imagen(500, 300, "png", BufferedImage.TYPE_INT_ARGB));
 
         assertThat(describir(resultado.grande())).isEqualTo("jpeg 500x300"); // no se agranda
+        assertThat(describir(resultado.mediana())).isEqualTo("jpeg 500x300"); // no se agranda
         assertThat(describir(resultado.miniatura())).isEqualTo("jpeg 400x240");
     }
 
