@@ -21,7 +21,8 @@ describe('Chip', () => {
     const chip = (fixture.nativeElement as HTMLElement).querySelector('button')!;
 
     expect(chip.getAttribute('aria-pressed')).toBe('false');
-    expect(chip.classList).toContain('bg-superficie');
+    expect(chip.classList).toContain('border-borde-fuerte');
+    expect(chip.classList).not.toContain('bg-marca');
     expect(chip.classList).toContain('min-h-11');
 
     fixture.componentInstance.elegido.set(true);
@@ -32,6 +33,14 @@ describe('Chip', () => {
     expect(chip.classList).toContain('text-blanco');
   });
 
+  it('en una fila que se desliza no se achica por debajo de su texto', () => {
+    const fixture = TestBed.createComponent(ConChip);
+    fixture.detectChanges();
+    const chip = (fixture.nativeElement as HTMLElement).querySelector('button')!;
+
+    expect(chip.classList).toContain('shrink-0');
+  });
+
   it('tachado: se ve tachado y no se puede tocar', () => {
     const fixture = TestBed.createComponent(ConChip);
     fixture.componentInstance.sinStock.set(true);
@@ -39,7 +48,7 @@ describe('Chip', () => {
     const chip = (fixture.nativeElement as HTMLElement).querySelector('button')!;
 
     expect(chip.disabled).toBe(true);
-    expect(chip.classList).toContain('line-through');
-    expect(chip.classList).not.toContain('bg-superficie');
+    expect(chip.classList).toContain('tachado');
+    expect(chip.classList).not.toContain('border-borde-fuerte');
   });
 });

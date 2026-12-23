@@ -12,15 +12,20 @@ describe('Logo', () => {
     expect(logo.querySelector('.sr-only')?.textContent).toBe('Blest Clothes');
   });
 
-  it('usa la fuente de la marca y crece en el tamaño grande', () => {
+  it('usa la letra del logo y cambia de tamaño', () => {
     const fixture = TestBed.createComponent(Logo);
     fixture.detectChanges();
     const logo = fixture.nativeElement as HTMLElement;
-    expect(logo.classList).toContain('font-serif');
-    expect(logo.classList).toContain('text-[1.75rem]');
+    expect(logo.classList).toContain('font-logo');
+    expect(logo.classList).toContain('text-[2rem]');
+
+    fixture.componentRef.setInput('tamanio', 'mediano');
+    fixture.detectChanges();
+    expect(logo.classList).toContain('text-[2.375rem]');
 
     fixture.componentRef.setInput('tamanio', 'grande');
     fixture.detectChanges();
-    expect(logo.classList).toContain('text-5xl');
+    expect(logo.classList).toContain('text-[2.875rem]');
+    expect(logo.classList).not.toContain('text-[2rem]');
   });
 });

@@ -1,10 +1,11 @@
 # Tareas: Rediseño visual
 
-**Estado:** 📝 para revisar (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** 🔨 en desarrollo, 1 de 17 (2026-12-22) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
-- Antes de cada tarea se le pregunta qué conceptos no conoce, y se explican en el chat con su sí. 💡 marca las que traen uno nuevo.
+- En esta feature los conceptos **no** se explican antes de cada tarea, por pedido del usuario (2026-12-22): se implementa directo. 💡 marca las que traen uno nuevo, por si pregunta.
+- Al terminar cada tarea se le da un resumen breve y se hace el commit.
 - **El diseño se lee del lienzo** (slug `95c85388-4732-485a-b22f-ebd64b9a239e`), con `read_file` y la ruta `project/<archivo>.dc.html` que indica cada tarea. De ahí salen medidas, textos y SVG. Los colores en hexadecimal se pasan a los tokens del `@theme`. Si el lienzo y la spec se contradicen, vale la spec.
 - Las fotos del lienzo no se bajan al repo.
 - Pruebas: `cd frontend && npm test` y `npm run build`; `cd backend && ./mvnw verify` (con Docker corriendo). Los tests que ya existen se adaptan **sin borrar lo que comprueban**.
@@ -16,12 +17,19 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
 
 ## Etapa 1: Piezas comunes
 
-- [ ] **T01: Letra del logo, íconos, pestañas y estilos base**
+- [x] **T01: Letra del logo, íconos, pestañas y estilos base**
   - **Archivos:** `frontend/package.json`, `frontend/src/styles.css`, `shared/ui/logo.ts`, `shared/ui/icono.ts` y `shared/ui/pestana.ts` (nuevos), y los ajustes de `boton.ts`, `chip.ts`, `entrada.ts`, `campo.ts` y `miniatura.ts`.
   - **Qué hacer:** instalar `@fontsource/gloock` y sumar `--font-logo`. `app-icono` con los SVG del lienzo, por nombre, siempre `aria-hidden`. `appPestana` para `button` y `a`, con la seleccionada en `marca` y subrayada. En `styles.css`: las sombras para texto sobre foto, con el contraste sobre blanco calculado y anotado, y la regla de `prefers-reduced-motion`. Los componentes base toman las medidas del lienzo sin cambiar cómo se usan (CA-1 a CA-4).
   - **Diseño:** `F-catalogo`, `F-inicio`, `P-prendas`, `P-nueva`.
   - **Cómo se prueba:** specs de `logo`, `icono`, `pestana` (seleccionada con `aria-pressed` o `aria-current`) y los que ya existen.
   - **Terminada cuando:** la app se ve con el logo nuevo, los tests y el build están en verde, y la dependencia está justificada en `MEMORY.md`.
+  - **Resultado (2026-12-22):** 274 tests de frontend y el build, en verde. Recorrida la app entera a 320, 360 y 390 px (12 pantallas): sin scroll horizontal, sin textos cortados y sin nada para tocar de menos de 44 px.
+    - **Piezas:** `app-icono` con los 17 íconos del lienzo; `appPestana`; `app-logo` en tres tamaños (`chico`, `mediano` y `grande`); `app-miniatura` vertical 4:5, en `chica` (72×90) y `grande` (104×130).
+    - **`styles.css`:** `sombra-portada` y `sombra-categoria` (T07) y `tachado`, la línea que cruza un talle sin stock. Las dos sombras ya incluyen el padding de arriba.
+    - **Diferencia con el lienzo:** la sombra de la portada es más oscura. Con la del lienzo, el título sobre una foto blanca daba 1,65:1, y CA-3 pide 3:1. Ahora da 3,6:1.
+    - **Los botones de ancho completo miden 52 px.** El lienzo usa 48, 52 y 54 según la pantalla, y se unificó.
+    - **Hallazgo corregido:** al darle un ancho mínimo, el chip se achicaba en la fila de categorías y los textos se pisaban. Los tests no lo veían; se notó en las capturas.
+    - **A la espera de su pantalla:** los títulos siguen sin cursiva, los precios grandes en Bodoni y los botones con flechas de texto. Se cambian de la T07 a la T16.
 
 - [ ] **T02: 💡 Hojas y confirmaciones**
   - **Archivos:** `shared/ui/hoja.ts`, `shared/ui/confirmacion.ts` (nuevos), sus specs, `styles.css` y `features/catalogo/grilla/panel-filtros.ts`.

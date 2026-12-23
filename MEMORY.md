@@ -4,6 +4,17 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-22: Implementación del rediseño visual
+
+- **En esta feature no se explican los conceptos antes de cada tarea.** Claude Code implementa directo, y al terminar cada una da un resumen breve y hace el commit. Es una excepción: la regla de `AGENTS.md` sigue para las demás features.
+  *Motivo:* lo pidió el usuario al empezar la T01.
+- **La sombra de la portada es más oscura que la del lienzo** (T01).
+  *Motivo:* el título blanco sobre una foto muy clara daba 1,65:1, y la spec pide 3:1 (CA-3). Ahora da 3,6:1 aunque la foto sea blanca.
+- **Las sombras para el texto sobre fotos incluyen su padding de arriba** (`sombra-portada` y `sombra-categoria`, en `styles.css`).
+  *Motivo:* así el texto siempre arranca donde la sombra ya alcanza, aunque el título ocupe más renglones.
+- **Los botones de ancho completo miden 52 px de alto.**
+  *Motivo:* el lienzo usa 48, 52 y 54 según la pantalla; una sola medida evita sumar variantes que casi no se distinguen.
+
 ## 2026-12-22: Se rehace la estética de Blest
 
 - **Con el MVP completo, lo próximo es un rediseño visual de la app.** El orden queda: rediseño → deploy → 007 (ganancia), que el usuario dejó para más adelante.

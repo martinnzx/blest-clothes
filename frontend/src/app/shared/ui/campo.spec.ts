@@ -65,11 +65,11 @@ describe('Campo y Entrada', () => {
     expect(pantalla.querySelector('label')?.textContent).toContain('(opcional)');
   });
 
-  it('el control tiene el estilo de Blest, 44 px de alto y el borde de error con aria-invalid', () => {
+  it('el control tiene el estilo de Blest, 50 px de alto y el borde de error con aria-invalid', () => {
     const { pantalla } = montar();
 
     const input = pantalla.querySelector('input')!;
-    expect(input.classList).toContain('min-h-11');
+    expect(input.classList).toContain('min-h-12.5');
     expect(input.classList).toContain('border-borde-fuerte');
     expect(input.classList).toContain('aria-invalid:border-error');
   });

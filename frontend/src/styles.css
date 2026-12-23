@@ -6,8 +6,10 @@
  */
 @import '@fontsource-variable/jost';
 @import '@fontsource-variable/bodoni-moda/opsz.css';
-/* La cursiva de Bodoni: el título del catálogo (lienzo "Bordó satinado"). Se descarga solo si se usa. */
+/* La cursiva de Bodoni: la portada y los títulos (CA-1 del rediseño visual). Se descarga solo si se usa. */
 @import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+/* Gloock: solo para el logo. Tiene un único peso (400). */
+@import '@fontsource/gloock';
 @import 'tailwindcss';
 
 /*
@@ -51,8 +53,9 @@
   --color-alerta-suave: #fbf0dc;
 
   --font-sans: 'Jost Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Bodoni solo de 20 px para arriba (logo, títulos, precio del detalle): en tamaños chicos se pierde */
+  /* Bodoni solo de 20 px para arriba (la portada y los títulos, en cursiva): en tamaños chicos se pierde */
   --font-serif: 'Bodoni Moda Variable', Georgia, 'Times New Roman', serif;
+  --font-logo: 'Gloock', 'Bodoni Moda Variable', Georgia, serif;
 }
 
 @layer base {
@@ -86,4 +89,58 @@
     max-width: 100%;
     box-sizing: border-box;
   }
+
+  /* Si el celular pide menos movimiento, todo aparece sin animación (RN-8 del rediseño visual) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+ * Sombras para el texto blanco sobre una foto (CA-3 del rediseño visual). Van en la caja del texto, apoyada en el
+ * borde de abajo de la foto. El padding de arriba es parte de la sombra: ahí se desvanece, y el texto arranca donde
+ * ya es lo bastante oscura, aunque ocupe más renglones. Por eso no se le suma otro pt-*, py-* ni p-*.
+ *
+ * Contraste del blanco sobre una foto blanca, el peor caso (calculado el 2026-12-22):
+ *   sombra-portada    donde arranca el título 3,6 · en el link, a 50 px del borde de abajo 6,9
+ *   sombra-categoria  donde arranca el nombre 3,7
+ * WCAG pide 3:1 desde 24 px y 4,5:1 en los textos más chicos: donde arranca, solo texto grande.
+ */
+@utility sombra-portada {
+  padding-top: 90px;
+  background-image: linear-gradient(
+    to top,
+    rgb(30 8 12 / 0.75),
+    rgb(30 8 12 / 0.5) calc(100% - 90px),
+    rgb(30 8 12 / 0)
+  );
+}
+
+@utility sombra-categoria {
+  padding-top: 70px;
+  background-image: linear-gradient(
+    to top,
+    rgb(40 8 18 / 0.88),
+    rgb(40 8 18 / 0.51) calc(100% - 70px),
+    rgb(40 8 18 / 0)
+  );
+}
+
+/* Un talle o un color sin stock: una línea fina lo cruza de punta a punta */
+@utility tachado {
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    var(--color-borde-fuerte) calc(50% - 1px),
+    var(--color-borde-fuerte) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
 }
