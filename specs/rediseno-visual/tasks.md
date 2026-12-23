@@ -190,12 +190,16 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     - "Agregar talle o color" pasó a su propio componente (`variantes/agregar/`). Pieza nueva: `app-contador` (− número +), que también usa la Nueva venta.
     - Los avisos del panel dicen "talle y color" en lugar de "variante". El mensaje del backend al activar ("al menos 1 variante") sigue igual.
 
-- [ ] **T14: 📱 Lista y detalle de ventas**
+- [x] **T14: 📱 Lista y detalle de ventas**
   - **Archivos:** `features/admin/ventas/lista/`, `features/admin/ventas/detalle/`, `features/admin/ventas/agrupar-por-dia.ts` (nuevo), `ventas-api.ts`, y sus specs.
   - **Qué hacer:** períodos como pestañas, total del período y ventas por día. Detalle con el total como título, fecha y medio de pago, fotos, y subtotal y precio por unidad cuando hacen falta. Anular con `Confirmacion`. Cubre CA-48 a CA-50.
   - **Diseño:** `P-ventas`, `P-detalle`.
   - **Cómo se prueba:** spec de `agruparPorDia` (hoy, ayer, otro año, día cortado por "Ver más") y los de las dos pantallas.
   - **Terminada cuando:** anular una venta actualiza la lista y el inicio, como hoy.
+  - **Resultado (2026-12-23):** 358 tests de frontend, en verde (6 más). Revisado en Chrome a 320, 360 y 390 px, con ventas vigentes, anuladas y con descuento, y la hoja para anular: sin desborde ni objetivos chicos. No se anuló ninguna venta a mano: eso lo cubren los tests.
+    - **"Subtotal" pasó a ser "Las prendas sumaban $ 53.000"**, debajo del medio de pago, y solo si el total es otro (CA-50).
+    - **El medio de pago también se ve en una venta anulada.** El lienzo lo saca, pero sirve para saber cómo devolver la plata.
+    - El precio por unidad aparece cuando hay más de una: "2 unidades de $ 18.000".
 
 - [ ] **T15: 📱 Nueva venta**
   - **Archivos:** `features/admin/ventas/nueva/`, y sus specs. **No se tocan** `venta-en-curso.ts` ni `venta-pendiente.ts`.

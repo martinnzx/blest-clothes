@@ -60,13 +60,13 @@ describe('Lista de ventas', () => {
     await estable();
   }
 
-  function chipPeriodo(etiqueta: string): HTMLButtonElement {
+  function pestanaPeriodo(etiqueta: string): HTMLButtonElement {
     const grupo = pantalla().querySelector('[role="group"][aria-label="Período"]')!;
     return [...grupo.querySelectorAll('button')].find((b) => b.textContent?.trim() === etiqueta)!;
   }
 
   function tocarPeriodo(etiqueta: string) {
-    chipPeriodo(etiqueta).click();
+    pestanaPeriodo(etiqueta).click();
   }
 
   beforeEach(() => {
@@ -97,16 +97,16 @@ describe('Lista de ventas', () => {
       { cantidad: 1, total: 36000 },
     );
 
-    expect(texto()).toContain('1 venta · $ 36.000');
+    const resumen = pantalla().querySelector('p[role=status]')!;
+    expect(resumen.textContent).toContain('$ 36.000');
+    expect(resumen.textContent).toContain('1 venta');
     const items = [...pantalla().querySelectorAll('li')];
     expect(items).toHaveLength(2);
-    expect(items[0].textContent).toContain('21/12/2026');
     expect(items[0].textContent).toContain('2 prendas');
     expect(items[0].textContent).toContain('$ 36.000');
     expect(items[0].querySelector('a')!.getAttribute('href')).toBe('/admin/ventas/10');
 
-    expect(items[1].textContent).toContain('Anulada');
-    expect(items[1].textContent).toContain('1 prenda');
+    expect(items[1].textContent).toContain('1 prenda, anulada');
     expect(items[1].querySelector('.line-through')?.textContent).toContain('$ 18.000');
   });
 
@@ -121,22 +121,23 @@ describe('Lista de ventas', () => {
       total: 54000,
     });
 
-    expect(texto()).toContain('3 ventas · $ 54.000');
+    expect(texto()).toContain('3 ventas');
+    expect(texto()).toContain('$ 54.000');
   });
 
-  it('abre con el período de la URL (?periodo=mes) y marca ese chip', async () => {
+  it('abre con el período de la URL (?periodo=mes) y marca esa pestaña', async () => {
     await abrir('/admin/ventas?periodo=mes');
     await responderPeriodo('mes', pagina([tarjeta(1)]), { cantidad: 1, total: 18000 });
 
-    expect(chipPeriodo('Este mes').getAttribute('aria-pressed')).toBe('true');
-    expect(chipPeriodo('Hoy').getAttribute('aria-pressed')).toBe('false');
+    expect(pestanaPeriodo('Este mes').getAttribute('aria-pressed')).toBe('true');
+    expect(pestanaPeriodo('Hoy').getAttribute('aria-pressed')).toBe('false');
   });
 
   it('si el período de la URL no es válido cae en Hoy', async () => {
     await abrir('/admin/ventas?periodo=cualquiera');
     await responderPeriodo('hoy', pagina([]), { cantidad: 0, total: 0 });
 
-    expect(chipPeriodo('Hoy').getAttribute('aria-pressed')).toBe('true');
+    expect(pestanaPeriodo('Hoy').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('tocar "Esta semana" actualiza la URL a ?periodo=semana y navegar sin parámetro vuelve a Hoy', async () => {
@@ -151,12 +152,15 @@ describe('Lista de ventas', () => {
     await harness.navigateByUrl('/admin/ventas');
     await estable();
     await responderPeriodo('hoy', pagina([]), { cantidad: 0, total: 0 });
-    expect(chipPeriodo('Hoy').getAttribute('aria-pressed')).toBe('true');
+    expect(pestanaPeriodo('Hoy').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('"Ver más" trae la siguiente página y la suma abajo', async () => {
     await abrir();
-    await responderPeriodo('hoy', pagina([tarjeta(2)], 0, false, 2), { cantidad: 2, total: 36000 });
+    await responderPeriodo('hoy', pagina([tarjeta(2, { fecha: '2025-12-19' })], 0, false, 2), {
+      cantidad: 2,
+      total: 36000,
+    });
 
     const verMas = [...pantalla().querySelectorAll('button')].find((b) =>
       b.textContent?.includes('Ver más'),
@@ -167,10 +171,14 @@ describe('Lista de ventas', () => {
     const req = backend.expectOne((r) => r.url === '/api/admin/ventas');
     expect(req.request.params.get('periodo')).toBe('hoy');
     expect(req.request.params.get('page')).toBe('1');
-    req.flush(pagina([tarjeta(1)], 1, true, 2));
+    req.flush(pagina([tarjeta(1, { fecha: '2025-12-19' })], 1, true, 2));
     await estable();
 
     expect(pantalla().querySelectorAll('li')).toHaveLength(2);
+    // El día quedó cortado entre las dos páginas, y no se repite (CA-48 del rediseño)
+    expect([...pantalla().querySelectorAll('h2')].map((h) => h.textContent)).toEqual([
+      'Viernes 19 de diciembre de 2025',
+    ]);
     expect(texto()).not.toContain('Ver más');
   });
 

@@ -29,6 +29,8 @@ export interface LineaVentaDetalle {
   color: string;
   precioUnitario: number;
   cantidad: number;
+  /** La miniatura de la portada actual de la prenda; null si no tiene fotos. */
+  portadaUrl: string | null;
 }
 
 export interface VentaDetalle {

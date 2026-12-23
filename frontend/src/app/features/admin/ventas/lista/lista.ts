@@ -4,10 +4,14 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, distinctUntilChanged, forkJoin, map, of, switchMap, tap } from 'rxjs';
 
 import { Pagina } from '../../../../core/api/pagina';
-import { formatearFecha } from '../../../../shared/fecha';
 import { formatearPrecio } from '../../../../shared/precio';
 import { Boton } from '../../../../shared/ui/boton';
-import { Chip } from '../../../../shared/ui/chip';
+import { Fallo } from '../../../../shared/ui/fallo';
+import { FilaDePestanas } from '../../../../shared/ui/fila-de-pestanas';
+import { Icono } from '../../../../shared/ui/icono';
+import { Pestana } from '../../../../shared/ui/pestana';
+import { Titulo } from '../../../../shared/ui/titulo';
+import { agruparPorDia } from '../agrupar-por-dia';
 import { PeriodoVentas, ResumenVentas, VentaTarjeta, VentasApi } from '../ventas-api';
 
 interface OpcionPeriodo {
@@ -29,12 +33,12 @@ function periodoDe(valor: string | null): PeriodoVentas {
 }
 
 /**
- * Listado de ventas del panel (HU-005.4): filtros por período, resumen del período,
- * tarjetas ordenadas por fecha e id descendentes y "Ver más".
+ * Listado de ventas del panel (HU-005.4): pestañas de período (en la URL), total del período, ventas
+ * agrupadas por día (CA-48 del rediseño visual) y "Ver más".
  */
 @Component({
   selector: 'app-lista-ventas',
-  imports: [RouterLink, Boton, Chip],
+  imports: [RouterLink, Boton, Fallo, FilaDePestanas, Icono, Pestana, Titulo],
   templateUrl: './lista.html',
 })
 export class Lista {
@@ -42,7 +46,6 @@ export class Lista {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly formatearPrecio = formatearPrecio;
-  protected readonly formatearFecha = formatearFecha;
   protected readonly periodos = PERIODOS;
 
   protected readonly periodo = toSignal(
@@ -68,11 +71,7 @@ export class Lista {
   protected readonly cargandoMas = signal(false);
   protected readonly errorMas = signal(false);
 
-  protected readonly textoResumen = computed(() => {
-    const { cantidad, total } = this.resumen();
-    const etiqueta = cantidad === 1 ? '1 venta' : `${cantidad} ventas`;
-    return `${etiqueta} · ${formatearPrecio(total)}`;
-  });
+  protected readonly dias = computed(() => agruparPorDia(this.tarjetas()));
 
   constructor() {
     toObservable(this.consulta)

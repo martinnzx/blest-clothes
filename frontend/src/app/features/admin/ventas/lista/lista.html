@@ -1,87 +1,85 @@
-<section class="flex flex-col gap-4 px-4 pt-5 pb-8">
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <div>
-      <h1 class="font-serif text-3xl font-medium text-tinta">Ventas</h1>
-      @if (estado() === 'listo') {
-        <p class="text-sm text-tinta-suave" role="status">{{ textoResumen() }}</p>
-      }
-    </div>
-    <a appBoton routerLink="/admin/ventas/nueva">Nueva venta</a>
-  </div>
+<div class="flex items-center justify-between gap-3 px-3 pt-1.5 pb-1.5">
+  <h1 appTitulo>Ventas</h1>
+  <a appBoton routerLink="/admin/ventas/nueva" class="shrink-0">Nueva venta</a>
+</div>
 
-  <div role="group" aria-label="Período" class="flex flex-wrap gap-2">
-    @for (opcion of periodos; track opcion.valor) {
-      <button
-        appChip
-        type="button"
-        [seleccionado]="periodo() === opcion.valor"
-        (click)="elegirPeriodo(opcion.valor)"
-      >
-        {{ opcion.etiqueta }}
-      </button>
-    }
-  </div>
+<div role="group" aria-label="Período" [appFilaDePestanas]="periodo()">
+  @for (opcion of periodos; track opcion.valor) {
+    <button
+      appPestana
+      type="button"
+      [seleccionada]="periodo() === opcion.valor"
+      (click)="elegirPeriodo(opcion.valor)"
+    >
+      {{ opcion.etiqueta }}
+    </button>
+  }
+</div>
 
-  @switch (estado()) {
-    @case ('cargando') {
-      <p class="py-6 text-center text-tinta-suave" role="status">Cargando…</p>
-    }
-    @case ('error') {
-      <div
-        role="alert"
-        class="flex flex-col gap-3 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
-      >
-        <p>No pudimos cargar las ventas. Revisá la conexión y probá de nuevo.</p>
-        <button appBoton variante="peligro" type="button" (click)="reintentar()" class="self-start">
-          Reintentar
-        </button>
-      </div>
-    }
-    @case ('listo') {
-      @if (tarjetas().length === 0) {
-        <p class="py-6 text-center text-tinta-suave">
-          @if (periodo() === 'todas') {
-            Todavía no registraste ventas. Tocá "Nueva venta" para empezar.
-          } @else {
-            No hay ventas registradas en este período.
-          }
-        </p>
-      } @else {
-        <ul class="flex flex-col gap-3">
-          @for (venta of tarjetas(); track venta.id) {
-            <li>
-              <a
-                [routerLink]="['/admin/ventas', venta.id]"
-                class="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-borde bg-superficie p-4 active:bg-marca-suave"
-              >
-                <div class="flex min-w-0 flex-col gap-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-medium text-tinta">{{ formatearFecha(venta.fecha) }}</span>
-                    @if (venta.anulada) {
-                      <span
-                        class="rounded-full bg-error-suave px-2 py-0.5 text-xs font-medium text-error"
-                      >
-                        Anulada
-                      </span>
-                    }
-                  </div>
-                  <p class="text-sm text-tinta-suave">
-                    {{ venta.unidades === 1 ? '1 prenda' : venta.unidades + ' prendas' }}
-                  </p>
-                </div>
-                <p
-                  class="shrink-0 text-base font-medium"
-                  [class.line-through]="venta.anulada"
-                  [class.text-tinta-tenue]="venta.anulada"
-                  [class.text-tinta]="!venta.anulada"
+@switch (estado()) {
+  @case ('cargando') {
+    <p class="px-3 py-10 text-center text-[1.0625rem] text-tinta-suave" role="status">Cargando…</p>
+  }
+  @case ('error') {
+    <app-fallo (reintentar)="reintentar()">
+      No pudimos cargar las ventas. Revisá la conexión y probá de nuevo.
+    </app-fallo>
+  }
+  @case ('listo') {
+    @if (tarjetas().length === 0) {
+      <p class="px-8 py-10 text-center text-[1.0625rem] leading-6.25 text-tinta-suave">
+        @if (periodo() === 'todas') {
+          Todavía no registraste ventas. Tocá "Nueva venta" para empezar.
+        } @else {
+          No hay ventas registradas en este período.
+        }
+      </p>
+    } @else {
+      <!-- Cuenta solo las vigentes: una anulada está en la lista, pero no suma -->
+      <p role="status" class="flex flex-wrap items-baseline gap-x-2.5 px-3 pt-4.5">
+        <span class="text-[2.125rem] leading-10 font-semibold tabular-nums">
+          {{ formatearPrecio(resumen().total) }}
+        </span>
+        <span class="text-tinta-suave">
+          {{ resumen().cantidad === 1 ? '1 venta' : resumen().cantidad + ' ventas' }}
+        </span>
+      </p>
+
+      @for (dia of dias(); track dia.fecha) {
+        <section class="px-3 pt-5.5">
+          <h2 class="font-semibold">{{ dia.titulo }}</h2>
+          <ul>
+            @for (venta of dia.ventas; track venta.id) {
+              <li class="border-b border-borde">
+                <a
+                  [routerLink]="['/admin/ventas', venta.id]"
+                  class="flex min-h-13.5 items-center gap-2 text-[1.0625rem] active:bg-borde/50"
                 >
-                  {{ formatearPrecio(venta.total) }}
-                </p>
-              </a>
-            </li>
-          }
-        </ul>
+                  <span class="min-w-0 flex-1" [class.text-tinta-tenue]="venta.anulada">
+                    {{ venta.unidades === 1 ? '1 prenda' : venta.unidades + ' prendas'
+                    }}{{ venta.anulada ? ', anulada' : '' }}
+                  </span>
+                  <span
+                    class="shrink-0 font-semibold tabular-nums"
+                    [class.line-through]="venta.anulada"
+                    [class.text-tinta-tenue]="venta.anulada"
+                  >
+                    {{ formatearPrecio(venta.total) }}
+                  </span>
+                  <app-icono nombre="derecha" [tamanio]="18" class="text-tinta-tenue" />
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
 
+      <div class="flex flex-col gap-3 px-3 pt-6 pb-8">
+        @if (errorMas()) {
+          <p role="alert" class="text-center text-error">
+            No pudimos cargar más ventas. Probá de nuevo.
+          </p>
+        }
         @if (!ultima()) {
           <button
             appBoton
@@ -94,12 +92,7 @@
             {{ cargandoMas() ? 'Cargando…' : 'Ver más' }}
           </button>
         }
-        @if (errorMas()) {
-          <p role="alert" class="text-sm text-error">
-            No pudimos cargar más ventas. Probá de nuevo.
-          </p>
-        }
-      }
+      </div>
     }
   }
-</section>
+}
