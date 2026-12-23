@@ -25,6 +25,7 @@ import { Contador } from '../../../../../shared/ui/contador';
 import { Icono } from '../../../../../shared/ui/icono';
 import { Titulo } from '../../../../../shared/ui/titulo';
 import { Color, ListasApi, Talle } from '../../../listas/listas-api';
+import { agruparPorColor } from '../../agrupar-por-color';
 import { PrendaDetalle, PrendasApi, Variante } from '../../prendas-api';
 import { AgregarVariante } from './agregar/agregar';
 import { STOCK_INVALIDO, STOCK_VALIDO, moverStock } from './stock';
@@ -72,16 +73,7 @@ export class Variantes {
    */
   private readonly variantes = linkedSignal(() => this.prenda().variantes);
 
-  /** Los colores por nombre, y adentro sus talles en el orden en que vienen. */
-  protected readonly porColor = computed(() => {
-    const grupos = new Map<number, { color: Variante['color']; variantes: Variante[] }>();
-    for (const variante of this.variantes()) {
-      const grupo = grupos.get(variante.color.id) ?? { color: variante.color, variantes: [] };
-      grupo.variantes.push(variante);
-      grupos.set(variante.color.id, grupo);
-    }
-    return [...grupos.values()].sort((a, b) => a.color.nombre.localeCompare(b.color.nombre, 'es'));
-  });
+  protected readonly porColor = computed(() => agruparPorColor(this.variantes()));
 
   /** Lo que se ve en cada número, si todavía no se guardó. */
   private readonly escritos = signal<PorVariante<string>>({});

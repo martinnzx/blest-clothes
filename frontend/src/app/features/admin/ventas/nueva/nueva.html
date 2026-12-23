@@ -1,348 +1,192 @@
-<section class="flex flex-col gap-5 px-4 pt-5 pb-8">
+@if (buscando()) {
+  <app-buscador-de-venta
+    [avisoTope]="avisoTope()"
+    (elegida)="agregar($event)"
+    (cambio)="avisoTope.set(null)"
+  />
+} @else {
   @if (recuperada() && pendiente() && !registrada()) {
-    <p role="status" class="rounded-lg bg-alerta-suave px-3 py-2 text-sm text-alerta">
-      Quedó esta venta sin saber si se registró. Bajá y tocá "Volver a confirmar" antes de cargar
-      otra.
+    <p
+      role="status"
+      class="mx-3 mt-3 rounded-[0.625rem] bg-alerta-suave px-4 py-3 leading-5.75 text-alerta"
+    >
+      Quedó esta venta sin saber si se registró. Tocá "Volver a confirmar" antes de cargar otra.
     </p>
   }
 
   <!--
     Bloqueado mientras el pedido viaja o si no sabemos si se registró: editar ahí cambiaría la venta y un
-    reintento la podría duplicar (CA-8). El fieldset deshabilita todos los controles de adentro.
+    reintento la podría duplicar (CA-8 de la 005). El fieldset deshabilita todos los controles de adentro.
     min-w-0: por defecto un fieldset no se achica y podría dar scroll horizontal.
   -->
-  <fieldset [disabled]="bloqueada()" class="flex min-w-0 flex-col gap-5">
-    <!-- 1. Buscador de prendas -->
-    <div class="flex flex-col gap-3">
-      <app-campo etiqueta="Agregar prenda" para="buscar-prenda">
-        <input
-          appEntrada
-          id="buscar-prenda"
-          type="search"
-          enterkeyhint="search"
-          autocomplete="off"
-          placeholder="Buscar prenda por nombre"
-          [value]="textoBusqueda()"
-          (input)="escribirBusqueda($event)"
-        />
-      </app-campo>
-
-      @switch (estadoBusqueda()) {
-        @case ('cargando') {
-          <p class="py-3 text-center text-sm text-tinta-suave" role="status">Buscando…</p>
-        }
-        @case ('error') {
-          <div
-            role="alert"
-            class="flex flex-col gap-2 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
-          >
-            <p>No pudimos buscar las prendas. Revisá la conexión y probá de nuevo.</p>
-            <button
-              appBoton
-              variante="peligro"
-              type="button"
-              (click)="reintentarBusqueda()"
-              class="self-start"
-            >
-              Reintentar
-            </button>
-          </div>
-        }
-        @case ('listo') {
-          @if (resultados().length === 0) {
-            <p class="py-3 text-center text-sm text-tinta-suave" role="status">
-              No encontramos prendas con ese nombre.
-            </p>
-          } @else {
-            <ul class="flex flex-col gap-2">
-              @for (prenda of resultados(); track prenda.id) {
-                <li class="rounded-lg border border-borde bg-superficie">
-                  <button
-                    type="button"
-                    [attr.aria-expanded]="prendaAbiertaId() === prenda.id"
-                    (click)="alternarPrenda(prenda.id)"
-                    class="flex min-h-11 w-full items-center gap-3 p-3 text-left transition-colors active:bg-marca-suave"
-                  >
-                    @if (prenda.portadaUrl) {
-                      <img
-                        [src]="prenda.portadaUrl"
-                        alt=""
-                        width="56"
-                        height="56"
-                        loading="lazy"
-                        class="size-14 shrink-0 rounded-md bg-fondo object-cover"
-                      />
-                    } @else {
-                      <div
-                        class="flex size-14 shrink-0 items-center justify-center rounded-md bg-fondo text-xs text-tinta-tenue"
-                      >
-                        Sin foto
-                      </div>
-                    }
-                    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <p class="truncate font-medium text-tinta">{{ prenda.nombre }}</p>
-                      <p class="text-sm text-tinta-suave">
-                        {{ formatearPrecio(prenda.precio) }} · Stock: {{ prenda.stockTotal }}
-                      </p>
-                      @if (!prenda.activa) {
-                        <span
-                          class="self-start rounded-full border border-borde px-2 py-0.5 text-xs text-tinta-tenue"
-                        >
-                          Inactiva
-                        </span>
-                      }
-                    </div>
-                  </button>
-
-                  @if (prendaAbiertaId() === prenda.id) {
-                    <div class="border-t border-borde px-3 py-3">
-                      @switch (estadoDetalle()) {
-                        @case ('cargando') {
-                          <p class="text-sm text-tinta-suave" role="status">
-                            Cargando talles y colores…
-                          </p>
-                        }
-                        @case ('error') {
-                          <div class="flex flex-col gap-2 text-sm text-error" role="alert">
-                            <p>No pudimos cargar los talles y colores.</p>
-                            <button
-                              appBoton
-                              variante="peligro"
-                              type="button"
-                              (click)="reintentarDetalle()"
-                              class="self-start"
-                            >
-                              Reintentar
-                            </button>
-                          </div>
-                        }
-                        @case ('listo') {
-                          @if (detalleAbierto(); as detalle) {
-                            @if (detalle.variantes.length === 0) {
-                              <p class="text-sm text-tinta-suave">
-                                Esta prenda no tiene talles ni colores cargados.
-                              </p>
-                            } @else {
-                              <div class="flex flex-wrap gap-2">
-                                @for (v of detalle.variantes; track v.id) {
-                                  <button
-                                    appChip
-                                    type="button"
-                                    [tachado]="v.stock === 0"
-                                    (click)="agregarVariante(detalle, v)"
-                                  >
-                                    @if (v.stock === 0) {
-                                      {{ v.talle.nombre }} · {{ v.color.nombre }} · Sin stock
-                                    } @else {
-                                      {{ v.talle.nombre }} · {{ v.color.nombre }} · {{ v.stock }}
-                                    }
-                                  </button>
-                                }
-                              </div>
-                            }
-                          }
-                        }
-                      }
-                    </div>
-                  }
-                </li>
-              }
-            </ul>
-            @if (!ultimaPagina()) {
-              <button
-                appBoton
-                variante="secundario"
-                ancho="completo"
-                type="button"
-                [disabled]="cargandoMas()"
-                (click)="verMas()"
-              >
-                {{ cargandoMas() ? 'Cargando…' : 'Ver más' }}
-              </button>
-            }
-            @if (errorMas()) {
-              <p role="alert" class="text-sm text-error">
-                No pudimos cargar más prendas. Probá de nuevo.
-              </p>
-            }
-          }
-        }
-      }
-      @if (avisoTope(); as aviso) {
-        <p role="status" class="rounded-lg bg-alerta-suave px-3 py-2 text-sm text-alerta">
-          {{ aviso }}
-        </p>
-      }
+  <fieldset [disabled]="bloqueada()" class="min-w-0">
+    <div class="px-3 pt-3 pb-3.5">
+      <button
+        #botonAgregar
+        appBoton
+        variante="secundario"
+        ancho="completo"
+        type="button"
+        (click)="abrirBuscador()"
+      >
+        <app-icono nombre="mas" [tamanio]="20" />
+        Agregar prenda
+      </button>
     </div>
 
-    <!-- 2. Líneas agregadas -->
-    @if (venta.lineas().length > 0) {
-      <div class="flex flex-col gap-3">
-        <h2 class="text-sm font-medium text-tinta-suave">Prendas en esta venta</h2>
-        <ul class="flex flex-col gap-2">
-          @for (linea of venta.lineas(); track linea.varianteId) {
-            <li class="flex flex-col gap-3 rounded-lg border border-borde bg-superficie p-3">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <p class="truncate font-medium text-tinta">{{ linea.prenda }}</p>
-                  <p class="text-sm text-tinta-suave">
-                    {{ linea.talle }} · {{ linea.color }} · {{ formatearPrecio(linea.precio) }}
+    @if (venta.lineas().length === 0) {
+      <p class="px-8 py-10 text-center text-[1.0625rem] leading-6.25 text-tinta-suave">
+        Agregá las prendas que vendiste. El stock baja solo al confirmar.
+      </p>
+    } @else {
+      <ul aria-label="Prendas en esta venta" class="flex flex-col gap-1.5">
+        @for (linea of venta.lineas(); track linea.varianteId) {
+          @let nombre = linea.prenda + ', ' + linea.talle + ' ' + linea.color.toLowerCase();
+          <li class="flex gap-3.5 pr-3">
+            <app-miniatura [url]="fotoDe(linea)" tamanio="grande" />
+            <div class="flex min-w-0 flex-1 flex-col justify-between gap-2 pt-1 pb-0.5">
+              <div class="flex gap-2.5 text-[1.0625rem] leading-5.5">
+                <div class="min-w-0 flex-1">
+                  <p class="wrap-break-word">{{ linea.prenda }}</p>
+                  <p class="pt-0.5 text-[0.9375rem] leading-5 text-tinta-suave">
+                    {{ linea.talle }}, {{ linea.color.toLowerCase() }}
                   </p>
                 </div>
-                <p class="shrink-0 font-medium text-tinta">
+                <p class="shrink-0 font-semibold tabular-nums">
                   {{ formatearPrecio(linea.precio * linea.cantidad) }}
                 </p>
               </div>
-
-              <div class="flex items-center gap-2">
+              <div class="flex items-center justify-between">
+                <app-contador
+                  [de]="nombre"
+                  [valor]="linea.cantidad"
+                  [sinMenos]="linea.cantidad <= 1"
+                  [sinMas]="linea.cantidad >= linea.stock || linea.cantidad >= 999"
+                  (paso)="cambiarCantidad(linea.varianteId, linea.cantidad + $event)"
+                />
                 <button
                   appBoton
-                  variante="icono"
+                  variante="icono-peligro"
                   type="button"
-                  [attr.aria-label]="
-                    'Restar unidad de ' + linea.prenda + ' ' + linea.talle + ' ' + linea.color
-                  "
-                  [disabled]="linea.cantidad <= 1"
-                  (click)="cambiarCantidad(linea.varianteId, linea.cantidad - 1)"
-                >
-                  −
-                </button>
-                <span class="min-w-8 text-center text-base font-medium text-tinta">
-                  {{ linea.cantidad }}
-                </span>
-                <button
-                  appBoton
-                  variante="icono"
-                  type="button"
-                  [attr.aria-label]="
-                    'Sumar unidad de ' + linea.prenda + ' ' + linea.talle + ' ' + linea.color
-                  "
-                  [disabled]="linea.cantidad >= linea.stock || linea.cantidad >= 999"
-                  (click)="cambiarCantidad(linea.varianteId, linea.cantidad + 1)"
-                >
-                  +
-                </button>
-                <button
-                  appBoton
-                  variante="texto"
-                  type="button"
-                  class="ml-auto"
+                  class="-mr-2.5"
+                  [attr.aria-label]="'Quitar ' + nombre"
                   (click)="quitarLinea(linea.varianteId)"
                 >
-                  Quitar
+                  <app-icono nombre="borrar" [tamanio]="20" />
                 </button>
               </div>
-            </li>
-          }
-        </ul>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <div class="flex flex-col gap-5 px-3 pt-6.5 pb-6">
+        <app-campo
+          etiqueta="Total cobrado"
+          para="total"
+          [error]="errorTotal()"
+          [ayuda]="errorTotal() ? null : ayudaTotal()"
+        >
+          <app-pesos [grande]="true">
+            <input
+              id="total"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="0"
+              [attr.aria-invalid]="errorTotal() !== null"
+              [attr.aria-describedby]="errorTotal() ? 'total-error' : 'total-ayuda'"
+              [value]="textoTotal()"
+              (input)="escribirTotal($event)"
+            />
+          </app-pesos>
+        </app-campo>
+
+        @if (venta.avisoDescuento()) {
+          <div
+            role="status"
+            class="flex items-center justify-between gap-2 rounded-[0.625rem] bg-alerta-suave py-2 pl-4 leading-5.75 text-alerta"
+          >
+            <p>El total volvió al calculado. Si habías hecho un descuento, revisalo.</p>
+            <button
+              appBoton
+              variante="texto"
+              type="button"
+              (click)="venta.descartarAvisoDescuento()"
+            >
+              Entendido
+            </button>
+          </div>
+        }
+
+        <div class="flex flex-col gap-2">
+          <p class="font-medium">
+            Medio de pago <span class="font-normal text-tinta-tenue">(opcional)</span>
+          </p>
+          <div role="group" aria-label="Medio de pago" class="flex flex-wrap gap-2">
+            <button
+              appChip
+              type="button"
+              [seleccionado]="venta.medioPago() === 'EFECTIVO'"
+              (click)="venta.alternarMedioPago('EFECTIVO')"
+            >
+              Efectivo
+            </button>
+            <button
+              appChip
+              type="button"
+              [seleccionado]="venta.medioPago() === 'TRANSFERENCIA'"
+              (click)="venta.alternarMedioPago('TRANSFERENCIA')"
+            >
+              Transferencia
+            </button>
+          </div>
+        </div>
+
+        <app-campo etiqueta="Fecha" para="fecha">
+          <input
+            appEntrada
+            id="fecha"
+            type="date"
+            min="2020-01-01"
+            [max]="hoy()"
+            [value]="venta.fecha()"
+            (input)="cambiarFecha($event)"
+          />
+        </app-campo>
+
+        @if (esFechaAnterior()) {
+          <p
+            role="status"
+            class="rounded-[0.625rem] bg-alerta-suave px-4 py-3 leading-5.75 text-alerta"
+          >
+            Si ya bajaste el stock a mano por esta venta, volvé a subirlo antes de confirmar.
+          </p>
+        }
       </div>
     }
-
-    <!-- 3. Total, medio de pago y fecha -->
-    <div class="flex flex-col gap-4 rounded-lg border border-borde bg-superficie p-4">
-      @if (venta.lineas().length > 0) {
-        <p class="text-sm text-tinta-suave">
-          Subtotal calculado:
-          <strong class="font-medium text-tinta">{{ formatearPrecio(venta.subtotal()) }}</strong>
-        </p>
-      }
-
-      <app-campo etiqueta="Total cobrado ($)" para="total" [error]="errorTotal()">
-        <input
-          appEntrada
-          id="total"
-          type="text"
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder="0"
-          [value]="textoTotal()"
-          (input)="escribirTotal($event)"
-        />
-      </app-campo>
-
-      @if (venta.avisoDescuento()) {
-        <div
-          role="status"
-          class="flex items-center justify-between gap-2 rounded-lg bg-alerta-suave px-3 py-2 text-sm text-alerta"
-        >
-          <p>El total volvió al calculado. Si habías hecho un descuento, revisalo.</p>
-          <button appBoton variante="texto" type="button" (click)="venta.descartarAvisoDescuento()">
-            Entendido
-          </button>
-        </div>
-      }
-
-      <div class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium text-tinta">
-          Medio de pago <span class="font-normal text-tinta-tenue">(opcional)</span>
-        </span>
-        <div role="group" aria-label="Medio de pago" class="flex flex-wrap gap-2">
-          <button
-            appChip
-            type="button"
-            [seleccionado]="venta.medioPago() === 'EFECTIVO'"
-            (click)="venta.alternarMedioPago('EFECTIVO')"
-          >
-            Efectivo
-          </button>
-          <button
-            appChip
-            type="button"
-            [seleccionado]="venta.medioPago() === 'TRANSFERENCIA'"
-            (click)="venta.alternarMedioPago('TRANSFERENCIA')"
-          >
-            Transferencia
-          </button>
-        </div>
-      </div>
-
-      <app-campo etiqueta="Fecha de la venta" para="fecha">
-        <input
-          appEntrada
-          id="fecha"
-          type="date"
-          min="2020-01-01"
-          [max]="hoy()"
-          [value]="venta.fecha()"
-          (input)="cambiarFecha($event)"
-        />
-      </app-campo>
-
-      @if (esFechaAnterior()) {
-        <p role="status" class="rounded-lg bg-alerta-suave px-3 py-2 text-sm text-alerta">
-          Si ya bajaste el stock a mano por esta venta, volvé a subirlo antes de confirmar.
-        </p>
-      }
-    </div>
   </fieldset>
 
-  <!-- 4. Error y confirmación -->
-  @if (errorEnvio(); as error) {
-    <div role="alert" class="rounded-lg bg-error-suave px-4 py-3 text-sm text-error">
-      {{ error }}
-    </div>
-  }
+  <div class="flex flex-col items-center gap-2 px-3 pb-6 empty:hidden">
+    @if (errorEnvio(); as error) {
+      <p #errorDelEnvio role="alert" class="self-stretch leading-6 text-error">{{ error }}</p>
+    }
+    @if (pendiente() && !enviando() && !registrada()) {
+      <button appBoton variante="texto" type="button" (click)="descartar()">
+        Descartar y empezar otra
+      </button>
+    }
+  </div>
 
-  <button
-    appBoton
-    ancho="completo"
-    type="button"
-    [disabled]="!venta.sePuedeConfirmar() || enviando() || registrada()"
-    (click)="confirmar()"
-  >
-    {{
-      registrada()
-        ? 'Venta registrada'
-        : enviando()
-          ? 'Registrando…'
-          : pendiente()
-            ? 'Volver a confirmar'
-            : 'Confirmar venta'
-    }}
-  </button>
-  @if (pendiente() && !enviando() && !registrada()) {
-    <button appBoton variante="texto" type="button" (click)="descartar()">
-      Descartar y empezar otra
+  <app-accion-fija>
+    <button
+      appBoton
+      ancho="completo"
+      type="button"
+      [disabled]="!venta.sePuedeConfirmar() || enviando() || registrada()"
+      (click)="confirmar()"
+    >
+      {{ textoConfirmar() }}
     </button>
-  }
-</section>
+  </app-accion-fija>
+}

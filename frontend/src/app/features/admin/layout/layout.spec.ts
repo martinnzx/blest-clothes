@@ -7,6 +7,7 @@ import { simularDialogo } from '../../../../testing/dialogo-de-prueba';
 import { jwtDePrueba } from '../../../../testing/jwt-de-prueba';
 import { CLAVE_TOKEN } from '../../../core/auth/auth';
 import { AccionFija } from '../../../shared/ui/accion-fija';
+import { EncabezadoPropio } from './encabezado-propio';
 import { EncabezadoPanel, Layout } from './layout';
 
 @Component({ selector: 'test-inicio', template: '<p>pantalla de inicio</p>' })
@@ -165,5 +166,23 @@ describe('Layout del panel', () => {
 
   it('no muestra ningún link de WhatsApp (CA-11)', () => {
     expect(pantalla().querySelector('a[href*="wa.me"]')).toBeNull();
+  });
+
+  it('una pantalla puede poner su propio encabezado, y al sacarlo vuelve el de la ruta (CA-51)', async () => {
+    await harness.navigateByUrl('/admin/ventas/nueva');
+    const volver = vi.fn();
+    const encabezado = TestBed.inject(EncabezadoPropio);
+    encabezado.poner({ titulo: 'Agregar prenda', nombreVolver: 'Volver a la venta', volver });
+    await harness.fixture.whenStable();
+
+    const pantalla = harness.fixture.nativeElement as HTMLElement;
+    expect(pantalla.querySelector('h1')!.textContent).toContain('Agregar prenda');
+    expect(pantalla.querySelectorAll('header a, header button')).toHaveLength(1);
+    pantalla.querySelector<HTMLButtonElement>('header [aria-label="Volver a la venta"]')!.click();
+    expect(volver).toHaveBeenCalled();
+
+    encabezado.poner(null);
+    await harness.fixture.whenStable();
+    expect(pantalla.querySelector('h1')!.textContent).toContain('Nueva venta');
   });
 });

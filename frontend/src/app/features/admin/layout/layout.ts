@@ -10,6 +10,7 @@ import { Boton } from '../../../shared/ui/boton';
 import { Confirmacion, HojaConfirmacion } from '../../../shared/ui/confirmacion';
 import { Icono } from '../../../shared/ui/icono';
 import { Logo } from '../../../shared/ui/logo';
+import { EncabezadoPropio } from './encabezado-propio';
 
 /**
  * Lo que cada ruta del panel le dice al encabezado, en su `data` (app.routes.ts). Sin nada, es una de las cuatro
@@ -42,6 +43,8 @@ export class Layout {
   private readonly datos = datosDeLaPantalla<EncabezadoPanel>();
   protected readonly volver = computed(() => this.datos().volver);
   protected readonly titulo = computed(() => this.datos().titulo);
+  /** Le gana al de la ruta: por ejemplo, el buscador de "Nueva venta". */
+  protected readonly propio = inject(EncabezadoPropio).actual;
 
   protected readonly destinos: DestinoBarra[] = [
     { texto: 'Inicio', icono: 'inicio', ruta: '/admin', exacta: true },

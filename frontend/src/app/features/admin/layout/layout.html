@@ -1,7 +1,21 @@
 <div class="flex min-h-dvh flex-col">
   <header class="sticky top-0 z-10 border-b border-borde bg-superficie px-3 py-1.5">
     <div class="mx-auto flex max-w-2xl items-center">
-      @if (titulo(); as titulo) {
+      @if (propio(); as propio) {
+        <button
+          appBoton
+          variante="icono"
+          type="button"
+          class="-ml-2.5 shrink-0"
+          [attr.aria-label]="propio.nombreVolver"
+          (click)="propio.volver()"
+        >
+          <app-icono nombre="izquierda" />
+        </button>
+        <h1 class="ml-0.5 font-serif text-[2.125rem] leading-11 font-medium italic">
+          {{ propio.titulo }}
+        </h1>
+      } @else if (titulo(); as titulo) {
         <!-- Nueva prenda y Nueva venta: la flecha y el título, sin el logo -->
         @if (volver(); as volver) {
           <a

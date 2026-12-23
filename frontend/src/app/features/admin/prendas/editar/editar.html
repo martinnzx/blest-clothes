@@ -134,12 +134,8 @@
           para="precio"
           [error]="mostrarError('precio') ? mensajeDeError('precio') : null"
         >
-          <!-- La caja hace de campo, con el "$" adentro. En "Nueva prenda" va grande: es el dato que más importa -->
-          <div
-            class="flex items-center gap-2 rounded-[0.625rem] border border-borde-fuerte bg-superficie px-3.5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-marca has-aria-invalid:border-error has-aria-invalid:ring-1 has-aria-invalid:ring-error"
-            [class]="id === null ? 'h-15 text-[1.625rem] font-semibold' : 'h-12.5 text-[1.0625rem]'"
-          >
-            <span aria-hidden="true">$</span>
+          <!-- En "Nueva prenda" va grande: es el dato que más importa -->
+          <app-pesos [grande]="id === null">
             <!-- inputmode=numeric: el celular abre el teclado de números (RN-9) -->
             <input
               id="precio"
@@ -149,9 +145,8 @@
               formControlName="precio"
               [attr.aria-invalid]="mostrarError('precio')"
               [attr.aria-describedby]="mostrarError('precio') ? 'precio-error' : null"
-              class="h-full min-w-0 flex-1 bg-transparent text-[length:inherit] outline-none"
             />
-          </div>
+          </app-pesos>
         </app-campo>
 
         <app-campo

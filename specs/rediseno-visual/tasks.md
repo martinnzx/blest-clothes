@@ -201,12 +201,20 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     - **El medio de pago también se ve en una venta anulada.** El lienzo lo saca, pero sirve para saber cómo devolver la plata.
     - El precio por unidad aparece cuando hay más de una: "2 unidades de $ 18.000".
 
-- [ ] **T15: 📱 Nueva venta**
+- [x] **T15: 📱 Nueva venta**
   - **Archivos:** `features/admin/ventas/nueva/`, y sus specs. **No se tocan** `venta-en-curso.ts` ni `venta-pendiente.ts`.
   - **Qué hacer:** el buscador a pantalla completa con `?agregar=1`: el Atrás lo cierra y vuelve a la venta. Líneas con foto, − y +. "Confirmar venta por $ …" en `app-accion-fija`. Se mantienen los avisos, la venta recuperada, "Volver a confirmar" y "Descartar" (con `Confirmacion`). Cubre CA-35 (venta), CA-51 y CA-52.
   - **Diseño:** `P-venta`, `P-agregar`.
   - **Cómo se prueba:** todos los specs de la 005 siguen comprobando lo mismo, más: Atrás con el buscador abierto, recargar con `?agregar=1` y la venta bloqueada, que no deja abrir el buscador.
   - **Terminada cuando:** se registra una venta de dos prendas a 360 px, y otra cortando la conexión al confirmar.
+  - **Resultado (2026-12-23):** 364 tests de frontend, en verde (6 más). En Chrome, a 360 px y con el backend de verdad: una venta de dos prendas, y otra cortando la conexión al confirmar, recargando y volviendo a confirmar, que se registró una sola vez. Las dos quedaron anuladas en la base local (11 y 12) y el stock volvió. Sin desborde ni objetivos chicos a 320, 360 y 390 px.
+    - **El buscador es un componente propio** (`nueva/buscador/`) y arranca con todas las prendas, como en el lienzo: se puede elegir sin escribir.
+    - **El encabezado cambia mientras el buscador está abierto** ("Agregar prenda", y la flecha vuelve a la venta), con el servicio nuevo `EncabezadoPropio`. Volver usa el historial, así no quedan pasos de más.
+    - **Un doble toque en un talle agrega una sola unidad:** sin cuidarlo, sumaba dos y salía también de la venta.
+    - **Al agregar, un aviso dice qué se agregó.** Las prendas nuevas van al final (así lo hace `venta-en-curso.ts`, que no se toca) y pueden quedar fuera de la vista. En el lienzo van primero.
+    - **La foto viaja con la línea**, así también se ve en una venta recuperada.
+    - Total, medio de pago y fecha aparecen recién con la primera prenda, como en el lienzo.
+    - Piezas nuevas: `app-pesos` (la caja con el "$") y `agruparPorColor`, que usan la venta y la prenda.
 
 - [ ] **T16: 📱 Listas**
   - **Archivos:** `app.routes.ts`, `features/admin/listas/` (se borra la pantalla del menú), y sus specs.

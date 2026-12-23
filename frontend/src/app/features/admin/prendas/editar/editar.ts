@@ -20,6 +20,7 @@ import { Campo } from '../../../../shared/ui/campo';
 import { Confirmacion } from '../../../../shared/ui/confirmacion';
 import { Entrada } from '../../../../shared/ui/entrada';
 import { Fallo } from '../../../../shared/ui/fallo';
+import { Pesos } from '../../../../shared/ui/pesos';
 import { Titulo } from '../../../../shared/ui/titulo';
 import { Fotos } from './fotos/fotos';
 import { Variantes } from './variantes/variantes';
@@ -60,6 +61,7 @@ function precioValido(control: AbstractControl<string>): ValidationErrors | null
     Campo,
     Entrada,
     Fallo,
+    Pesos,
     Titulo,
   ],
   templateUrl: './editar.html',
