@@ -4,22 +4,26 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Subject, catchError, filter, fromEvent, merge, of, skip, switchMap, tap } from 'rxjs';
 
+import { fechaEnPalabras, hoyEnArgentina } from '../../../shared/fecha';
 import { formatearPrecio } from '../../../shared/precio';
 import { Boton } from '../../../shared/ui/boton';
+import { Fallo } from '../../../shared/ui/fallo';
+import { Icono } from '../../../shared/ui/icono';
 import { Miniatura } from '../../../shared/ui/miniatura';
+import { Titulo } from '../../../shared/ui/titulo';
 import { PrendasApi } from '../prendas/prendas-api';
 import { VentasApi } from '../ventas/ventas-api';
 import { Alertas } from './alertas/alertas';
 import { Dashboard, DashboardApi } from './dashboard-api';
 
 /**
- * El inicio del panel (HU-006.1 a HU-006.5): muestra el estado del negocio en un solo pedido y se
- * actualiza al entrar, al volver de otra app (visibilitychange), al terminar una venta o un cambio de
+ * El inicio del panel (HU-006.1 a HU-006.5, HU-8 del rediseño visual): arranca por lo vendido hoy.
+ * Muestra el estado del negocio en un solo pedido y se actualiza al entrar, al volver de otra app (visibilitychange), al terminar una venta o un cambio de
  * prenda que estaba en vuelo y con "Reintentar", conservando los últimos datos buenos mientras refresca.
  */
 @Component({
   selector: 'app-panel',
-  imports: [RouterLink, Boton, Miniatura, Alertas],
+  imports: [RouterLink, Alertas, Boton, Fallo, Icono, Miniatura, Titulo],
   templateUrl: './panel.html',
 })
 export class Panel {
@@ -33,6 +37,8 @@ export class Panel {
   protected readonly datos = signal<Dashboard | null>(null);
   protected readonly cargando = signal(true);
   protected readonly error = signal(false);
+  /** El día de los datos que se ven: si no se pudieron actualizar, no dice que los de ayer son de hoy. */
+  protected readonly fecha = signal(fechaEnPalabras(hoyEnArgentina()));
 
   constructor() {
     const alVolverVisible$ = fromEvent(this.documento, 'visibilitychange').pipe(
@@ -59,6 +65,7 @@ export class Panel {
           this.error.set(true);
           return;
         }
+        this.fecha.set(fechaEnPalabras(hoyEnArgentina()));
         this.datos.set(resultado);
         this.error.set(false);
       });

@@ -27,11 +27,11 @@ describe('Miniatura', () => {
     expect(fixture.nativeElement.textContent).toContain('Sin foto');
   });
 
-  it.each(['chica', 'grande'] as const)(
+  it.each(['chica', 'grande', 'completa'] as const)(
     'en tamaño %s, el lugar sin foto mide lo mismo que la foto',
     async (tamanio) => {
       const medidas = (elemento: Element | null) =>
-        [...elemento!.classList].filter((clase) => /^[hw]-/.test(clase)).sort();
+        [...elemento!.classList].filter((clase) => /^(h|w|aspect)-/.test(clase)).sort();
       const fixture = TestBed.createComponent(Miniatura);
       fixture.componentRef.setInput('tamanio', tamanio);
       fixture.componentRef.setInput('url', '/api/public/fotos/abc-min.jpg');

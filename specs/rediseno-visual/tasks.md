@@ -152,12 +152,17 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
 - **Los tests se corren en dos mitades a la vez**, en unos 25 segundos: `npm test -- --watch=false --include "src/app/features/catalogo/**/*.spec.ts"` y la misma con `--exclude`.
 - **Punto de partida:** a 320 y 360 px, ninguna pantalla del panel tiene scroll horizontal ni botones de menos de 44 px (el detalle de una venta, medido solo a 360; Talles y Colores usan la misma pantalla que Categorías y no se midieron aparte).
 
-- [ ] **T11: 📱 Inicio del panel**
+- [x] **T11: 📱 Inicio del panel**
   - **Archivos:** `features/admin/panel/` (con `alertas`), y sus specs.
   - **Qué hacer:** "Hoy" con fecha de Argentina, total, cantidad y "Nueva venta"; "Para reponer" como fila de fotos con "Ver las N" y "Ver menos"; "Este mes"; más vendidas, y "Cargar una prenda". Lo demás de la 006 no cambia. Cubre CA-37 a CA-42.
   - **Diseño:** `P-inicio`, `P-inicio-completo`.
   - **Cómo se prueba:** los specs de la 006 adaptados, más: más de dos talles, más de 5 prendas, todo a la vista (sin botón), y los dos botones andando con carga y con error.
   - **Terminada cuando:** nunca se ve "$ 0" sin datos, y los totales abren Ventas con su período.
+  - **Resultado (2026-12-23):** 335 tests de frontend, en verde (4 más). Revisado en Chrome a 320, 360, 390 y 1280 px, con datos, cargando, con error y con datos viejos: sin desborde ni objetivos chicos. `impeccable detect` solo marca el fondo crema, que es la paleta de Blest.
+    - **Piezas nuevas** en `shared/ui/`: `appTitulo` (los títulos del panel) y `app-fallo` (el error con "Reintentar"). `app-miniatura` suma el tamaño `completa`.
+    - **El marco del panel ya no pone márgenes:** los pone cada pantalla, porque las fotos llegan al borde.
+    - **La fecha de "Hoy" es la de los datos que se ven.** Si a la mañana no se pudo actualizar, no dice que las ventas de ayer son de hoy.
+    - Con una sola prenda para reponer y más de dos talles, el botón dice "Ver todo" en lugar de "Ver las 1".
 
 - [ ] **T12: 📱 Lista de prendas y Nueva prenda**
   - **Archivos:** `features/admin/prendas/lista/`, `features/admin/prendas/editar/`, y sus specs.
