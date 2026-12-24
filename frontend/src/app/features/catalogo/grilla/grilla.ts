@@ -210,7 +210,7 @@ export class Grilla {
       });
 
     afterNextRender(() =>
-      this.alSalir.onDestroy(this.buscador.atender(() => this.enfocarBuscador())),
+      this.alSalir.onDestroy(this.buscador.atender((escrito) => this.enfocarBuscador(escrito))),
     );
 
     // La categoría elegida queda a la vista: al llegar desde el inicio puede ser una de las que no entran
@@ -223,10 +223,18 @@ export class Grilla {
     });
   }
 
-  /** "Buscar" en la barra (CA-15): sube hasta el buscador, sin tocar los filtros. */
-  private enfocarBuscador(): void {
+  /**
+   * "Buscar" en la barra (CA-15): sube hasta el buscador, sin tocar los filtros. Si ya se escribió algo mientras se
+   * abría el catálogo, sigue desde ahí.
+   */
+  private enfocarBuscador(escrito: string): void {
+    const campo = this.campo().nativeElement;
+    if (escrito) {
+      campo.value = escrito; // antes del foco: así el cursor queda al final
+      this.texto.set(escrito);
+    }
     this.ventana.scrollToPosition([0, 0]);
-    this.campo().nativeElement.focus({ preventScroll: true });
+    campo.focus({ preventScroll: true });
   }
 
   /** Trae las 12 siguientes y las suma abajo, sin perder las que ya se ven (CA-3). */

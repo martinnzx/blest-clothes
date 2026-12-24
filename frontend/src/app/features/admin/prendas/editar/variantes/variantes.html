@@ -87,7 +87,16 @@
   }
 
   <div class="pt-4.5">
-    @if (abierto()) {
+    @if (abierto() && errorListas()) {
+      <div role="alert" class="flex flex-col items-start gap-2.5">
+        <p class="text-error">
+          No pudimos cargar los talles y los colores. Revisá la conexión y probá de nuevo.
+        </p>
+        <button appBoton variante="secundario" type="button" (click)="cargarListas()">
+          Reintentar
+        </button>
+      </div>
+    } @else if (abierto()) {
       <app-agregar-variante
         [prendaId]="prenda().id"
         [(talles)]="talles"

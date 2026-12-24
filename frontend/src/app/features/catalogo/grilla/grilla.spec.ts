@@ -399,6 +399,22 @@ describe('Grilla del catálogo', () => {
       expect(document.activeElement).not.toBe(campo());
     });
 
+    it('lo que se escribió mientras se abría el catálogo queda en el buscador y se busca', async () => {
+      TestBed.inject(Buscador).pedir();
+      const provisorio = document.activeElement as HTMLInputElement;
+      provisorio.value = 'vest';
+      provisorio.dispatchEvent(new Event('input'));
+
+      await abrir('/prendas', pagina([tarjeta(1)]));
+      expect(campo().value).toBe('vest');
+
+      await vi.waitFor(() => expect(url()).toBe('/prendas?q=vest'));
+      await estable();
+      pedidoListado().flush(pagina([tarjeta(2)]));
+      await estable();
+      expect(campo().value).toBe('vest');
+    });
+
     it('si ya está en el catálogo, sube al buscador y conserva los filtros', async () => {
       await abrir('/prendas?categoriaId=1', pagina([tarjeta(1)]));
       const subir = vi.spyOn(TestBed.inject(ViewportScroller), 'scrollToPosition');

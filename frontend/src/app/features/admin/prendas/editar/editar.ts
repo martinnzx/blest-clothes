@@ -1,5 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, afterRenderEffect, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterRenderEffect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -74,6 +82,7 @@ export class Editar {
   private readonly volverALista = inject(VolverALista);
   private readonly avisos = inject(Avisos);
   private readonly confirmacion = inject(Confirmacion);
+  private destruida = false;
 
   /** El id de la ruta, o null en /admin/prendas/nueva. */
   protected readonly id: number | null = (() => {
@@ -108,6 +117,7 @@ export class Editar {
   private readonly errorGeneral = viewChild<ElementRef<HTMLElement>>('errorGeneral');
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => (this.destruida = true));
     this.cargarCategorias();
     this.cargar();
     // Con el botón fijo abajo, el error puede quedar fuera de la vista
@@ -205,7 +215,8 @@ export class Editar {
     this.api.borrar(prenda.id).subscribe({
       next: () => {
         this.stock()?.olvidar();
-        this.volverALista.ir('/admin/prendas', { replaceUrl: true });
+        if (this.seEstaYendo()) this.avisos.mostrar('Prenda borrada');
+        else this.volverALista.ir('/admin/prendas', { replaceUrl: true });
       },
       error: (e: unknown) => {
         this.borrando.set(false);
@@ -260,7 +271,9 @@ export class Editar {
     pedido.subscribe({
       next: (prenda) => {
         this.guardando.set(false);
-        if (this.id === null) {
+        if (this.id === null && this.seEstaYendo()) {
+          this.avisos.mostrar('Prenda creada');
+        } else if (this.id === null) {
           // CA-9: a la pantalla de edición, para cargarle variantes y fotos. replaceUrl: el "atrás"
           // del celular no vuelve al formulario vacío de "nueva".
           this.router.navigate(['/admin/prendas', prenda.id], {
@@ -283,6 +296,14 @@ export class Editar {
         }
       },
     });
+  }
+
+  /**
+   * true si ya salió de la pantalla o está saliendo (la otra puede tardar en descargarse). Lo que termina después no
+   * la mueve de donde está: puede estar cargando una venta, y la perdería.
+   */
+  private seEstaYendo(): boolean {
+    return this.destruida || this.router.currentNavigation() !== null;
   }
 
   private mostrar(prenda: PrendaDetalle): void {

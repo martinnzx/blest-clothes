@@ -1,6 +1,16 @@
 import { Location } from '@angular/common';
-import { Directive, Service, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
+import { DestroyRef, Directive, Service, inject, input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationSkipped,
+  Router,
+} from '@angular/router';
+import { filter, take } from 'rxjs';
+
+import { HojaALaVista } from '../../../shared/ui/atras-cierra-hoja';
 
 /**
  * Lo que la lista de prendas y la de ventas anotan en el historial al abrir una pantalla de adentro. Es el mismo
@@ -17,6 +27,7 @@ export const DESDE_LA_LISTA = { desdeLaLista: true } as const;
 export class VolverALista {
   private readonly location = inject(Location);
   private readonly router = inject(Router);
+  private readonly hojas = inject(HojaALaVista);
 
   /** Para pasárselo a la pantalla que reemplaza a esta en el historial, como al crear una prenda. */
   estado(): typeof DESDE_LA_LISTA | undefined {
@@ -25,6 +36,8 @@ export class VolverALista {
   }
 
   ir(ruta: string, opciones: { replaceUrl?: boolean } = {}): void {
+    // Si no, este Atrás solo cerraría la hoja, como el del celular (atrasCierraHoja), y no volvería
+    this.hojas.cerrar();
     if (this.estado()) this.location.back();
     else void this.router.navigateByUrl(ruta, opciones);
   }
@@ -42,6 +55,8 @@ export class VolverALista {
 export class VolverA {
   readonly appVolverA = input.required<string>();
   private readonly lista = inject(VolverALista);
+  private readonly router = inject(Router);
+  private readonly alSalir = inject(DestroyRef);
   private volviendo = false;
 
   protected volver(evento: MouseEvent): void {
@@ -50,6 +65,17 @@ export class VolverA {
     // Un doble toque iría dos pasos para atrás, y saldría también de la lista
     if (this.volviendo) return;
     this.volviendo = true;
+    // Si no se pudo (se cortó la señal antes de descargar la lista), se puede volver a tocar
+    this.router.events
+      .pipe(filter(termino), take(1), takeUntilDestroyed(this.alSalir))
+      .subscribe(() => (this.volviendo = false));
     this.lista.ir(this.appVolverA());
   }
+}
+
+/** El cambio de pantalla terminó, bien o mal. */
+function termino(evento: unknown): boolean {
+  return [NavigationEnd, NavigationCancel, NavigationError, NavigationSkipped].some(
+    (tipo) => evento instanceof tipo,
+  );
 }

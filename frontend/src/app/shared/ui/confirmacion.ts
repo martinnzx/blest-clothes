@@ -50,14 +50,19 @@ export class Confirmacion {
         if (evento.navigationTrigger !== 'popstate' && !soloFiltros(evento.url))
           this.responder(false);
       });
-    // Si igual se cambió de pantalla, tampoco puede quedar abierta
+    // Al terminar de cambiar de pantalla tampoco puede quedar abierta: con señal lenta, la otra tarda en descargarse
+    // y mientras tanto se pudo preguntar algo en esta
+    let pantalla = sinFiltros(router.url);
     router.events
       .pipe(
         filter((evento) => evento instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
       .subscribe(() => {
-        if (router.currentNavigation()?.trigger === 'popstate') this.responder(false);
+        const anterior = pantalla;
+        pantalla = sinFiltros(router.url);
+        if (pantalla !== anterior || router.currentNavigation()?.trigger === 'popstate')
+          this.responder(false);
       });
   }
 

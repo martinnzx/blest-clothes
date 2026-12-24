@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -9,6 +10,7 @@ import { PrendaDetalle } from '../prendas-api';
 import { AccionesFijas } from '../../../../shared/ui/accion-fija';
 import { Avisos } from '../../../../shared/ui/aviso';
 import { Confirmacion } from '../../../../shared/ui/confirmacion';
+import { DESDE_LA_LISTA } from '../../layout/volver-a-lista';
 import { Editar } from './editar';
 
 describe('Editar prenda: datos', () => {
@@ -24,6 +26,7 @@ describe('Editar prenda: datos', () => {
           { path: 'admin/prendas', children: [] },
           { path: 'admin/prendas/nueva', component: Editar },
           { path: 'admin/prendas/:id', component: Editar },
+          { path: 'admin/ventas/nueva', children: [] },
         ]),
       ],
     });
@@ -302,6 +305,38 @@ describe('Editar prenda: datos', () => {
     await estable();
 
     expect(TestBed.inject(Router).url).toBe('/admin/prendas');
+  });
+
+  it('si el borrado termina cuando ya está en otra pantalla, no la saca de ahí', async () => {
+    await abrir('/admin/prendas/7', prendaDePrueba());
+    botonBorrar()!.click();
+    TestBed.inject(Confirmacion).responder(true);
+    await estable();
+    // Se entró desde la lista de ventas: el Atrás existe, y la sacaría de la venta que está cargando
+    await TestBed.inject(Router).navigateByUrl('/admin/ventas/nueva', { state: DESDE_LA_LISTA });
+    const atras = vi.spyOn(TestBed.inject(Location), 'back');
+
+    backend.expectOne({ method: 'DELETE', url: '/api/admin/prendas/7' }).flush(null);
+    await estable();
+
+    expect(atras).not.toHaveBeenCalled();
+    expect(TestBed.inject(Router).url).toBe('/admin/ventas/nueva');
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Prenda borrada');
+  });
+
+  it('si la prenda se termina de crear cuando ya está en otra pantalla, tampoco', async () => {
+    await abrir('/admin/prendas/nueva');
+    escribir('nombre', 'Top morley');
+    elegirCategoria(1);
+    escribir('precio', '18000');
+    await guardar();
+    await harness.navigateByUrl('/admin/ventas/nueva');
+
+    backend.expectOne({ method: 'POST', url: '/api/admin/prendas' }).flush(prendaDePrueba());
+    await estable();
+
+    expect(TestBed.inject(Router).url).toBe('/admin/ventas/nueva');
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Prenda creada');
   });
 
   it('si dice que no en la confirmación, no se borra nada', async () => {

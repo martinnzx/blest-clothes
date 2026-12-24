@@ -240,7 +240,7 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     7. Actualizar `frontend/AGENTS.md` (piezas nuevas, Gloock y marcos), con permiso del usuario; `specs/constitution.md` si cambió una regla; `MEMORY.md`, `specs/roadmap.md`, esta lista y la memoria de Claude Code.
   - **Cómo se prueba:** `./mvnw verify`, `npm test` y `npm run build`.
   - **Terminada cuando:** todo está en verde, documentado y listo para el PR a `develop`.
-  - **Avance (2026-12-23), sin cerrar.** 299 tests de backend y 388 de frontend, y el build, en verde.
+  - **Avance (2026-12-23), sin cerrar.** 299 tests de backend y 401 de frontend, y el build, en verde.
     - [x] **Pantallas** (paso 2): todas a 320, 360, 390, 1024 y 1440 px, sin scroll horizontal, textos cortados ni objetivos de menos de 44 px.
     - [x] **Comportamiento** (paso 2): unos 40 casos en Chrome, con el build de producción: links viejos, volver con su scroll, hojas, errores y reintentos, stock y "Nueva venta". Los criterios que dependen de la vista (CA-1 a CA-5) se terminan de mirar con fotos reales.
     - [x] **Lighthouse** (paso 4): inicio 100, catálogo 96 y prenda 98 en Performance; 100 en Accessibility en las tres. Hay que repetir el del inicio con la foto definitiva de la portada, que va a pesar más.
@@ -252,8 +252,9 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
       3. Tocar otra pantalla justo después de escribir en un buscador podía no hacer nada, en el panel y en el catálogo. Ahora la búsqueda espera (`shared/esperar-navegacion.ts`).
     - [x] **`frontend/AGENTS.md`** (paso 7), con permiso del usuario: piezas nuevas, letras y marcos.
     - [x] **La prueba manual del usuario** (paso 3), en un iPhone 13 y en la compu: los 6 bloques de abajo, con sus fallas corregidas y vueltas a probar. No se probó en un Android de verdad.
-    - [ ] **La revisión del código, por Antigravity y por Claude Code** (la pidió el usuario), con la guía de `revision.md`. Es lo próximo.
-    - [ ] Corregir lo que el usuario decida, y abrir el PR.
+    - [x] **La revisión del código, por Antigravity y por Claude Code** (la pidió el usuario), en `revision.md`: 13 hallazgos, ninguno grave. El usuario aprobó corregir 8 y descartar 5. Los 8 están corregidos, con 13 tests nuevos.
+    - [ ] Volver a probar "Buscar" desde el inicio en el iPhone: cambió el código del campo provisorio.
+    - [ ] Abrir el PR.
     - [ ] La foto de la portada (paso 1), y repetir con ella el Lighthouse del inicio.
 
 ### Guía de la prueba manual (T17, paso 3)

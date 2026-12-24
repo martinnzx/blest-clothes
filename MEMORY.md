@@ -41,6 +41,10 @@ Etapa 7, el cierre (2026-12-23):
   *Motivo:* "Salir" sirve en un celular ajeno o prestado, y la flecha, en el iPhone, que no tiene botón Atrás. Se evaluó una sesión de 30 días, para no pedir la contraseña casi todos los días, y se descartó.
 - **Antes del PR, el código lo revisan Antigravity y Claude Code, por turnos** (`specs/rediseno-visual/revision.md`). El que revisa anota y no corrige.
   *Motivo:* esta feature la escribió y la revisó el mismo agente. Lo pidió el usuario.
+- **De los 13 hallazgos de esa revisión se corrigen 8 y se descartan 5.** Lo aprobó el usuario; el detalle está en `revision.md`.
+  *Motivo:* de los descartados, uno no puede pasar, otro no se pudo reproducir y los demás piden un recorrido muy puntual o un arreglo peor que la falla.
+- **Lo que termina cuando la dueña ya está en otra pantalla avisa, pero no la mueve de ahí** (borrar o crear una prenda; "Nueva venta" ya lo hacía).
+  *Motivo:* con mala señal, el borrado podía sacarla de una venta a medio cargar, y se perdía.
 - **La foto definitiva de la portada se carga después** y deja de ser condición para terminar el rediseño.
   *Motivo:* decisión del usuario. Tiene que estar antes del deploy.
 - **"Buscar" enfoca un campo provisorio, que no se ve, mientras abre el catálogo** (`catalogo/buscador.ts`).

@@ -57,6 +57,7 @@ type PorVariante<T> = Readonly<Record<number, T>>;
 })
 export class Variantes {
   private readonly api = inject(PrendasApi);
+  private readonly listas = inject(ListasApi);
   private readonly avisos = inject(Avisos);
   private readonly confirmacion = inject(Confirmacion);
   private readonly inyector = inject(Injector);
@@ -66,6 +67,8 @@ export class Variantes {
 
   protected readonly talles = signal<Talle[]>([]);
   protected readonly colores = signal<Color[]>([]);
+  /** No cargaron los talles o los colores: sin ellos no se puede agregar. */
+  protected readonly errorListas = signal(false);
 
   /**
    * Las variantes guardadas. Es una copia de las de la prenda que se actualiza en el acto: la prenda vuelve del padre
@@ -101,9 +104,7 @@ export class Variantes {
   private readonly formulario = viewChild(AgregarVariante);
 
   constructor() {
-    const listas = inject(ListasApi);
-    listas.talles().subscribe({ next: (lista) => this.talles.set(lista) });
-    listas.colores().subscribe({ next: (lista) => this.colores.set(lista) });
+    this.cargarListas();
 
     const documento = inject(DOCUMENT);
     fromEvent(documento, 'visibilitychange')
@@ -115,6 +116,13 @@ export class Variantes {
       this.cerrada = true;
       if (!this.olvidada) this.guardarTodo();
     });
+  }
+
+  protected cargarListas(): void {
+    this.errorListas.set(false);
+    const error = () => this.errorListas.set(true);
+    this.listas.talles().subscribe({ next: (lista) => this.talles.set(lista), error });
+    this.listas.colores().subscribe({ next: (lista) => this.colores.set(lista), error });
   }
 
   // ---- Lo que se ve en cada talle ----
@@ -215,11 +223,15 @@ export class Variantes {
    * Los otros talles también se actualizan, salvo los que tienen algo sin guardar. Esos conservan el stock que la
    * dueña vio al cambiarlos, que viaja como "anterior": si también se vendieron, el backend los rechaza y avisa. Con
    * el stock nuevo, el número escrito antes de la venta la pisaría.
+   *
+   * Lo que se agregó, se quitó o se guardó mientras viajaba este pedido también queda como está: la respuesta puede
+   * ser de antes.
    */
   private traerStockActual(id: number): void {
     this.dejarDeEsperar(id);
     if (this.cerrada) return;
     this.trayendo.update((ids) => new Set(ids).add(id));
+    const alPedir = this.variantes();
     const terminar = () =>
       this.trayendo.update((ids) => new Set([...ids].filter((otro) => otro !== id)));
     this.api.detalle(this.prenda().id).subscribe({
@@ -227,11 +239,13 @@ export class Variantes {
         terminar();
         this.escritos.update((escritos) => sin(escritos, id));
         this.antesDeBajar.update((numeros) => sin(numeros, id));
-        this.actualizar(
-          variantes.map((v) =>
-            v.id in this.escritos() || v.id in this.guardando() ? (this.buscar(v.id) ?? v) : v,
-          ),
+        const distinta = (v: Variante) => !alPedir.includes(v); // cada cambio es un objeto nuevo
+        const quedan = this.variantes().filter(
+          (v) => distinta(v) || v.id in this.escritos() || v.id in this.guardando(),
         );
+        const quitadas = alPedir.filter((v) => !this.buscar(v.id));
+        const resueltas = new Set([...quedan, ...quitadas].map((v) => v.id));
+        this.actualizar([...quedan, ...variantes.filter((v) => !resueltas.has(v.id))]);
       },
       error: terminar, // el mensaje del talle ya dice cuál es el stock actual
     });

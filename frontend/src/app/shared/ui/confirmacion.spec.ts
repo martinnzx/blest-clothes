@@ -8,6 +8,11 @@ import { Confirmacion, HojaConfirmacion } from './confirmacion';
 @Component({ template: '' })
 class OtraPantalla {}
 
+/** Termina de descargar la pantalla lenta. */
+let descargar: () => void;
+const pantallaLenta = () =>
+  new Promise<typeof OtraPantalla>((r) => (descargar = () => r(OtraPantalla)));
+
 describe('Confirmacion', () => {
   let fixture: ComponentFixture<HojaConfirmacion>;
   let confirmacion: Confirmacion;
@@ -22,7 +27,12 @@ describe('Confirmacion', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([{ path: 'otra', component: OtraPantalla }])],
+      providers: [
+        provideRouter([
+          { path: 'otra', component: OtraPantalla },
+          { path: 'lenta', loadComponent: pantallaLenta },
+        ]),
+      ],
     });
     fixture = TestBed.createComponent(HojaConfirmacion);
     confirmacion = TestBed.inject(Confirmacion);
@@ -99,6 +109,19 @@ describe('Confirmacion', () => {
     const { respuesta } = await preguntar();
 
     await TestBed.inject(Router).navigateByUrl('/otra');
+
+    expect(await respuesta).toBe(false);
+    await fixture.whenStable();
+    expect(dialogo().open).toBe(false);
+  });
+
+  it('si se preguntó mientras se descargaba la otra pantalla, al abrirse responde que no', async () => {
+    const cambio = TestBed.inject(Router).navigateByUrl('/lenta');
+    await unInstante();
+    const respuesta = confirmacion.preguntar({ titulo: '¿Borrar la foto 1?', accion: 'Borrar' });
+
+    descargar();
+    await cambio;
 
     expect(await respuesta).toBe(false);
     await fixture.whenStable();

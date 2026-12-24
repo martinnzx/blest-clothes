@@ -5,6 +5,7 @@ import { Router, provideRouter, withRouterConfig } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { simularDialogo } from '../../../testing/dialogo-de-prueba';
+import { DESDE_LA_LISTA, VolverALista } from '../../features/admin/layout/volver-a-lista';
 import { atrasCierraHoja } from './atras-cierra-hoja';
 import { Confirmacion, HojaConfirmacion } from './confirmacion';
 import { Hoja } from './hoja';
@@ -103,6 +104,18 @@ describe('El Atrás con una hoja abierta', () => {
 
     expect(await respuesta).toBe(false);
     expect(direccion()).toEqual(['/prendas', '/prendas']);
+  });
+
+  it('volver a la lista desde el código no se confunde con el Atrás: cierra la hoja y vuelve', async () => {
+    const pantalla = await abrir('/');
+    await router.navigateByUrl('/prendas', { state: DESDE_LA_LISTA });
+    await harness.fixture.whenStable();
+    expect(pantalla).toBeInstanceOf(InicioFalso);
+    (harness.routeDebugElement!.componentInstance as PrendasFalsa).filtros().abrir();
+
+    TestBed.inject(VolverALista).ir('/otra'); // por ejemplo, la prenda se terminó de borrar
+
+    await vi.waitFor(() => expect(router.url).toBe('/'));
   });
 
   it('si no es el Atrás, cambia de pantalla aunque haya una hoja abierta', async () => {

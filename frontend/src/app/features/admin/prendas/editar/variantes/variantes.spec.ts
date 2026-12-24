@@ -532,6 +532,41 @@ describe('Variantes', () => {
       await pasar(100); // y se dibuja
     }
 
+    it('lo que se agregó, se guardó o se quitó mientras se traía el stock actual queda como está', async () => {
+      const mBlanco: Variante = { id: 13, talle: m, color: blanco, stock: 5 };
+      const sBlanco: Variante = { id: 14, talle: s, color: blanco, stock: 2 };
+      const antes = [sNegro, mNegro, mBlanco];
+      await abrir(prendaDePrueba({ variantes: antes }));
+      menos().click();
+      await estable();
+      boton(pantalla(), 'Guardar').click();
+      backend
+        .expectOne(URL_S_NEGRO)
+        .flush(...conflicto('El stock cambió mientras tanto: ahora es 1.'));
+      const actual = backend.expectOne('/api/admin/prendas/7'); // queda viajando...
+      await estable();
+
+      // ...y mientras tanto agrega un talle, guarda otro y quita otro
+      await agregar('1', '2', '2');
+      backend.expectOne({ method: 'POST', url: '/api/admin/prendas/7/variantes' }).flush(sBlanco);
+      await estable();
+      deM('Sumar uno').click();
+      await estable();
+      boton(deM('Sumar uno').closest('li')!, 'Guardar').click();
+      backend.expectOne(URL_M_NEGRO).flush({ ...mNegro, stock: 4 });
+      await estable();
+      pantalla().querySelector<HTMLButtonElement>('[aria-label="Quitar M blanco"]')!.click();
+      await responder(true);
+      backend.expectOne('/api/admin/prendas/7/variantes/13').flush(null);
+      await estable();
+
+      // La respuesta es de antes de esos tres cambios
+      actual.flush(prendaDePrueba({ variantes: [{ ...sNegro, stock: 1 }, mNegro, mBlanco] }));
+      await estable();
+
+      expect(filas()).toEqual(['Blanco: S 2', 'Negro: S 1', 'Negro: M 4']);
+    });
+
     it('lo que volvió a su número no se manda al salir', async () => {
       await abrir(prendaDePrueba({ variantes: [sNegro, mNegro] }));
       vi.useFakeTimers();
@@ -560,6 +595,30 @@ describe('Variantes', () => {
       expect(pedido.request.body).toEqual({ stock: 4, stockAnterior: 3 });
       pedido.flush({ ...mNegro, stock: 4 });
     });
+  });
+
+  it('si no cargan los talles o los colores lo dice, y "Reintentar" los vuelve a pedir (CA-58)', async () => {
+    fixture = TestBed.createComponent(Variantes);
+    fixture.componentRef.setInput('prenda', prendaDePrueba());
+    await estable();
+    backend.expectOne('/api/admin/talles').flush(null, { status: 500, statusText: 'Error' });
+    backend.expectOne('/api/admin/colores').flush([{ ...negro, cantidadVariantes: 1 }]);
+    await estable();
+
+    expect(texto()).toContain('No pudimos cargar los talles y los colores');
+    expect(pantalla().querySelector('form')).toBeNull();
+
+    boton(pantalla(), 'Reintentar').click();
+    await estable();
+    backend
+      .expectOne('/api/admin/talles')
+      .flush([{ id: 1, nombre: 'S', orden: 1, cantidadVariantes: 1 }]);
+    backend.expectOne('/api/admin/colores').flush([{ ...negro, cantidadVariantes: 1 }]);
+    await estable();
+
+    expect(texto()).not.toContain('No pudimos cargar');
+    const talles = pantalla().querySelector('select[aria-label="Talle"]')!;
+    expect(talles.textContent).toContain('S');
   });
 
   it('sin talles, el formulario ya está abierto; con talles, lo abre el botón y queda abierto', async () => {

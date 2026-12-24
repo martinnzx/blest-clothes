@@ -15,19 +15,35 @@ class OtraFalsa {}
 })
 class PrendaFalsa {}
 
+@Component({
+  selector: 'test-venta',
+  imports: [VolverA],
+  template: '<a appVolverA="/admin/ventas">Volver a Ventas</a>',
+})
+class VentaFalsa {}
+
 const FILTRADA = '/admin/prendas?categoriaId=3&estado=activas';
 
 describe('Volver a la lista del panel', () => {
+  /** Como si se cortara la señal al descargar la pantalla de la lista. */
+  let sinSenal: boolean;
   let harness: RouterTestingHarness;
   let router: Router;
 
   beforeEach(() => {
+    sinSenal = false;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
           { path: 'admin', component: OtraFalsa },
           { path: 'admin/prendas', component: OtraFalsa },
           { path: 'admin/prendas/:id', component: PrendaFalsa },
+          {
+            path: 'admin/ventas',
+            loadComponent: () =>
+              sinSenal ? Promise.reject(new Error('sin señal')) : Promise.resolve(OtraFalsa),
+          },
+          { path: 'admin/ventas/:id', component: VentaFalsa },
         ]),
       ],
     });
@@ -83,6 +99,29 @@ describe('Volver a la lista del panel', () => {
     TestBed.inject(VolverALista).ir('/admin/prendas');
 
     await vi.waitFor(() => expect(router.url).toBe(FILTRADA));
+  });
+
+  it('si no se pudo volver porque se cortó la señal, se puede tocar de nuevo', async () => {
+    await abrir(['/admin/ventas/5']);
+    sinSenal = true;
+    const fallo = vi.fn();
+    const original = router.navigateByUrl.bind(router);
+    vi.spyOn(router, 'navigateByUrl').mockImplementation(async (...datos) => {
+      try {
+        return await original(...datos);
+      } catch {
+        fallo(); // en la app, el error termina en la consola
+        return false;
+      }
+    });
+
+    flecha().click();
+    await vi.waitFor(() => expect(fallo).toHaveBeenCalled());
+    expect(router.url).toBe('/admin/ventas/5');
+
+    sinSenal = false;
+    flecha().click();
+    await vi.waitFor(() => expect(router.url).toBe('/admin/ventas'));
   });
 
   it('con Ctrl no navega acá: el navegador lo abre en otra pestaña', async () => {
