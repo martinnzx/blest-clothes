@@ -254,7 +254,7 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     - [x] **La prueba manual del usuario** (paso 3), en un iPhone 13 y en la compu: los 6 bloques de abajo, con sus fallas corregidas y vueltas a probar. No se probó en un Android de verdad.
     - [x] **La revisión del código, por Antigravity y por Claude Code** (la pidió el usuario), en `revision.md`: 13 hallazgos, ninguno grave. El usuario aprobó corregir 8 y descartar 5. Los 8 están corregidos, con 13 tests nuevos.
     - [ ] Volver a probar "Buscar" desde el inicio en el iPhone: cambió el código del campo provisorio.
-    - [ ] Abrir el PR.
+    - [x] Abrir el PR: [PR #18](https://github.com/martinnzx/blest-clothes/pull/18) a `develop` (2026-12-23). Se mergea con el CI en verde y "Buscar" probado en el iPhone.
     - [ ] La foto de la portada (paso 1), y repetir con ella el Lighthouse del inicio.
 
 ### Guía de la prueba manual (T17, paso 3)

@@ -3,13 +3,13 @@
 Guía para revisar la feature antes del PR a `develop`. Alcanza con este archivo y los que nombra: no hace falta ningún chat anterior.
 
 ## Estado (2026-12-23)
-- Rama `feature/rediseno-visual`, subida a GitHub y al día con `develop`. Sin PR.
+- Rama `feature/rediseno-visual`, subida a GitHub y al día con `develop`. [PR #18](https://github.com/martinnzx/blest-clothes/pull/18) abierto.
 - Todo lo escribió **Claude Code** (excepción pedida por el usuario; ver "Roles" en `AGENTS.md`). Por eso conviene que la mire también **Antigravity**.
 - Tests en verde: 401 de frontend y 299 de backend (el backend no cambió desde la T06). El build compila.
 - La prueba manual está terminada, en un iPhone 13 y en la compu. **No se probó en un Android de verdad.**
 - Ya hubo un `/code-review` de la feature completa, con 3 hallazgos corregidos (T17, en `tasks.md`). Lo que cambió después se revisó en los dos turnos de abajo.
 - **La revisión está terminada (2026-12-23):** 13 hallazgos entre los dos turnos, ninguno grave. El usuario aprobó corregir 8 y descartar 5. Los 8 están corregidos, con 13 tests nuevos.
-- Falta volver a probar "Buscar" en el iPhone, porque cambió ese código, y abrir el PR.
+- Falta volver a probar "Buscar" en el iPhone, porque cambió ese código, antes de mergear.
 
 ## Quién revisa qué
 Por turnos, nunca los dos a la vez:
