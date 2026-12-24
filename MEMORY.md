@@ -37,6 +37,16 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 Etapa 7, el cierre (2026-12-23):
 
+- **Antes del PR, el código lo revisan Antigravity y Claude Code, por turnos** (`specs/rediseno-visual/revision.md`). El que revisa anota y no corrige.
+  *Motivo:* esta feature la escribió y la revisó el mismo agente. Lo pidió el usuario.
+- **La foto definitiva de la portada se carga después** y deja de ser condición para terminar el rediseño.
+  *Motivo:* decisión del usuario. Tiene que estar antes del deploy.
+- **"Buscar" enfoca un campo provisorio, que no se ve, mientras abre el catálogo** (`catalogo/buscador.ts`).
+  *Motivo:* iOS solo abre el teclado si algo recibe el foco en el mismo toque, y el buscador todavía no existe. Después el foco pasa al de verdad.
+- **Con una hoja abierta, el Atrás del celular cierra solo la hoja** (guard `atrasCierraHoja`). El router usa `canceledNavigationResolution: 'computed'`, para que al frenar el Atrás el historial quede como estaba.
+  *Motivo:* en el iPhone del usuario, el gesto cerraba la hoja y además volvía a la pantalla anterior. Se descartó sumar un paso al historial por cada hoja: había que sacarlo al cerrarla con un botón, y eso se cruzaba con el cambio de pantalla de la acción confirmada.
+- **Los cambios de Ventas que pidió el usuario van en otra rama, después del rediseño** (009 en el roadmap): número de venta, motivo de anulación, y devoluciones y cambios.
+  *Motivo:* tocan la base y el backend, y las devoluciones necesitan su propia spec.
 - **La portada del inicio lleva solo el título, sin "Ver vestidos"** (cambia CA-8 y RN-1). La foto entera sigue siendo un link a la categoría.
   *Motivo:* lo pidió el usuario en la prueba manual.
 - **En el panel, volver a una lista es el Atrás del navegador si se entró desde ella** (`DESDE_LA_LISTA` y `appVolverA`). Si se entró por otro lado, va a la lista sin filtros. Es el mismo criterio que `DESDE_UNA_TARJETA` en el catálogo.

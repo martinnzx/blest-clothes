@@ -28,12 +28,16 @@ src/app/
 - En `shared/`: `formatearPrecio` ("$ 18.000"), las fechas en hora de Argentina (`fecha.ts`), `idDeUrl` y `esperarNavegacion` (para un buscador que escribe en la URL: no cancela un cambio de pantalla en curso).
 - jsdom no implementa `showModal()` ni `close()` del `<dialog>`: el test que abra una hoja llama a `simularDialogo` en un `beforeAll`. El código de producción usa los nativos.
 - **Los filtros, el período y las pestañas viven en la URL**, así recargar o volver los conserva.
+- **Volver a una lista del panel:** `<a appVolverA="/admin/prendas">` o `VolverALista.ir()`, no `routerLink`. Si se entró desde la lista es el Atrás, que conserva los filtros. Los links de la lista llevan `[state]="desdeLaLista"`.
+- **El Atrás con una hoja abierta cierra solo la hoja** (guard `atrasCierraHoja`, en `app.routes.ts`). Una ruta con hojas y filtros en la URL lleva `runGuardsAndResolvers: 'always'`.
+- En los tests, para esperar una búsqueda se usa `vi.waitFor`, no una espera fija apenas más larga que la real: falla con la compu cargada.
 
 ## Marcos
 `catalogo/layout` y `admin/layout` ponen el encabezado y la barra de abajo; las pantallas no los dibujan. Cada ruta les dice qué mostrar en su `data` (`app.routes.ts`): `MarcoCatalogo` (cinta, sin WhatsApp) y `EncabezadoPanel` (flecha para volver, título).
 - El marco del panel no pone márgenes: los pone cada pantalla, porque las fotos llegan al borde.
 - El catálogo cambia a la versión de computadora en `lg:` (1024 px). El panel sigue en una columna angosta.
 - Si cambia el alto del encabezado o de la barra, hay que revisar el `scroll-padding` de `styles.css`: evita que lo enfocado con Tab quede tapado.
+- Lo que está fijo abajo se esconde mientras el teclado del celular está abierto (`Teclado`). La barra y `app-accion-fija` ya lo hacen.
 
 ## Tailwind v4
 - La configuración es CSS-first: el tema está en `src/styles.css` (`@theme`). **No existe `tailwind.config.js`.**

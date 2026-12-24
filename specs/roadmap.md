@@ -51,7 +51,7 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 
 **Con la 006, el MVP está completo.** Lo que sigue es cambiar la estética de la app.
 
-**Rediseño visual: en desarrollo, 16 de 17 tareas** (rama `feature/rediseno-visual`, sin PR todavía). El diseño, la spec y el plan están aprobados. La **etapa 1** (piezas comunes) está terminada: logo en Gloock, íconos, pestañas y estilos base (T01), y las hojas y confirmaciones (T02). La **etapa 2** (marcos) también: encabezados, barra negra de cuatro, "Salir" con confirmación y el login con su estilo final (T03). La **etapa 3** (backend) también: foto mediana de 800 px (T04), `GET /api/public/inicio` (T05) y la foto en cada línea de una venta (T06). La **etapa 4** (clientas en el celular) también: el inicio nuevo y los links viejos (T07), el catálogo (T08) y la prenda (T09). La **etapa 5** (catálogo desde 1024 px) también (T10). La **etapa 6** (panel) también: el inicio (T11), la lista de prendas y "Nueva prenda" (T12), la prenda con el stock que se guarda solo (T13), las ventas por día y su detalle (T14), "Nueva venta" con el buscador a pantalla completa (T15) y las listas en pestañas (T16). **La T17, el cierre, está en curso**: pruebas en Chrome, Lighthouse y `/code-review` hechos, con los hallazgos corregidos. Falta la prueba manual, la foto de la portada y el PR:
+**Rediseño visual: en desarrollo, 16 de 17 tareas** (rama `feature/rediseno-visual`, sin PR todavía). El diseño, la spec y el plan están aprobados. La **etapa 1** (piezas comunes) está terminada: logo en Gloock, íconos, pestañas y estilos base (T01), y las hojas y confirmaciones (T02). La **etapa 2** (marcos) también: encabezados, barra negra de cuatro, "Salir" con confirmación y el login con su estilo final (T03). La **etapa 3** (backend) también: foto mediana de 800 px (T04), `GET /api/public/inicio` (T05) y la foto en cada línea de una venta (T06). La **etapa 4** (clientas en el celular) también: el inicio nuevo y los links viejos (T07), el catálogo (T08) y la prenda (T09). La **etapa 5** (catálogo desde 1024 px) también (T10). La **etapa 6** (panel) también: el inicio (T11), la lista de prendas y "Nueva prenda" (T12), la prenda con el stock que se guarda solo (T13), las ventas por día y su detalle (T14), "Nueva venta" con el buscador a pantalla completa (T15) y las listas en pestañas (T16). **La T17, el cierre, está en curso**: pruebas en Chrome, Lighthouse, un `/code-review` y la prueba manual, hechos y con los hallazgos corregidos. Faltan la revisión del código por los dos agentes y el PR. La foto de la portada se carga después:
 - **Por qué:** al usuario la app le resulta muy genérica, con aspecto de hecha por IA. **La paleta de colores se mantiene.**
 - **Dónde verlo:** en un solo lienzo, que se puede usar como prototipo y es la fuente del diseño (los archivos con los que se generó no están en el repo):
   - [catálogo en celular](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-f) ("Versión F");
@@ -69,24 +69,23 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 - **Lo que se descartó:** las direcciones A, B y C (primera ronda), D y E (segunda), y la barra bordó, clara o chocolate. Los motivos están en `MEMORY.md` (2026-12-22).
 
 Además:
-- **Tests:** 299 de backend (al cerrar la T06 del rediseño) y 381 de frontend (durante la T17), en verde.
-- **Git:** `develop` está al día con el PR #17. `feature/rediseno-visual` sale de ahí y tiene la documentación, las tareas terminadas y los arreglos de la T17. Está subida a GitHub, con los arreglos del bloque 1 de la prueba manual. `develop` todavía no se pasó a `main`.
-- **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005, la 006 y el rediseño (las 11 y 12, anuladas). Las fotos de prueba son rectángulos rosas: para juzgar un diseño hacen falta fotos parecidas a las reales.
+- **Tests:** 299 de backend (al cerrar la T06 del rediseño) y 388 de frontend (durante la T17), en verde.
+- **Git:** `develop` está al día con el PR #17. `feature/rediseno-visual` sale de ahí y tiene la documentación, las tareas terminadas y los arreglos de la T17. Está subida a GitHub, lista para revisar. `develop` todavía no se pasó a `main`.
+- **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005, la 006 y el rediseño (varias, anuladas), entre ellas "Prueba cel". El usuario prefirió no limpiarlas. Las fotos de prueba son rectángulos rosas: para juzgar un diseño hacen falta fotos parecidas a las reales.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **La prueba manual, guiada por Claude Code** (lo pidió el usuario): un bloque por vez, con la "Guía de la prueba manual" de la T17 (`specs/rediseno-visual/tasks.md`). Ahí está cómo levantar todo para entrar desde el celular. Los bloques 1 (el panel, con dos fallas corregidas) y 2 (prendas y stock, sin hallazgos) ya están. Sigue el bloque 3, ventas, con la prenda "Prueba celular" que quedó del 2. También quedan tres dudas del usuario por decidir, con la recomendación en `tasks.md`: "Salir", la duración de la sesión y la flecha para volver.
-2. **Terminar la T17.** Ya están las pruebas en Chrome, Lighthouse, `impeccable`, `frontend/AGENTS.md` y el `/code-review`, con sus 3 hallazgos corregidos. Después de la prueba manual quedan:
-   - ofrecerle al usuario que Antigravity mire el código, porque lo escribió y lo revisó Claude Code;
-   - **la foto definitiva de la portada**, confirmada por la dueña, y repetir con ella el Lighthouse del inicio;
-   - el PR a `develop`.
+1. **La revisión del código del rediseño, por turnos**, con la guía `specs/rediseno-visual/revision.md`: qué revisa cada uno, dónde mirar con más cuidado, dónde anotar los hallazgos y qué pedirle a cada agente. Primero Antigravity (la feature completa) y después Claude Code, en una sesión nueva (los arreglos de la prueba manual). El usuario decide qué se corrige.
+2. **Cerrar la T17:** corregir lo decidido y abrir el PR a `develop`. Recomendación: no esperar la foto de la portada, porque `develop` no es producción.
+3. **Decidir con el usuario** (recomendación de Claude Code entre paréntesis): si "Salir" se queda (sí), si la sesión pasa de 8 horas a 30 días antes del deploy (sí) y si se queda la flecha para volver (sí).
 
-**Para preguntarle a la dueña:** qué fotos puede usar en la web, y cuál va en la portada (vertical). Sin esa foto, el rediseño no se puede cerrar. Algunas de su Instagram parecen ser de proveedores o de otras marcas.
+**Para preguntarle a la dueña:** qué fotos puede usar en la web, y cuál va en la portada (vertical). El usuario la va a cargar después: tiene que estar antes del deploy, y con ella hay que repetir el Lighthouse del inicio. Algunas de su Instagram parecen ser de proveedores o de otras marcas.
 
 ### Después
 1. **008, portada editable desde el panel:** la dueña sube la foto, escribe el título y elige a qué categoría lleva. Es la feature que sigue al rediseño.
 2. **Deploy (Fase 6): el último paso.** Con tiempo, porque el usuario quiere aprender a desplegar. Antes va el límite de intentos de login.
-3. **007, ganancia:** postergada por el usuario, sin fecha.
-4. Los pendientes chicos de abajo, por ejemplo Prettier.
+3. **009, mejoras de ventas:** número, motivo de anulación, y devoluciones y cambios. Lo que hay que definir está en su sección, más abajo. Falta decidir si va antes o después de la 008 y del deploy.
+4. **007, ganancia:** postergada por el usuario, sin fecha. Va después de la 009.
+5. Los pendientes chicos de abajo, por ejemplo Prettier.
 
 ### Notas técnicas de la 002 (algunas siguen vigentes para la 005)
 Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
@@ -117,6 +116,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 - [ ] Reemplazar `public/favicon.ico` (es el de Angular; hoy es solo el respaldo del `favicon.svg`) cuando haya un logo definitivo.
 - [ ] Los tests del backend escriben fotos en `backend/data/fotos`, la carpeta de desarrollo, y dejan 3 sueltas por corrida: usar una carpeta temporal en los tests.
 - [x] (Hecho el 2026-12-23: solo marca rasgos del diseño aprobado.) **Pasar `impeccable detect` por las pantallas del rediseño** del catálogo (T01 a T10). El usuario pidió que las skills de diseño se usen de verdad. En el panel (T11 a T16) ya se corrió: marca el fondo crema, que es la paleta de Blest, y la primera foto pegada al borde en una prenda, que es así en el lienzo. A más tardar, en la T17.
+- [ ] Tres tests del panel esperan 350 ms a una búsqueda que tarda 300, y pueden fallar si la compu o el CI están cargados: `prendas/lista/lista.spec.ts` y dos en `ventas/nueva/nueva.spec.ts`. Usar `vi.waitFor`, como ya se hizo en `grilla.spec.ts` (2026-12-23).
 - Apuntes pendientes, para cuando se usen: signals en detalle, `@if`/`@for` y rutas lazy con guards.
 
 ### Para arrancar el entorno
@@ -148,8 +148,29 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ✅ (PR #17, 2026-12-22) |
 | — | **Rediseño visual** (después del MVP): otra estética para el catálogo y el panel, con la misma paleta | `specs/rediseno-visual/` | 🔨 16 de 17 tareas |
 | 008 | **Portada editable** (después del rediseño): foto, título y categoría de la portada, desde el panel | se crea con la spec | ⬜ |
+| 009 | **Mejoras de ventas** (pedidas por el usuario el 2026-12-23): número de venta, motivo de anulación, y devoluciones y cambios. Ver "009" más abajo | se crea con la spec | ⬜ |
 
 **Hito:** al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
+
+## 009: mejoras de ventas (para su spec)
+Pedidas por el usuario el 2026-12-23. Va en su propia rama, con su spec. Lo que sigue son las ideas y la recomendación de Claude Code, **sin decidir**.
+
+1. **Número de venta**, en la lista ("Venta 20, 2 prendas, anulada") y en el detalle.
+   - Nunca se reutiliza: si se anula la 100, la próxima es la 101.
+   - Conviene un número propio, consecutivo y sin saltos, y no el `id`: Postgres puede saltear varios `id` de golpe si se apaga mal.
+   - El usuario lo quería para saber cuántas ventas hace la dueña. El número **no** sirve para eso, porque incluye las anuladas: para eso ya está el resumen de cada período, que no las cuenta.
+   - **Para definir:** cómo se numeran las ventas que ya existen, y si el orden es el de carga (lo recomendado) o el de la fecha.
+2. **Motivo de anulación**, opcional. Conviene que sean opciones para tocar y no un texto libre, que casi nadie completa desde el celular. Es lo menos urgente.
+   - **Para definir:** qué opciones ("Error de carga", "Se arrepintió", "Otro"), si "Otro" deja escribir, y si el motivo se ve en la lista o solo en el detalle.
+3. **Devoluciones y cambios de una parte de la venta** (por ejemplo, se lleva 4 prendas y devuelve o cambia una). Es lo más importante y lo más grande. Hoy hay que anular la venta entera y cargarla de nuevo con lo que se quedó, poniendo la fecha original.
+   - La idea: registrar la devolución aparte (qué prendas, cuánta plata, si vuelven al stock) sin modificar la venta. Un cambio es una devolución más una venta nueva, relacionadas.
+   - **Para preguntarle a la dueña:**
+     - ¿Cada cuánto le pasa? Si son dos veces al año, puede alcanzar con lo de hoy.
+     - ¿Devuelve la plata o solo cambia?
+     - ¿Qué hace si hay diferencia de precio? ¿Y si la venta tenía un descuento?
+     - ¿La prenda puede volver fallada? En ese caso no vuelve al stock.
+     - ¿Se descuenta del mes de la venta o del mes de la devolución?
+   - Cambia el total cobrado, "Más vendidas" y el inicio del panel (005 y 006). Va antes de la 007 (ganancia), que depende de esto.
 
 ## Fase 6: Deploy
 Es el último paso, después del rediseño visual. Se hace con tiempo y explicando cada concepto, porque el usuario no tiene experiencia en despliegue y quiere aprender.

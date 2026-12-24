@@ -231,7 +231,7 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
 
 - [ ] **T17: Prueba completa, revisión y documentación**
   - **Qué hacer:**
-    1. Poner la **foto definitiva de la portada**, confirmada por la dueña. Sin ella no se cierra.
+    1. Poner la **foto definitiva de la portada**, confirmada por la dueña. **Postergada por el usuario el 2026-12-23: se carga después.**
     2. Recorrer los 58 criterios de la spec, a 320, 360, 390, 1024 y 1440 px, y anotar el resultado.
     3. Probar en un celular de verdad: el teclado de "Buscar", las hojas, el stock y WhatsApp.
     4. Lighthouse mobile con el build de producción: 90 o más en Performance y Accessibility. Resuelve el pendiente de la 003.
@@ -240,7 +240,7 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     7. Actualizar `frontend/AGENTS.md` (piezas nuevas, Gloock y marcos), con permiso del usuario; `specs/constitution.md` si cambió una regla; `MEMORY.md`, `specs/roadmap.md`, esta lista y la memoria de Claude Code.
   - **Cómo se prueba:** `./mvnw verify`, `npm test` y `npm run build`.
   - **Terminada cuando:** todo está en verde, documentado y listo para el PR a `develop`.
-  - **Avance (2026-12-23), sin cerrar.** 299 tests de backend y 373 de frontend (6 más), y el build, en verde.
+  - **Avance (2026-12-23), sin cerrar.** 299 tests de backend y 388 de frontend, y el build, en verde.
     - [x] **Pantallas** (paso 2): todas a 320, 360, 390, 1024 y 1440 px, sin scroll horizontal, textos cortados ni objetivos de menos de 44 px.
     - [x] **Comportamiento** (paso 2): unos 40 casos en Chrome, con el build de producción: links viejos, volver con su scroll, hojas, errores y reintentos, stock y "Nueva venta". Los criterios que dependen de la vista (CA-1 a CA-5) se terminan de mirar con fotos reales.
     - [x] **Lighthouse** (paso 4): inicio 100, catálogo 96 y prenda 98 en Performance; 100 en Accessibility en las tres. Hay que repetir el del inicio con la foto definitiva de la portada, que va a pesar más.
@@ -251,9 +251,10 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
       2. Al bajar el stock y volver enseguida a Prendas, la lista podía quedar con el número viejo. Ahora se actualiza cuando termina el guardado.
       3. Tocar otra pantalla justo después de escribir en un buscador podía no hacer nada, en el panel y en el catálogo. Ahora la búsqueda espera (`shared/esperar-navegacion.ts`).
     - [x] **`frontend/AGENTS.md`** (paso 7), con permiso del usuario: piezas nuevas, letras y marcos.
-    - [ ] **La prueba manual del usuario** (paso 3), con la guía de abajo. Bloques 1 y 2 hechos; sigue el 3.
-    - [ ] Ofrecerle que Antigravity mire el código antes del PR.
-    - [ ] La foto de la portada (paso 1), repetir el Lighthouse del inicio y abrir el PR.
+    - [x] **La prueba manual del usuario** (paso 3), en un iPhone 13 y en la compu: los 6 bloques de abajo, con sus fallas corregidas y vueltas a probar. No se probó en un Android de verdad.
+    - [ ] **La revisión del código, por Antigravity y por Claude Code** (la pidió el usuario), con la guía de `revision.md`. Es lo próximo.
+    - [ ] Corregir lo que el usuario decida, y abrir el PR.
+    - [ ] La foto de la portada (paso 1), y repetir con ella el Lighthouse del inicio.
 
 ### Guía de la prueba manual (T17, paso 3)
 **Cómo se hace:** Claude Code guía al usuario por el chat, **un bloque por vez**: le dice qué tocar y qué tiene que ver, espera su respuesta, anota el resultado acá y recién entonces pasa al siguiente. Lo que no le guste del diseño también se anota. Los arreglos se hacen al final de cada bloque.
@@ -276,9 +277,9 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
   - tocar + y bloquear el celular: al volver, quedó guardado;
   - con la prenda abierta en el celular, vender una unidad desde la compu y después cambiar ese stock en el celular: avisa que cambió y muestra el actual;
   - escribir un número en el stock: el teclado es numérico y no tapa el campo.
-- [ ] **Bloque 3, ventas:** registrar una venta de dos prendas con un descuento; abrir "Agregar prenda" y volver con el Atrás del celular sin perder lo cargado; ver el detalle y anularla. El stock vuelve.
-- [ ] **Bloque 4, hojas:** "Salir", borrar un color sin usar y "Filtrar" en el catálogo. Suben bien, la pantalla de atrás no se mueve, y se cierran tocando afuera y con el Atrás o "Volver", sin hacer nada. Anotar qué hace el Atrás del celular: la spec no lo define.
-- [ ] **Bloque 5, el catálogo como clienta:** inicio, categoría, prenda y volver al mismo lugar; "Buscar" desde el inicio abre el teclado (en iPhone puede enfocar sin abrirlo: anotarlo); deslizar las fotos; WhatsApp desde la barra y desde una prenda, con el talle y el color en el mensaje.
-- [ ] **Bloque 6, en la compu:** el catálogo a pantalla completa, los filtros de la izquierda, los botones de las fotos, y el recorrido con Tab.
+- [x] **Bloque 3, ventas** (2026-12-23, en el celular del usuario: todo bien, sin hallazgos; anular lo hizo después)**:** registrar una venta de dos prendas con un descuento; abrir "Agregar prenda" y volver con el Atrás del celular sin perder lo cargado; ver el detalle y anularla. El stock vuelve.
+- [x] **Bloque 4, hojas** (2026-12-23, en un iPhone 13: "Salir", borrar un color y "Filtrar", bien. Una falla, corregida y vuelta a probar en el iPhone: el Atrás con una hoja abierta la cerraba y además cambiaba de pantalla. Ahora cierra solo la hoja, `shared/ui/atras-cierra-hoja.ts`. 385 tests de frontend, en verde)**:** "Salir", borrar un color sin usar y "Filtrar" en el catálogo. Suben bien, la pantalla de atrás no se mueve, y se cierran tocando afuera y con el Atrás o "Volver", sin hacer nada.
+- [x] **Bloque 5, el catálogo como clienta** (2026-12-23, en un iPhone 13: todo bien, salvo que "Buscar" desde el inicio no abría el teclado. Corregido con un campo provisorio que toma el foco en el mismo toque, `catalogo/buscador.ts`; vuelto a probar en el iPhone. 388 tests de frontend, en verde)**:** inicio, categoría, prenda y volver al mismo lugar; "Buscar" desde el inicio abre el teclado (en iPhone puede enfocar sin abrirlo: anotarlo); deslizar las fotos; WhatsApp desde la barra y desde una prenda, con el talle y el color en el mensaje.
+- [x] **Bloque 6, en la compu** (2026-12-23: todo bien, sin hallazgos)**:** el catálogo a pantalla completa, los filtros de la izquierda, los botones de las fotos, y el recorrido con Tab.
 
-**Al terminar:** borrar la prenda de prueba (hay que desactivarla antes) y comprobar que las ventas de prueba quedaron anuladas.
+**Limpieza:** el usuario prefirió no hacerla. En la base local quedan la prenda "Prueba cel", activa, y algunas ventas de prueba sin anular.

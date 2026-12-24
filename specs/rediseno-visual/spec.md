@@ -123,7 +123,7 @@ Las demás páginas del lienzo son opciones descartadas o ya incorporadas: no se
 - **CA-54:** **Dado** un elemento en uso, **cuando** lo quiero borrar, **entonces** veo cuántas prendas o variantes lo usan, sin pregunta previa. Si no está en uso, sube la hoja de confirmación.
 
 ### HU-12: Las hojas, y cuando algo falla
-- **CA-55:** **Dado** una hoja abierta, **cuando** toco afuera, "Volver" o la tecla Escape, **entonces** se cierra sin hacer nada. Mientras está abierta, el foco queda adentro y la pantalla de atrás no se mueve. Al cerrarse, el foco vuelve al botón que la abrió.
+- **CA-55:** **Dado** una hoja abierta, **cuando** toco afuera, "Volver", la tecla Escape o el Atrás del celular, **entonces** se cierra sin hacer nada y sigo en la misma pantalla. Mientras está abierta, el foco queda adentro y la pantalla de atrás no se mueve. Al cerrarse, el foco vuelve al botón que la abrió.
 - **CA-56:** **Dado** que confirmé una acción, **cuando** está en curso, **entonces** el botón se deshabilita para no mandarla dos veces. Si falla, veo el error y puedo reintentar.
 - **CA-57:** **Dado** que recargo cualquier pantalla, **cuando** vuelve a cargar, **entonces** sigo en la misma, con los mismos filtros, período o pestaña. Las hojas arrancan cerradas.
 - **CA-58:** Todas las pantallas conservan sus estados de carga, de error con "Reintentar" y de lista vacía, con el estilo nuevo.
@@ -148,7 +148,7 @@ Las demás páginas del lienzo son opciones descartadas o ya incorporadas: no se
 - Fotos por color, favoritos, carrito y pagos.
 
 ## Riesgos y temas para el plan
-- **Falta la foto de la portada.** La del lienzo salió de Instagram, y esas fotos no van al repo, que es público. Hace falta una foto vertical que la dueña confirme que puede usar. Se puede empezar con una provisoria, pero **no se da por terminado sin la definitiva**.
+- **Falta la foto de la portada.** La del lienzo salió de Instagram, y esas fotos no van al repo, que es público. Hace falta una foto vertical que la dueña confirme que puede usar. Mientras tanto va una provisoria: el usuario decidió el 2026-12-23 cargar la definitiva después.
 - **Las miniaturas quedan chicas (CA-5).** Hoy miden hasta 400 px de lado: una prenda vertical tiene unos 300 px de ancho, y en la grilla de un celular actual hacen falta entre 390 y 585. El plan define un tamaño intermedio y qué se hace con las fotos ya subidas.
 - **Quién implementa:** esta feature la implementa Claude Code, por pedido del usuario. Lee el diseño directo del lienzo.
 - **Teclado en iPhone (CA-15):** al cambiar de pantalla, iOS puede dejar el buscador enfocado sin abrir el teclado. Se prueba en un celular de verdad.

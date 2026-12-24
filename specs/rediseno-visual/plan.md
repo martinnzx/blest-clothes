@@ -131,7 +131,7 @@ Al final de cada una, la app funciona y los tests están en verde.
 `tasks.md` divide estas etapas en tareas chicas, para revisar de a una.
 
 ## Riesgos
-- **La foto de la portada** sigue pendiente. Mientras tanto va una imagen lisa bordó, hecha para el proyecto, y la etapa 7 no se cierra sin la definitiva.
+- **La foto de la portada** sigue pendiente. Mientras tanto va una imagen lisa bordó, hecha para el proyecto, y la definitiva se carga después (decisión del usuario, 2026-12-23).
 - **Entre las etapas 2 y 6 el panel queda a medias:** marco nuevo con pantallas viejas. Funciona, pero no se mergea hasta terminar.
 - **Reviso mi propio código.** El `/code-review` final se hace igual, y conviene que Antigravity o vos le den otra mirada antes del PR.
 - **`Nueva venta` es la pantalla más delicada** (005). Solo cambia el template y la apertura del buscador; sus tests tienen que seguir pasando.
