@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { Observable, timeout } from 'rxjs';
 
-import { ESPERA_MAXIMA, ResumenVentas } from '../ventas/ventas-api';
+import { ESPERA_MAXIMA } from '../../../core/api/espera';
+import { ResumenVentas } from '../ventas/ventas-api';
 
 export interface VarianteEnAlerta {
   talle: string;

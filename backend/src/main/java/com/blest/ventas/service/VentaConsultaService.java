@@ -13,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.blest.catalogo.repository.PrendaRepository;
 import com.blest.shared.PaginaResponse;
 import com.blest.shared.RecursoNoEncontradoException;
 import com.blest.shared.ZonaNegocio;
@@ -34,10 +35,12 @@ public class VentaConsultaService {
     static final Sort ORDEN = Sort.by(Sort.Order.desc("fecha"), Sort.Order.desc("id"));
 
     private final VentaRepository repository;
+    private final PrendaRepository prendaRepository;
     private final Clock clock;
 
-    public VentaConsultaService(VentaRepository repository, Clock clock) {
+    public VentaConsultaService(VentaRepository repository, PrendaRepository prendaRepository, Clock clock) {
         this.repository = repository;
+        this.prendaRepository = prendaRepository;
         this.clock = clock;
     }
 
@@ -68,7 +71,7 @@ public class VentaConsultaService {
     public VentaDetalleResponse detalle(Long id) {
         Venta venta = repository.findDetalleConVariantesById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe la venta"));
-        return VentaDetalleResponse.de(venta);
+        return VentaDetalleResponse.de(venta, prendaRepository.clavesDePortada(venta.idsDePrendas()));
     }
 
     private LocalDate fechaInicio(Periodo periodo) {

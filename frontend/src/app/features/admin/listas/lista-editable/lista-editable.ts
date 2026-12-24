@@ -2,13 +2,20 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { Boton } from '../../../../shared/ui/boton';
+import { Confirmacion } from '../../../../shared/ui/confirmacion';
 import { Entrada } from '../../../../shared/ui/entrada';
+import { Fallo } from '../../../../shared/ui/fallo';
+import { FilaDePestanas } from '../../../../shared/ui/fila-de-pestanas';
+import { Icono } from '../../../../shared/ui/icono';
+import { Muestra } from '../../../../shared/ui/muestra';
+import { Pestana } from '../../../../shared/ui/pestana';
+import { Titulo } from '../../../../shared/ui/titulo';
 import { erroresPorCampo, mensajeDeError } from '../../../../core/api/errores';
 import { ListasApi } from '../listas-api';
-import { ConfigLista, Elemento, TipoLista, configDe } from './config';
+import { ConfigLista, Elemento, LISTAS, TipoLista, configDe } from './config';
 
 /**
- * Una pantalla de lista: Categorías, Talles o Colores (HU-002.1 a HU-002.3).
+ * "Listas": Categorías, Talles y Colores, una pestaña cada una (HU-002.1 a HU-002.3).
  * Es el mismo componente para las tres: la ruta dice cuál (data.tipo) y config.ts dice qué cambia.
  *
  * Cada acción se guarda en el momento. Si el backend la rechaza (nombre repetido, algo en uso),
@@ -16,16 +23,14 @@ import { ConfigLista, Elemento, TipoLista, configDe } from './config';
  */
 @Component({
   selector: 'app-lista-editable',
-  imports: [RouterLink, Boton, Entrada],
+  imports: [RouterLink, Boton, Entrada, Fallo, FilaDePestanas, Icono, Muestra, Pestana, Titulo],
   templateUrl: './lista-editable.html',
 })
 export class ListaEditable {
-  private readonly confirmar = (mensaje: string) => window.confirm(mensaje);
-
-  protected readonly config: ConfigLista = configDe(
-    inject(ActivatedRoute).snapshot.data['tipo'] as TipoLista,
-    inject(ListasApi),
-  );
+  private readonly confirmacion = inject(Confirmacion);
+  protected readonly listas = LISTAS;
+  protected readonly tipo = inject(ActivatedRoute).snapshot.data['tipo'] as TipoLista;
+  protected readonly config: ConfigLista = configDe(this.tipo, inject(ListasApi));
 
   protected readonly elementos = signal<Elemento[]>([]);
   protected readonly estado = signal<'cargando' | 'listo' | 'error'>('cargando');
@@ -64,6 +69,7 @@ export class ListaEditable {
 
   protected agregar(evento: Event): void {
     evento.preventDefault(); // el submit del <form> no tiene que recargar la página
+    if (this.ocupado()) return; // el Enter también lo manda
     const nombre = this.nuevoNombre().trim();
     if (!nombre) {
       this.erroresNuevo.set({ nombre: 'El nombre es obligatorio' });
@@ -101,6 +107,7 @@ export class ListaEditable {
 
   protected guardarEdicion(evento: Event, elemento: Elemento): void {
     evento.preventDefault();
+    if (this.ocupado()) return;
     const nombre = this.editNombre().trim();
     if (!nombre) {
       this.errorFila(elemento.id, 'El nombre es obligatorio');
@@ -124,11 +131,23 @@ export class ListaEditable {
     });
   }
 
-  /** Borra después de confirmar (CA-4). Si está en uso, el backend dice en cuántas prendas o variantes. */
-  protected borrar(elemento: Elemento): void {
-    if (!this.confirmar(`¿Borrar ${this.config.singular} "${elemento.nombre}"?`)) {
+  /**
+   * Si está en uso, dice cuántas prendas o variantes lo usan, sin preguntar (CA-54 del rediseño visual). Si no, borra
+   * después de confirmar. El backend también lo controla: puede haber empezado a usarse mientras tanto.
+   */
+  protected async borrar(elemento: Elemento): Promise<void> {
+    if (elemento.usos > 0) {
+      this.errorFila(elemento.id, `No se puede borrar: ${this.config.enUso(elemento.usos)}.`);
       return;
     }
+    this.limpiarErrorFila(elemento.id);
+    const si = await this.confirmacion.preguntar({
+      titulo: `¿Borrar ${this.config.singular} "${elemento.nombre}"?`,
+      detalle: 'No está en uso.',
+      accion: 'Borrar',
+      peligro: true,
+    });
+    if (!si || this.ocupado()) return;
     this.ocupado.set(true);
     this.config.borrar(elemento.id).subscribe({
       next: () => {

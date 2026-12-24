@@ -1,16 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { mensajeDeError } from '../../../../core/api/errores';
-import { formatearFecha } from '../../../../shared/fecha';
+import { fechaCompleta } from '../../../../shared/fecha';
 import { formatearPrecio } from '../../../../shared/precio';
 import { Avisos } from '../../../../shared/ui/aviso';
 import { Boton } from '../../../../shared/ui/boton';
+import { Confirmacion } from '../../../../shared/ui/confirmacion';
+import { Fallo } from '../../../../shared/ui/fallo';
+import { Miniatura } from '../../../../shared/ui/miniatura';
+import { VolverA } from '../../layout/volver-a-lista';
 import { MedioPago, VentaDetalle, VentasApi } from '../ventas-api';
 
-const CONFIRMAR_ANULACION =
-  '¿Anular esta venta? El stock vuelve a las prendas y no se puede deshacer.';
 const NO_SE_ANULO = 'No se pudo anular la venta. Probá de nuevo.';
 const ANULACION_INCIERTA =
   'No sabemos si la venta se anuló. Tocá "Reintentar" para ver cómo quedó, antes de cambiar el stock a mano.';
@@ -23,16 +25,17 @@ const ANULACION_INCIERTA_AFUERA =
  */
 @Component({
   selector: 'app-detalle-venta',
-  imports: [RouterLink, Boton],
+  imports: [Boton, Fallo, Miniatura, VolverA],
   templateUrl: './detalle.html',
 })
 export class Detalle {
   private readonly api = inject(VentasApi);
   private readonly avisos = inject(Avisos);
+  private readonly confirmacion = inject(Confirmacion);
   private readonly router = inject(Router);
   private destruida = false;
   protected readonly formatearPrecio = formatearPrecio;
-  protected readonly formatearFecha = formatearFecha;
+  protected readonly fechaCompleta = fechaCompleta;
 
   private readonly id: number | null = (() => {
     const crudo = inject(ActivatedRoute).snapshot.paramMap.get('id');
@@ -50,9 +53,9 @@ export class Detalle {
 
   protected readonly textoMedioPago = computed(() => {
     const medio: MedioPago | null = this.venta()?.medioPago ?? null;
-    if (medio === 'EFECTIVO') return 'Efectivo';
-    if (medio === 'TRANSFERENCIA') return 'Transferencia';
-    return 'Sin especificar';
+    if (medio === 'EFECTIVO') return 'Cobrado en efectivo';
+    if (medio === 'TRANSFERENCIA') return 'Cobrado por transferencia';
+    return 'Medio de pago sin especificar';
   });
 
   constructor() {
@@ -74,12 +77,16 @@ export class Detalle {
     });
   }
 
-  protected anular(): void {
+  protected async anular(): Promise<void> {
+    const si = await this.confirmacion.preguntar({
+      titulo: '¿Anular esta venta?',
+      detalle: 'El stock vuelve a las prendas y no se puede deshacer.',
+      accion: 'Anular venta',
+      peligro: true,
+    });
+    if (!si) return;
     const actual = this.venta();
     if (!actual || actual.anuladaEn !== null || this.anulando()) {
-      return;
-    }
-    if (!window.confirm(CONFIRMAR_ANULACION)) {
       return;
     }
 

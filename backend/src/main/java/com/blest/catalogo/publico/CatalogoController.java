@@ -41,6 +41,12 @@ public class CatalogoController {
         return service.listar(q, categoriaId, talleIds, colorIds, orden, page);
     }
 
+    /** GET → la pantalla de inicio: las categorías con su foto y las recién llegadas (CA-9 a CA-13 del rediseño). */
+    @GetMapping("/inicio")
+    public InicioPublico inicio() {
+        return service.inicio();
+    }
+
     /** GET → las categorías, talles y colores que devuelven alguna prenda (CA-6, CA-7). */
     @GetMapping("/filtros")
     public FiltrosPublicos filtros() {

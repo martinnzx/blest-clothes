@@ -1,37 +1,63 @@
+import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DOCUMENT, DestroyRef, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
-import { Subject, catchError, debounceTime, fromEvent, map, merge, of, switchMap } from 'rxjs';
+import {
+  Component,
+  DOCUMENT,
+  DestroyRef,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { fromEvent, map } from 'rxjs';
 
 import { mensajeDeError } from '../../../../core/api/errores';
-import { Pagina } from '../../../../core/api/pagina';
 import { hoyEnArgentina } from '../../../../shared/fecha';
 import { formatearPrecio } from '../../../../shared/precio';
+import { AccionFija, AccionesFijas } from '../../../../shared/ui/accion-fija';
 import { Avisos } from '../../../../shared/ui/aviso';
 import { Boton } from '../../../../shared/ui/boton';
 import { Campo } from '../../../../shared/ui/campo';
 import { Chip } from '../../../../shared/ui/chip';
+import { Confirmacion } from '../../../../shared/ui/confirmacion';
+import { Contador } from '../../../../shared/ui/contador';
 import { Entrada } from '../../../../shared/ui/entrada';
-import { PrendaDetalle, PrendaTarjeta, PrendasApi, Variante } from '../../prendas/prendas-api';
-import { VentaEnCurso } from '../venta-en-curso';
+import { Icono } from '../../../../shared/ui/icono';
+import { Miniatura } from '../../../../shared/ui/miniatura';
+import { Pesos } from '../../../../shared/ui/pesos';
+import { EncabezadoPropio } from '../../layout/encabezado-propio';
+import { ItemParaAgregar, LineaEnCurso, VentaEnCurso } from '../venta-en-curso';
 import { VentaPendienteStorage } from '../venta-pendiente';
 import { PedidoVenta, VentasApi } from '../ventas-api';
+import { BuscadorDeVenta, Elegida } from './buscador/buscador';
 
 const ERROR_INCIERTO =
   'No sabemos si la venta se registró. Tocá "Volver a confirmar": no se va a duplicar.';
 const ERROR_INCIERTO_AFUERA =
   'No sabemos si la venta se registró. Entrá a "Nueva venta" y tocá "Volver a confirmar": no se va a duplicar.';
-/** "Todas" porque la lista abre en "Hoy", y ahí no aparece una venta con fecha anterior. */
-const CONFIRMAR_DESCARTE =
-  'Antes de descartarla, revisá en la lista de ventas, en "Todas", si se registró. ¿Descartar esta venta y empezar otra?';
+
+/** Marca, en el historial, que el buscador se abrió desde la venta. Sobrevive a una recarga. */
+const DESDE_LA_VENTA = 'desdeLaVenta';
+
+/**
+ * La foto viaja con la línea, así también está en una venta recuperada. No es parte de VentaEnCurso, que solo sabe de
+ * reglas: una venta guardada antes de este cambio no la tiene.
+ */
+interface ItemConFoto extends ItemParaAgregar {
+  portadaUrl: string | null;
+}
 
 /** Entero positivo de hasta 12 dígitos, sin puntos o con punto de miles ("18.000"). */
 const TOTAL_VALIDO = /^(?:[1-9]\d{0,11}|[1-9]\d{0,2}(?:\.\d{3}){1,3})$/;
 
 /**
  * Pantalla para registrar una venta desde el celular (HU-005.1 a HU-005.3).
- * Buscar prenda → tocar combinación → confirmar.
+ * Agregar prenda (BuscadorDeVenta, a pantalla completa) → tocar talle y color → confirmar.
  *
  * Qué pasa al confirmar (CA-8). El pedido se guarda en "pendiente" y la venta no se puede editar:
  *   registrada ─────────▶ a la lista de ventas
@@ -41,13 +67,26 @@ const TOTAL_VALIDO = /^(?:[1-9]\d{0,11}|[1-9]\d{0,2}(?:\.\d{3}){1,3})$/;
  */
 @Component({
   selector: 'app-nueva-venta',
-  imports: [RouterLink, Boton, Campo, Chip, Entrada],
+  imports: [
+    AccionFija,
+    Boton,
+    BuscadorDeVenta,
+    Campo,
+    Chip,
+    Contador,
+    Entrada,
+    Icono,
+    Miniatura,
+    Pesos,
+  ],
   templateUrl: './nueva.html',
 })
 export class Nueva {
-  private readonly prendasApi = inject(PrendasApi);
   private readonly ventasApi = inject(VentasApi);
   private readonly router = inject(Router);
+  private readonly ruta = inject(ActivatedRoute);
+  private readonly location = inject(Location);
+  private readonly confirmacion = inject(Confirmacion);
   private readonly avisos = inject(Avisos);
 
   protected readonly formatearPrecio = formatearPrecio;
@@ -64,30 +103,19 @@ export class Nueva {
     () => this.venta.fecha() !== '' && this.venta.fecha() < this.hoy(),
   );
 
-  // ---- Buscador de prendas (CA-2, CA-3, RN-5) ----
-  protected readonly textoBusqueda = signal('');
-  private readonly escritura = new Subject<string>();
-  private readonly reintentoBusqueda = new Subject<void>();
-  protected readonly estadoBusqueda = signal<'inactivo' | 'cargando' | 'listo' | 'error'>(
-    'inactivo',
+  // ---- Buscador de prendas, a pantalla completa (CA-51 del rediseño visual) ----
+  private readonly pidioBuscar = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.has('agregar'))),
+    { requireSync: true },
   );
-  protected readonly resultados = signal<PrendaTarjeta[]>([]);
-  private readonly pagina = signal(0);
-  protected readonly ultimaPagina = signal(true);
-  protected readonly cargandoMas = signal(false);
-  protected readonly errorMas = signal(false);
-  /** Cambia con cada búsqueda: así un "Ver más" lento no agrega resultados de la búsqueda anterior. */
-  private busquedaActual = { q: '' };
+  /** Vive en la URL (?agregar=1): así el Atrás del celular lo cierra y vuelve a la venta. */
+  protected readonly buscando = computed(() => this.pidioBuscar() && !this.bloqueada());
+  /** Volver tarda un instante: sin esto, un doble toque sumaría dos unidades y saldría también de la venta. */
+  private cerrando = false;
   /** La combinación tocada ya tiene todo su stock en la venta. */
   protected readonly avisoTope = signal<string | null>(null);
-
-  // ---- Prenda abierta para elegir talle y color ----
-  protected readonly prendaAbiertaId = signal<number | null>(null);
-  protected readonly estadoDetalle = signal<'inactivo' | 'cargando' | 'listo' | 'error'>(
-    'inactivo',
-  );
-  protected readonly detalleAbierto = signal<PrendaDetalle | null>(null);
-  private readonly pedirDetalle = new Subject<number | null>();
+  private readonly botonAgregar = viewChild('botonAgregar', { read: ElementRef<HTMLElement> });
+  private readonly errorDelEnvio = viewChild<ElementRef<HTMLElement>>('errorDelEnvio');
 
   // ---- Total editable (CA-9 a CA-11) ----
   private readonly textoTotalManual = signal<string | null>(null);
@@ -98,6 +126,12 @@ export class Nueva {
     }
     const subtotal = this.venta.subtotal();
     return subtotal > 0 ? String(subtotal) : '';
+  });
+  protected readonly ayudaTotal = computed(() => {
+    const subtotal = this.venta.subtotal();
+    return this.venta.total() === subtotal
+      ? 'Cambialo si hiciste un descuento.'
+      : `Las prendas suman ${formatearPrecio(subtotal)}.`;
   });
   protected readonly errorTotal = computed(() => {
     if (this.venta.lineas().length === 0 || this.textoTotalManual() === null) {
@@ -111,149 +145,116 @@ export class Nueva {
   protected readonly errorEnvio = signal<string | null>(null);
   /** El pedido enviado que todavía no sabemos si se registró. */
   protected readonly pendiente = signal<PedidoVenta | null>(null);
-  /** La venta pendiente viene de antes: el aviso va arriba, porque el botón queda abajo, fuera de la vista. */
+  /** La venta pendiente viene de antes, y todavía no se volvió a confirmar. */
   protected readonly recuperada = signal(false);
   /** Ya se registró y se está abriendo la lista de ventas, que con red lenta puede tardar. */
   protected readonly registrada = signal(false);
   protected readonly bloqueada = computed(() => this.pendiente() !== null);
+  protected readonly textoConfirmar = computed(() => {
+    if (this.registrada()) return 'Venta registrada';
+    if (this.enviando()) return 'Registrando…';
+    if (this.pendiente()) return 'Volver a confirmar';
+    const total = this.venta.total();
+    return this.venta.sePuedeConfirmar() && total !== null
+      ? `Confirmar venta por ${formatearPrecio(total)}`
+      : 'Confirmar venta';
+  });
 
   constructor() {
     this.recuperarPendiente();
-    inject(DestroyRef).onDestroy(() => (this.destruida = true));
+    const encabezado = inject(EncabezadoPropio);
+    const devolverBarra = inject(AccionesFijas).sumar(); // el buscador tampoco lleva la barra
+    inject(DestroyRef).onDestroy(() => {
+      this.destruida = true;
+      encabezado.poner(null);
+      devolverBarra();
+    });
+    effect(() =>
+      encabezado.poner(
+        this.buscando()
+          ? {
+              titulo: 'Agregar prenda',
+              nombreVolver: 'Volver a la venta',
+              volver: () => this.cerrarBuscador(),
+            }
+          : null,
+      ),
+    );
+    // Con la venta bloqueada no se abre. Se limpia la URL para que tampoco se abra solo al descartarla.
+    effect(() => {
+      if (this.pidioBuscar() && this.bloqueada()) this.sacarDeLaUrl();
+    });
+    // Al cerrarse, por donde sea, el foco vuelve al botón que lo abrió
+    let estabaBuscando = false;
+    afterRenderEffect(() => {
+      const buscando = this.buscando();
+      if (!buscando) this.cerrando = false;
+      if (estabaBuscando && !buscando) {
+        this.botonAgregar()?.nativeElement.focus({ preventScroll: true });
+      }
+      estabaBuscando = buscando;
+    });
+    // El botón está fijo abajo: el error puede quedar fuera de la vista. El de una venta recuperada ya se avisa arriba.
+    afterRenderEffect(() => {
+      const error = this.errorDelEnvio()?.nativeElement;
+      if (!this.recuperada()) error?.scrollIntoView?.({ block: 'center' });
+    });
     fromEvent(this.document, 'visibilitychange')
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.actualizarHoy());
-
-    merge(
-      this.escritura.pipe(debounceTime(300)),
-      this.reintentoBusqueda.pipe(map(() => this.textoBusqueda().trim())),
-    )
-      .pipe(
-        switchMap((q) => {
-          this.nuevaBusqueda(q);
-          if (q === '') {
-            this.estadoBusqueda.set('inactivo');
-            this.resultados.set([]);
-            this.cerrarDetalle();
-            return of<Pagina<PrendaTarjeta> | null | undefined>(undefined);
-          }
-          this.estadoBusqueda.set('cargando');
-          this.cerrarDetalle();
-          // RN-5: no filtramos por activas (una prenda inactiva también se puede vender)
-          return this.prendasApi.listar({ q, categoriaId: null, activa: null }, 0).pipe(
-            map((pagina): Pagina<PrendaTarjeta> | null => pagina),
-            catchError(() => of(null)),
-          );
-        }),
-        takeUntilDestroyed(),
-      )
-      .subscribe((pagina) => {
-        if (pagina === undefined) return;
-        if (pagina === null) {
-          this.estadoBusqueda.set('error');
-          this.resultados.set([]);
-          return;
-        }
-        this.resultados.set(pagina.contenido);
-        this.mostrarPagina(pagina);
-        this.estadoBusqueda.set('listo');
-      });
-
-    this.pedirDetalle
-      .pipe(
-        switchMap((id) => {
-          if (id === null) {
-            return of<PrendaDetalle | null | undefined>(undefined);
-          }
-          this.estadoDetalle.set('cargando');
-          this.detalleAbierto.set(null);
-          return this.prendasApi.detalle(id).pipe(
-            map((detalle): PrendaDetalle | null => detalle),
-            catchError(() => of(null)),
-          );
-        }),
-        takeUntilDestroyed(),
-      )
-      .subscribe((detalle) => {
-        if (detalle === undefined) return;
-        if (detalle === null) {
-          this.estadoDetalle.set('error');
-          return;
-        }
-        this.detalleAbierto.set(detalle);
-        this.estadoDetalle.set('listo');
-      });
   }
 
-  protected escribirBusqueda(evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    this.textoBusqueda.set(valor);
-    this.escritura.next(valor.trim());
-  }
-
-  protected reintentarBusqueda(): void {
-    this.reintentoBusqueda.next();
-  }
-
-  /** Trae la página siguiente de la búsqueda y la suma abajo (CA-2). */
-  protected verMas(): void {
-    const busqueda = this.busquedaActual;
-    this.cargandoMas.set(true);
-    this.errorMas.set(false);
-    this.prendasApi
-      .listar({ q: busqueda.q, categoriaId: null, activa: null }, this.pagina() + 1)
-      .subscribe({
-        next: (pagina) => {
-          if (busqueda !== this.busquedaActual) return;
-          this.cargandoMas.set(false);
-          this.resultados.update((anteriores) => [...anteriores, ...pagina.contenido]);
-          this.mostrarPagina(pagina);
-        },
-        error: () => {
-          if (busqueda !== this.busquedaActual) return;
-          this.cargandoMas.set(false);
-          this.errorMas.set(true);
-        },
-      });
-  }
-
-  protected alternarPrenda(prendaId: number): void {
-    if (this.prendaAbiertaId() === prendaId) {
-      this.cerrarDetalle();
-      return;
-    }
+  protected abrirBuscador(): void {
+    if (this.bloqueada()) return;
     this.avisoTope.set(null);
-    this.prendaAbiertaId.set(prendaId);
-    this.pedirDetalle.next(prendaId);
+    void this.router.navigate([], {
+      relativeTo: this.ruta,
+      queryParams: { agregar: 1 },
+      state: { [DESDE_LA_VENTA]: true },
+    });
   }
 
-  protected reintentarDetalle(): void {
-    const id = this.prendaAbiertaId();
-    if (id !== null) {
-      this.pedirDetalle.next(id);
-    }
+  /**
+   * Vuelve a la venta. Si se abrió desde ella, es lo mismo que el Atrás: así no quedan pasos de más en el historial.
+   * Si se entró directo con el link, no hay un paso anterior al que volver.
+   */
+  protected cerrarBuscador(): void {
+    if (this.cerrando) return;
+    this.cerrando = true;
+    const estado = this.location.getState() as Record<string, unknown> | null;
+    if (estado?.[DESDE_LA_VENTA]) this.location.back();
+    else this.sacarDeLaUrl();
   }
 
-  protected agregarVariante(prenda: PrendaDetalle, variante: Variante): void {
-    if (variante.stock <= 0) return;
-    const agregada = this.venta.agregar({
+  private sacarDeLaUrl(): void {
+    void this.router.navigate([], { relativeTo: this.ruta, queryParams: {}, replaceUrl: true });
+  }
+
+  protected agregar({ prenda, variante }: Elegida): void {
+    if (!this.buscando() || this.cerrando) return;
+    const combinacion = `${prenda.nombre}, ${variante.talle.nombre} ${variante.color.nombre.toLowerCase()}`;
+    const item: ItemConFoto = {
       varianteId: variante.id,
       prenda: prenda.nombre,
       talle: variante.talle.nombre,
       color: variante.color.nombre,
       precio: prenda.precio,
       stock: variante.stock,
-    });
-    if (!agregada) {
+      portadaUrl: prenda.fotos[0]?.urlMiniatura ?? null,
+    };
+    if (!this.venta.agregar(item)) {
       // La venta no cambió: el total escrito a mano sigue valiendo y no se toca
-      this.avisoTope.set(
-        `Ya agregaste todo el stock de ${prenda.nombre} (${variante.talle.nombre} · ${variante.color.nombre}).`,
-      );
+      this.avisoTope.set(`Ya agregaste todo el stock de ${combinacion}.`);
       return;
     }
     this.textoTotalManual.set(null);
     this.errorEnvio.set(null);
-    this.limpiarBuscador();
+    this.avisos.mostrar(`Agregaste ${combinacion}`); // con varias prendas, la nueva queda abajo
+    this.cerrarBuscador();
+  }
+
+  protected fotoDe(linea: LineaEnCurso): string | null {
+    return (linea as Partial<ItemConFoto>).portadaUrl ?? null;
   }
 
   protected cambiarCantidad(varianteId: number, cantidad: number): void {
@@ -297,6 +298,7 @@ export class Nueva {
       this.pendiente.set(pedido);
       this.guardada.guardar({ pedido, lineas: this.venta.lineas() });
     }
+    this.recuperada.set(false); // ya la está confirmando: el aviso de arriba no hace falta
     const { clave } = pedido;
     this.enviando.set(true);
     this.errorEnvio.set(null);
@@ -336,9 +338,18 @@ export class Nueva {
   }
 
   /** La salida si no se puede volver a confirmar: por ejemplo, ya vio en la lista que se registró. */
-  protected descartar(): void {
+  protected async descartar(): Promise<void> {
+    const clave = this.pendiente()?.clave;
+    const si = await this.confirmacion.preguntar({
+      titulo: '¿Descartar esta venta?',
+      // "Todas" porque la lista abre en "Hoy", y ahí no aparece una venta con fecha anterior
+      detalle: 'Antes, revisá en la lista de ventas, en "Todas", si se registró.',
+      accion: 'Descartar',
+      peligro: true,
+    });
     const pedido = this.pendiente();
-    if (pedido === null || this.enviando() || !window.confirm(CONFIRMAR_DESCARTE)) return;
+    if (!si || pedido === null || pedido.clave !== clave) return;
+    if (this.enviando() || this.registrada()) return;
     this.guardada.borrar(pedido.clave);
     this.pendiente.set(null);
     this.errorEnvio.set(null);
@@ -377,34 +388,6 @@ export class Nueva {
     if (!this.fechaElegida && !this.bloqueada()) {
       this.venta.cambiarFecha(this.hoy());
     }
-  }
-
-  private nuevaBusqueda(q: string): void {
-    this.busquedaActual = { q };
-    this.cargandoMas.set(false);
-    this.errorMas.set(false);
-    this.avisoTope.set(null);
-  }
-
-  private mostrarPagina(pagina: Pagina<PrendaTarjeta>): void {
-    this.pagina.set(pagina.pagina);
-    this.ultimaPagina.set(pagina.ultima);
-  }
-
-  private limpiarBuscador(): void {
-    this.nuevaBusqueda('');
-    this.textoBusqueda.set('');
-    this.escritura.next('');
-    this.resultados.set([]);
-    this.estadoBusqueda.set('inactivo');
-    this.cerrarDetalle();
-  }
-
-  private cerrarDetalle(): void {
-    this.prendaAbiertaId.set(null);
-    this.detalleAbierto.set(null);
-    this.estadoDetalle.set('inactivo');
-    this.pedirDetalle.next(null);
   }
 }
 

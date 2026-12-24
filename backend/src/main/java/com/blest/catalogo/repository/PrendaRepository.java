@@ -2,7 +2,9 @@ package com.blest.catalogo.repository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -75,6 +77,18 @@ public interface PrendaRepository extends JpaRepository<Prenda, Long>, JpaSpecif
             ORDER BY f.id
             """)
     List<PortadaDePrenda> buscarPortadas(Collection<Long> ids);
+
+    /**
+     * Lo mismo, como un mapa de id de prenda a clave de su foto. Las prendas sin fotos no aparecen.
+     * Con una lista vacía no consulta nada.
+     */
+    default Map<Long, String> clavesDePortada(Collection<Long> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return buscarPortadas(ids).stream().collect(Collectors.toMap(
+                PortadaDePrenda::getPrendaId, PortadaDePrenda::getClave, (primera, otra) -> primera));
+    }
 
     interface StockDePrenda {
         Long getPrendaId();

@@ -1,0 +1,156 @@
+<label
+  class="mx-3 mt-3 mb-3.5 flex h-11.5 items-center gap-2 rounded-full border border-tinta pr-4 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-marca"
+>
+  <input
+    #campo
+    type="search"
+    id="buscar-prenda"
+    enterkeyhint="search"
+    autocomplete="off"
+    aria-label="Buscar prenda por nombre"
+    placeholder="Buscar prenda por nombre"
+    class="h-full min-w-0 flex-1 rounded-l-full bg-transparent pl-4 outline-none placeholder:text-tinta-tenue"
+    [value]="texto()"
+    (input)="escribir($event)"
+  />
+  <app-icono nombre="buscar" [tamanio]="20" />
+</label>
+
+@switch (estado()) {
+  @case ('cargando') {
+    <p class="px-3 py-8 text-center text-[1.0625rem] text-tinta-suave" role="status">Buscando…</p>
+  }
+  @case ('error') {
+    <app-fallo (reintentar)="reintentar()">
+      No pudimos buscar las prendas. Revisá la conexión y probá de nuevo.
+    </app-fallo>
+  }
+  @case ('listo') {
+    @if (resultados().length === 0) {
+      <p class="px-3 py-8 text-center text-[1.0625rem] text-tinta-suave" role="status">
+        @if (texto().trim() === '') {
+          Todavía no cargaste prendas.
+        } @else {
+          No encontramos prendas con ese nombre.
+        }
+      </p>
+    } @else {
+      <ul class="flex flex-col gap-1.5">
+        @for (prenda of resultados(); track prenda.id) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-expanded]="abiertaId() === prenda.id"
+              (click)="alternar(prenda.id)"
+              class="flex w-full items-center gap-3.5 pr-3 text-left active:bg-borde/50"
+            >
+              <app-miniatura [url]="prenda.portadaUrl" />
+              <span class="flex min-w-0 flex-1 flex-col gap-0.5 text-[1.0625rem] leading-5.5">
+                <span class="wrap-break-word">{{ prenda.nombre }}</span>
+                <span class="font-semibold">{{ formatearPrecio(prenda.precio) }}</span>
+                <span class="text-[0.9375rem] text-tinta-suave">
+                  {{ prenda.stockTotal === 0 ? 'Sin stock' : prenda.stockTotal + ' en stock'
+                  }}{{ prenda.activa ? '' : ', inactiva' }}
+                </span>
+              </span>
+              <app-icono
+                [nombre]="abiertaId() === prenda.id ? 'arriba' : 'abajo'"
+                [tamanio]="20"
+                class="text-tinta-tenue"
+              />
+            </button>
+
+            @if (abiertaId() === prenda.id) {
+              <div class="flex flex-col gap-3.5 px-3 pt-3.5 pb-5">
+                @switch (estadoDetalle()) {
+                  @case ('cargando') {
+                    <p class="text-tinta-suave" role="status">Cargando talles y colores…</p>
+                  }
+                  @case ('error') {
+                    <div class="flex flex-col items-start gap-2.5" role="alert">
+                      <p class="text-error">No pudimos cargar los talles y colores.</p>
+                      <button
+                        appBoton
+                        variante="secundario"
+                        type="button"
+                        (click)="reintentarDetalle()"
+                      >
+                        Reintentar
+                      </button>
+                    </div>
+                  }
+                  @case ('listo') {
+                    @for (grupo of colores(); track grupo.color.id) {
+                      <div class="flex flex-col gap-2">
+                        <p class="flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            class="size-5 shrink-0 rounded-full border border-tinta/25"
+                            [style.background-color]="grupo.color.hex"
+                          ></span>
+                          <span class="min-w-0 wrap-break-word">{{ grupo.color.nombre }}</span>
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                          @for (v of grupo.variantes; track v.id) {
+                            <button
+                              type="button"
+                              [disabled]="v.stock === 0"
+                              [attr.aria-label]="nombreDe(prenda.nombre, v)"
+                              (click)="elegir(v)"
+                              class="flex min-h-14.5 max-w-29 min-w-20 flex-1 flex-col items-center justify-center rounded-full border border-borde-fuerte bg-superficie px-1.5 py-1 text-lg leading-5.5 font-medium active:bg-borde/50 disabled:border-borde disabled:bg-transparent disabled:text-tinta-tenue"
+                            >
+                              {{ v.talle.nombre }}
+                              <span
+                                class="text-sm leading-4.5 font-normal"
+                                [class.text-tinta-tenue]="v.stock === 0"
+                                [class.text-marca]="v.stock === 1 || v.stock === 2"
+                                [class.text-tinta-suave]="v.stock > 2"
+                              >
+                                {{ quedan(v.stock) }}
+                              </span>
+                            </button>
+                          }
+                        </div>
+                      </div>
+                    } @empty {
+                      <p class="text-tinta-suave">
+                        Esta prenda no tiene talles ni colores cargados.
+                      </p>
+                    }
+                    @if (avisoTope(); as aviso) {
+                      <p
+                        role="status"
+                        class="rounded-[0.625rem] bg-alerta-suave px-4 py-3 text-alerta"
+                      >
+                        {{ aviso }}
+                      </p>
+                    }
+                  }
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+      <div class="flex flex-col gap-3 px-3 pt-4 pb-8">
+        @if (errorMas()) {
+          <p role="alert" class="text-center text-error">
+            No pudimos cargar más prendas. Probá de nuevo.
+          </p>
+        }
+        @if (!ultimaPagina()) {
+          <button
+            appBoton
+            variante="secundario"
+            ancho="completo"
+            type="button"
+            [disabled]="cargandoMas()"
+            (click)="verMas()"
+          >
+            {{ cargandoMas() ? 'Cargando…' : 'Ver más' }}
+          </button>
+        }
+      </div>
+    }
+  }
+}

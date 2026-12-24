@@ -125,6 +125,7 @@ class FotosIntegrationTest {
 
         String clave = jdbc.queryForObject("SELECT clave FROM foto_prenda WHERE prenda_id = ?", String.class, prendaId);
         assertThat(fotosProperties.carpeta().resolve(clave + ".jpg")).exists();
+        assertThat(fotosProperties.carpeta().resolve(clave + "-med.jpg")).exists();
         assertThat(fotosProperties.carpeta().resolve(clave + "-min.jpg")).exists();
     }
 
@@ -210,6 +211,7 @@ class FotosIntegrationTest {
                 .andExpect(status().isNoContent());
 
         assertThat(archivo(urlGrande)).doesNotExist();
+        assertThat(archivo(urlGrande.replace(".jpg", "-med.jpg"))).doesNotExist();
         assertThat(archivo(urlGrande.replace(".jpg", "-min.jpg"))).doesNotExist();
         mockMvc.perform(get(urlGrande)).andExpect(status().isNotFound());
     }

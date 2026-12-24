@@ -1,145 +1,131 @@
-<section class="flex flex-col gap-4 pt-2">
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <div>
-      <h2 class="font-serif text-3xl font-medium text-tinta">Prendas</h2>
-      @if (estado() === 'listo') {
-        <p class="text-sm text-tinta-suave" role="status">
-          {{ total() === 1 ? '1 prenda' : total() + ' prendas' }}
-        </p>
-      }
-    </div>
-    <a appBoton routerLink="/admin/prendas/nueva">Nueva prenda</a>
-  </div>
+<div class="flex items-center justify-between gap-3 px-3 pt-1.5 pb-3">
+  <h1 appTitulo>Prendas</h1>
+  <a appBoton routerLink="/admin/prendas/nueva" [state]="desdeLaLista" class="shrink-0">
+    Nueva prenda
+  </a>
+</div>
 
-  <!-- Buscador y filtros: siempre en una columna (el panel mide como mucho max-w-2xl) -->
-  <div class="flex flex-col gap-2">
-    <input
-      appEntrada
-      type="search"
-      enterkeyhint="search"
-      autocomplete="off"
-      aria-label="Buscar por nombre"
-      placeholder="Buscar por nombre"
-      [value]="texto()"
-      (input)="escribir($event)"
-    />
-    @if (categorias().length > 0) {
-      <select appEntrada aria-label="Categoría" (change)="elegirCategoria($event)">
-        <option value="">Todas las categorías</option>
-        @for (categoria of categorias(); track categoria.id) {
-          <option [value]="categoria.id">{{ categoria.nombre }}</option>
+<label
+  class="mx-3 mb-1.5 flex h-11.5 items-center gap-2 rounded-full border border-tinta pr-4 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-marca"
+>
+  <input
+    type="search"
+    enterkeyhint="search"
+    autocomplete="off"
+    aria-label="Buscar por nombre"
+    placeholder="Buscar por nombre"
+    class="h-full min-w-0 flex-1 rounded-l-full bg-transparent pl-4 outline-none placeholder:text-tinta-tenue"
+    [value]="texto()"
+    (input)="escribir($event)"
+  />
+  <app-icono nombre="buscar" [tamanio]="20" />
+</label>
+
+@if (categorias().length > 0) {
+  <div role="group" aria-label="Categoría" [appFilaDePestanas]="filtros().categoriaId">
+    <button
+      appPestana
+      type="button"
+      [seleccionada]="filtros().categoriaId === null"
+      (click)="cambiar({ categoriaId: null })"
+    >
+      Todo
+    </button>
+    @for (categoria of categorias(); track categoria.id) {
+      <button
+        appPestana
+        type="button"
+        [seleccionada]="filtros().categoriaId === categoria.id"
+        (click)="cambiar({ categoriaId: categoria.id })"
+      >
+        {{ categoria.nombre }}
+      </button>
+    }
+  </div>
+}
+
+<div class="flex flex-wrap items-center justify-between gap-2 px-3 py-3.5">
+  <div role="group" aria-label="Estado" class="flex gap-2">
+    @for (opcion of estados; track opcion.nombre) {
+      <button
+        appChip
+        type="button"
+        [seleccionado]="filtros().activa === opcion.valor"
+        (click)="cambiar({ activa: opcion.valor })"
+      >
+        {{ opcion.nombre }}
+      </button>
+    }
+  </div>
+  <p role="status" class="text-[0.9375rem] whitespace-nowrap text-tinta-suave">
+    @if (estado() === 'listo') {
+      {{ total() === 1 ? '1 prenda' : total() + ' prendas' }}
+    }
+  </p>
+</div>
+
+@switch (estado()) {
+  @case ('cargando') {
+    <p class="px-3 py-8 text-center text-[1.0625rem] text-tinta-suave" role="status">Cargando…</p>
+  }
+  @case ('error') {
+    <app-fallo (reintentar)="reintentar()">
+      No pudimos cargar las prendas. Revisá la conexión y probá de nuevo.
+    </app-fallo>
+  }
+  @case ('listo') {
+    @if (tarjetas().length === 0) {
+      <p class="px-3 py-8 text-center text-[1.0625rem] text-tinta-suave">
+        @if (hayFiltros()) {
+          No encontramos prendas con esos filtros.
+        } @else {
+          Todavía no cargaste prendas. Tocá "Nueva prenda" para empezar.
         }
-      </select>
+      </p>
     }
-    <!-- Estado: chips, un toque y se ve cuál está puesto -->
-    <div role="group" aria-label="Estado" class="flex gap-2">
-      <button
-        appChip
-        type="button"
-        [seleccionado]="activa() === null"
-        (click)="filtrarActiva(null)"
-      >
-        Todas
-      </button>
-      <button
-        appChip
-        type="button"
-        [seleccionado]="activa() === true"
-        (click)="filtrarActiva(true)"
-      >
-        Activas
-      </button>
-      <button
-        appChip
-        type="button"
-        [seleccionado]="activa() === false"
-        (click)="filtrarActiva(false)"
-      >
-        Inactivas
-      </button>
-    </div>
-  </div>
 
-  @switch (estado()) {
-    @case ('cargando') {
-      <p class="py-6 text-center text-tinta-suave" role="status">Cargando…</p>
-    }
-    @case ('error') {
-      <div
-        role="alert"
-        class="flex flex-col gap-3 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
-      >
-        <p>No pudimos cargar las prendas. Revisá la conexión y probá de nuevo.</p>
-        <button appBoton variante="peligro" type="button" (click)="reintentar()" class="self-start">
-          Reintentar
-        </button>
-      </div>
-    }
-    @case ('listo') {
-      @if (tarjetas().length === 0) {
-        <p class="py-6 text-center text-tinta-suave">
-          @if (hayFiltros()) {
-            No encontramos prendas con esos filtros.
-          } @else {
-            Todavía no cargaste prendas. Tocá "Nueva prenda" para empezar.
-          }
-        </p>
-      }
-
-      <!-- Tarjetas: una columna en el celular, dos desde sm (constitution §7: nada de tablas anchas) -->
-      <ul class="grid gap-3 sm:grid-cols-2">
-        @for (prenda of tarjetas(); track prenda.id) {
-          <li>
-            <a
-              [routerLink]="['/admin/prendas', prenda.id]"
-              class="flex gap-3 rounded-lg border border-borde bg-superficie p-3 active:bg-marca-suave"
-            >
-              @if (prenda.portadaUrl) {
-                <!-- width y height fijos: la página no salta mientras carga la foto -->
-                <img
-                  [src]="prenda.portadaUrl"
-                  alt=""
-                  width="80"
-                  height="80"
-                  loading="lazy"
-                  class="size-20 shrink-0 rounded-md bg-fondo object-cover"
-                />
-              } @else {
-                <div
-                  class="flex size-20 shrink-0 items-center justify-center rounded-md bg-fondo text-xs text-tinta-tenue"
-                >
-                  Sin foto
-                </div>
+    <ul class="flex flex-col gap-1.5 pb-8">
+      @for (prenda of tarjetas(); track prenda.id) {
+        <li>
+          <a
+            [routerLink]="['/admin/prendas', prenda.id]"
+            [state]="desdeLaLista"
+            class="flex items-center gap-3.5 pr-3 active:bg-borde/50"
+          >
+            <app-miniatura
+              [url]="prenda.portadaUrl"
+              tamanio="grande"
+              [class.opacity-55]="!prenda.activa"
+            />
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="text-[1.0625rem] leading-5.5 wrap-break-word">{{ prenda.nombre }}</span>
+              <span class="text-[1.0625rem] font-semibold">{{
+                formatearPrecio(prenda.precio)
+              }}</span>
+              <span
+                class="pt-1.5 text-[0.9375rem] leading-5"
+                [class]="prenda.stockTotal === 0 ? 'font-medium text-marca' : 'text-tinta-suave'"
+              >
+                {{ prenda.stockTotal === 0 ? 'Sin stock' : prenda.stockTotal + ' en stock' }}
+              </span>
+              @if (!prenda.activa) {
+                <span class="text-[0.9375rem] leading-5 text-tinta-suave">
+                  Inactiva, no se ve en el catálogo
+                </span>
               }
-              <div class="flex min-w-0 flex-1 flex-col gap-1">
-                <p class="truncate font-medium text-tinta">{{ prenda.nombre }}</p>
-                <p class="text-sm text-tinta-suave">
-                  {{ prenda.categoria }} · {{ formatearPrecio(prenda.precio) }}
-                </p>
-                <div class="mt-auto flex flex-wrap items-center gap-2 text-sm">
-                  @if (prenda.activa) {
-                    <span class="rounded-full bg-marca-suave px-2 py-0.5 font-medium text-marca"
-                      >Activa</span
-                    >
-                  } @else {
-                    <span class="rounded-full border border-borde px-2 py-0.5 text-tinta-tenue"
-                      >Inactiva</span
-                    >
-                  }
-                  <span
-                    [class.text-error]="prenda.stockTotal === 0"
-                    [class.text-tinta-suave]="prenda.stockTotal > 0"
-                  >
-                    Stock: {{ prenda.stockTotal }}
-                  </span>
-                </div>
-              </div>
-            </a>
-          </li>
-        }
-      </ul>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
 
-      @if (!ultima()) {
+    @if (!ultima()) {
+      <div class="px-3 pb-8">
+        @if (errorMas()) {
+          <p role="alert" class="pb-3 text-center text-error">
+            No pudimos cargar más prendas. Probá de nuevo.
+          </p>
+        }
         <button
           appBoton
           variante="secundario"
@@ -150,12 +136,7 @@
         >
           {{ cargandoMas() ? 'Cargando…' : 'Ver más' }}
         </button>
-      }
-      @if (errorMas()) {
-        <p role="alert" class="text-sm text-error">
-          No pudimos cargar más prendas. Probá de nuevo.
-        </p>
-      }
+      </div>
     }
   }
-</section>
+}

@@ -20,7 +20,6 @@ import com.blest.catalogo.foto.FotoUrls;
 import com.blest.catalogo.repository.CategoriaRepository;
 import com.blest.catalogo.repository.ColorRepository;
 import com.blest.catalogo.repository.PrendaRepository;
-import com.blest.catalogo.repository.PrendaRepository.PortadaDePrenda;
 import com.blest.catalogo.repository.PrendaRepository.StockDePrenda;
 import com.blest.catalogo.repository.TalleRepository;
 import com.blest.shared.PaginaResponse;
@@ -44,6 +43,9 @@ public class CatalogoService {
     /** Fijo (RN-7): un endpoint sin login no deja pedir páginas más grandes. */
     public static final int TAMANIO_PAGINA = 12;
 
+    /** Cuántas prendas lleva "Recién llegadas" en el inicio (CA-11 del rediseño visual). */
+    static final int RECIEN_LLEGADAS = 5;
+
     private final PrendaRepository prendaRepository;
     private final CategoriaRepository categoriaRepository;
     private final TalleRepository talleRepository;
@@ -55,6 +57,17 @@ public class CatalogoService {
         this.categoriaRepository = categoriaRepository;
         this.talleRepository = talleRepository;
         this.colorRepository = colorRepository;
+    }
+
+    /** La pantalla de inicio (HU-2 del rediseño visual): las categorías con su foto y las prendas más nuevas. */
+    @Transactional(readOnly = true)
+    public InicioPublico inicio() {
+        List<InicioPublico.CategoriaConFoto> categorias = categoriaRepository.listarConFoto().stream()
+                .map(c -> new InicioPublico.CategoriaConFoto(c.getId(), c.getNombre(), urlMediana(c.getClave())))
+                .toList();
+        Specification<Prenda> spec = CatalogoSpecs.activas().and(CatalogoSpecs.ordenar(Orden.NUEVAS));
+        return new InicioPublico(categorias, aTarjetas(prendaRepository
+                .findAll(spec, PageRequest.of(0, RECIEN_LLEGADAS))).getContent());
     }
 
     /** Las opciones de filtro que devuelven algo (CA-6, CA-7, RN-5). Son 3 consultas chicas. */
@@ -86,21 +99,26 @@ public class CatalogoService {
         Pageable pageable = PageRequest.of(Math.max(pagina, 0), TAMANIO_PAGINA);
         Specification<Prenda> spec = CatalogoSpecs.filtrar(texto, categoriaId, talleIds, colorIds)
                 .and(CatalogoSpecs.ordenar(orden == null ? Orden.NUEVAS : orden));
-        Page<Prenda> prendas = prendaRepository.findAll(spec, pageable);
+        return PaginaResponse.de(aTarjetas(prendaRepository.findAll(spec, pageable)));
+    }
 
+    /** Suma a cada prenda de la página su portada y si tiene stock, con 2 consultas para todas. */
+    private Page<PrendaPublicaTarjeta> aTarjetas(Page<Prenda> prendas) {
         List<Long> ids = prendas.map(Prenda::getId).getContent();
         Map<Long, Long> stock = ids.isEmpty() ? Map.of() : prendaRepository.sumarStock(ids).stream()
                 .collect(Collectors.toMap(StockDePrenda::getPrendaId, StockDePrenda::getStock));
-        Map<Long, String> portadas = ids.isEmpty() ? Map.of() : prendaRepository.buscarPortadas(ids).stream()
-                .collect(Collectors.toMap(PortadaDePrenda::getPrendaId, PortadaDePrenda::getClave,
-                        (primera, otra) -> primera));
+        Map<Long, String> portadas = prendaRepository.clavesDePortada(ids);
 
-        return PaginaResponse.de(prendas.map(p -> new PrendaPublicaTarjeta(
+        return prendas.map(p -> new PrendaPublicaTarjeta(
                 p.getId(),
                 p.getNombre(),
                 p.getPrecio(),
-                portadas.containsKey(p.getId()) ? FotoUrls.urlMiniatura(portadas.get(p.getId())) : null,
-                stock.getOrDefault(p.getId(), 0L) == 0)));
+                urlMediana(portadas.get(p.getId())),
+                stock.getOrDefault(p.getId(), 0L) == 0));
+    }
+
+    private static String urlMediana(String clave) {
+        return clave == null ? null : FotoUrls.urlMediana(clave);
     }
 
     /**
@@ -123,7 +141,7 @@ public class CatalogoService {
                 .toList();
 
         return new PrendaPublicaDetalle(prenda.getId(), prenda.getNombre(), prenda.getDescripcion(),
-                prenda.getCategoria().getNombre(), prenda.getPrecio(), fotos, variantes,
+                prenda.getCategoria().getId(), prenda.getCategoria().getNombre(), prenda.getPrecio(), fotos, variantes,
                 variantes.stream().noneMatch(VariantePublica::disponible));
     }
 

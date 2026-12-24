@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -121,5 +122,12 @@ public class Venta {
     /** De solo lectura: para agregar líneas, usar {@link #agregarDetalle}. */
     public Set<DetalleVenta> getDetalles() {
         return Collections.unmodifiableSet(detalles);
+    }
+
+    /** Las prendas de la venta, sin repetir: dos líneas pueden ser de la misma prenda. */
+    public Set<Long> idsDePrendas() {
+        return detalles.stream()
+                .map(detalle -> detalle.getVariante().getPrenda().getId())
+                .collect(Collectors.toSet());
     }
 }

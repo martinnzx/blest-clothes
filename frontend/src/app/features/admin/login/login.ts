@@ -10,6 +10,7 @@ import { Auth } from '../../../core/auth/auth';
 import { Boton } from '../../../shared/ui/boton';
 import { Campo } from '../../../shared/ui/campo';
 import { Entrada } from '../../../shared/ui/entrada';
+import { Logo } from '../../../shared/ui/logo';
 
 type NombreCampo = 'email' | 'password';
 
@@ -18,7 +19,7 @@ type NombreCampo = 'email' | 'password';
  */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, Boton, Campo, Entrada],
+  imports: [ReactiveFormsModule, Boton, Campo, Entrada, Logo],
   templateUrl: './login.html',
 })
 export class Login implements OnDestroy {

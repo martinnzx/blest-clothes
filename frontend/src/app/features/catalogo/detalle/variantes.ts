@@ -69,9 +69,9 @@ export function avisoDe(
   );
   switch (elegida?.aviso) {
     case 'ULTIMA_UNIDAD':
-      return '¡Última unidad!';
+      return 'Última unidad en este talle y color';
     case 'ULTIMAS_UNIDADES':
-      return '¡Últimas unidades!';
+      return 'Últimas unidades en este talle y color';
     default:
       return null;
   }

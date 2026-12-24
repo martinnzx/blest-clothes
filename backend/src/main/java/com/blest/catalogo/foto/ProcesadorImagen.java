@@ -26,8 +26,9 @@ import org.springframework.stereotype.Component;
 import com.blest.shared.DatosInvalidosException;
 
 /**
- * Convierte la foto que sube la dueña en las dos versiones que se guardan (CA-22):
- * una grande de hasta 1600 px y una miniatura de hasta 400 px, las dos en JPEG comprimido.
+ * Convierte la foto que sube la dueña en las tres versiones que se guardan (CA-22 de la 002), en JPEG comprimido:
+ * una grande de hasta 1600 px, para la pantalla de la prenda; una mediana de hasta 800, para el catálogo (CA-5 del
+ * rediseño visual); y una miniatura de hasta 400, para el panel.
  *
  * El backend no confía en lo que llega (CA-18): no mira la extensión ni el Content-Type, que los puede
  * poner cualquiera, sino los bytes del archivo. Solo usa la librería que trae Java (ImageIO).
@@ -36,6 +37,7 @@ import com.blest.shared.DatosInvalidosException;
 public class ProcesadorImagen {
 
     static final int LADO_GRANDE = 1600;
+    static final int LADO_MEDIANA = 800;
     static final int LADO_MINIATURA = 400;
     static final float CALIDAD_JPEG = 0.8f;
 
@@ -50,14 +52,15 @@ public class ProcesadorImagen {
 
     private static final Set<String> FORMATOS_ACEPTADOS = Set.of("jpeg", "png");
 
-    /** Las dos versiones listas para guardar. */
-    public record ImagenProcesada(byte[] grande, byte[] miniatura) {
+    /** Las tres versiones listas para guardar. */
+    public record ImagenProcesada(byte[] grande, byte[] mediana, byte[] miniatura) {
     }
 
     public ImagenProcesada procesar(byte[] original) {
         BufferedImage imagen = leer(original);
         return new ImagenProcesada(
                 aJpeg(achicar(imagen, LADO_GRANDE)),
+                aJpeg(achicar(imagen, LADO_MEDIANA)),
                 aJpeg(achicar(imagen, LADO_MINIATURA)));
     }
 

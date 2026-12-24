@@ -44,8 +44,8 @@ describe('Elegir talle y color', () => {
   });
 
   it('avisa con talle y color elegidos: "Última unidad" con 1, "Últimas unidades" con 2', () => {
-    expect(avisoDe(variantes, 2, 21)).toBe('¡Última unidad!'); // M blanco
-    expect(avisoDe(variantes, 3, 20)).toBe('¡Últimas unidades!'); // L negro
+    expect(avisoDe(variantes, 2, 21)).toBe('Última unidad en este talle y color'); // M blanco
+    expect(avisoDe(variantes, 3, 20)).toBe('Últimas unidades en este talle y color'); // L negro
     expect(avisoDe(variantes, 2, 20)).toBeNull(); // M negro: agotado, no hay nada que avisar
     expect(avisoDe(variantes, 2, null)).toBeNull();
     expect(avisoDe(variantes, null, 21)).toBeNull();

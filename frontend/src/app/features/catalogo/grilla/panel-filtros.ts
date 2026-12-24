@@ -1,87 +1,58 @@
-import { Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
+import { Component, input, output, signal, viewChild } from '@angular/core';
 
 import { Boton } from '../../../shared/ui/boton';
-import { Chip } from '../../../shared/ui/chip';
+import { Hoja } from '../../../shared/ui/hoja';
 import { ColorOpcion, Opcion } from '../catalogo-api';
-import { CirculoColor } from '../circulo-color';
+import { EleccionFiltros, OpcionesFiltro, Toque, alternar } from './opciones-filtro';
 
-/** Lo que devuelve el panel al tocar "Aplicar". */
-export interface EleccionFiltros {
-  talleIds: number[];
-  colorIds: number[];
-}
+const NADA: EleccionFiltros = { talleIds: [], colorIds: [] };
 
 /**
- * El panel de talles y colores (CA-7, CA-8): sube desde abajo, al alcance del pulgar.
+ * El panel de talles y colores del celular (CA-7 y CA-8 de la 003), en una hoja que sube desde abajo.
  *
- * Es un <dialog> nativo abierto con showModal(): el navegador ya pone el fondo oscuro (::backdrop),
- * deja el foco adentro mientras está abierto, lo cierra con Escape y devuelve el foco al botón que
- * lo abrió. Sin librerías.
- *
- * Lo que se toca adentro es un borrador: recién "Aplicar" lo manda a la grilla (y a la URL). Cerrar
- * con ✕ o Escape lo descarta.
+ * Lo que se toca adentro es un borrador: recién "Ver prendas" lo manda a la grilla (y a la URL).
+ * "Cerrar", Escape o tocar afuera lo descartan.
  */
 @Component({
   selector: 'app-panel-filtros',
-  imports: [Boton, Chip, CirculoColor],
+  imports: [Boton, Hoja, OpcionesFiltro],
   template: `
-    <dialog
-      #dialogo
-      aria-labelledby="titulo-filtros"
-      class="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-2xl bg-superficie text-tinta backdrop:bg-tinta/50 sm:m-auto sm:max-w-md sm:rounded-2xl"
-    >
-      <div class="flex flex-col gap-5 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <app-hoja titulo="titulo-filtros">
+      <div class="flex flex-col gap-6">
         <div class="flex items-center justify-between">
-          <h2 id="titulo-filtros" class="font-serif text-2xl font-medium">Filtros</h2>
-          <button appBoton variante="icono" type="button" aria-label="Cerrar" (click)="cerrar()">
-            ✕
+          <h2 id="titulo-filtros" class="font-serif text-[2.125rem] leading-10 font-medium italic">
+            Filtros
+          </h2>
+          <button appBoton variante="texto" type="button" class="-mr-3" (click)="cerrar()">
+            Cerrar
           </button>
         </div>
 
-        @if (talles().length > 0) {
-          <fieldset class="flex flex-col gap-2">
-            <legend class="mb-2 text-sm font-medium text-tinta-suave">Talle</legend>
-            <div class="flex flex-wrap gap-2">
-              @for (talle of talles(); track talle.id) {
-                <button
-                  appChip
-                  type="button"
-                  [seleccionado]="borradorTalles().includes(talle.id)"
-                  (click)="alternarTalle(talle.id)"
-                >
-                  {{ talle.nombre }}
-                </button>
-              }
-            </div>
-          </fieldset>
-        }
+        <app-opciones-filtro
+          [talles]="talles()"
+          [colores]="colores()"
+          [talleIds]="borrador().talleIds"
+          [colorIds]="borrador().colorIds"
+          (tocado)="tocar($event)"
+        />
 
-        @if (colores().length > 0) {
-          <fieldset class="flex flex-col gap-2">
-            <legend class="mb-2 text-sm font-medium text-tinta-suave">Color</legend>
-            <div class="flex flex-wrap gap-2">
-              @for (color of colores(); track color.id) {
-                <button
-                  appCirculoColor
-                  type="button"
-                  [nombre]="color.nombre"
-                  [muestra]="color.muestra"
-                  [seleccionado]="borradorColores().includes(color.id)"
-                  (click)="alternarColor(color.id)"
-                ></button>
-              }
-            </div>
-          </fieldset>
-        }
-
-        <div class="flex gap-2">
-          <button appBoton variante="secundario" type="button" class="flex-1" (click)="limpiar()">
+        <div class="flex gap-2.5">
+          <button
+            appBoton
+            variante="secundario"
+            ancho="completo"
+            type="button"
+            class="flex-1"
+            (click)="limpiar()"
+          >
             Limpiar
           </button>
-          <button appBoton type="button" class="flex-1" (click)="confirmar()">Aplicar</button>
+          <button appBoton ancho="completo" type="button" class="flex-2" (click)="confirmar()">
+            Ver prendas
+          </button>
         </div>
       </div>
-    </dialog>
+    </app-hoja>
   `,
 })
 export class PanelFiltros {
@@ -92,40 +63,29 @@ export class PanelFiltros {
   readonly colorIds = input.required<number[]>();
   readonly aplicar = output<EleccionFiltros>();
 
-  private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
-  protected readonly borradorTalles = signal<number[]>([]);
-  protected readonly borradorColores = signal<number[]>([]);
+  private readonly hoja = viewChild.required(Hoja);
+  protected readonly borrador = signal<EleccionFiltros>(NADA);
 
   /** Abre el panel con lo que ya está aplicado. */
   abrir(): void {
-    this.borradorTalles.set([...this.talleIds()]);
-    this.borradorColores.set([...this.colorIds()]);
-    this.dialogo().nativeElement.showModal();
+    this.borrador.set({ talleIds: this.talleIds(), colorIds: this.colorIds() });
+    this.hoja().abrir();
   }
 
   protected cerrar(): void {
-    this.dialogo().nativeElement.close();
+    this.hoja().cerrar();
   }
 
-  protected alternarTalle(id: number): void {
-    this.borradorTalles.update((ids) => alternar(ids, id));
-  }
-
-  protected alternarColor(id: number): void {
-    this.borradorColores.update((ids) => alternar(ids, id));
+  protected tocar(toque: Toque): void {
+    this.borrador.update((borrador) => alternar(borrador, toque));
   }
 
   protected limpiar(): void {
-    this.borradorTalles.set([]);
-    this.borradorColores.set([]);
+    this.borrador.set(NADA);
   }
 
   protected confirmar(): void {
-    this.aplicar.emit({ talleIds: this.borradorTalles(), colorIds: this.borradorColores() });
+    this.aplicar.emit(this.borrador());
     this.cerrar();
   }
-}
-
-function alternar(ids: number[], id: number): number[] {
-  return ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
 }

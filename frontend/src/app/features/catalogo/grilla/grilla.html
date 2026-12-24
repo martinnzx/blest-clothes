@@ -1,142 +1,217 @@
-<section class="flex flex-col gap-4">
-  <h2 class="font-serif text-3xl font-medium text-tinta italic">Nuestras prendas</h2>
-
-  <!-- Chips de categoría que se deslizan de costado (CA-6). -mx-4 px-4: el deslizado llega al borde de la pantalla -->
-  @if (disponibles().categorias.length > 0) {
-    <div
-      role="group"
-      aria-label="Categoría"
-      class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
+<!--
+  Desde lg son dos columnas (CA-30): arriba el título con el orden, a la izquierda los filtros y a la derecha las
+  prendas. En el celular, los tres bloques van uno debajo del otro, en este mismo orden.
+-->
+<section
+  class="pb-8 lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:pb-18"
+>
+  <div class="lg:row-start-2 lg:flex lg:flex-col lg:gap-8 lg:pr-5 lg:pl-10">
+    <label
+      class="mx-3 mb-3 flex h-11.5 items-center gap-2 rounded-full border border-tinta pr-4 lg:mx-0 lg:mb-0 lg:gap-0 lg:pr-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-marca"
     >
-      <button
-        appChip
-        type="button"
-        [seleccionado]="filtros().categoriaId === null"
-        (click)="elegirCategoria(null)"
-      >
-        Todo
-      </button>
-      @for (categoria of disponibles().categorias; track categoria.id) {
-        <button
-          appChip
-          type="button"
-          [seleccionado]="filtros().categoriaId === categoria.id"
-          (click)="elegirCategoria(categoria.id)"
+      <input
+        #campo
+        type="search"
+        enterkeyhint="search"
+        autocomplete="off"
+        aria-label="Buscar prendas"
+        placeholder="¿Qué estás buscando?"
+        class="h-full min-w-0 flex-1 rounded-l-full bg-transparent pl-4 lg:pl-3 outline-none placeholder:text-tinta-tenue"
+        [value]="texto()"
+        (input)="escribir($event)"
+      />
+      <app-icono nombre="buscar" [tamanio]="20" />
+    </label>
+
+    <!-- Las categorías se deslizan de costado (CA-6 de la 003). relative: para medir dónde está la elegida -->
+    @if (disponibles().categorias.length > 0) {
+      <div>
+        <h2 class="hidden pb-1 text-[1.0625rem] font-semibold lg:block">Categoría</h2>
+        <div
+          #pestanas
+          role="group"
+          aria-label="Categoría"
+          class="relative flex gap-5.5 overflow-x-auto scroll-smooth border-b border-borde px-3 [scrollbar-width:none] lg:flex-col lg:items-start lg:gap-0 lg:border-0 lg:px-0"
         >
-          {{ categoria.nombre }}
-        </button>
-      }
-    </div>
-  }
-
-  <!-- Buscador y orden: una columna en el celular, una fila desde sm -->
-  <div class="flex flex-col gap-2 sm:flex-row">
-    <input
-      appEntrada
-      type="search"
-      enterkeyhint="search"
-      autocomplete="off"
-      aria-label="Buscar por nombre"
-      placeholder="Buscar por nombre"
-      class="sm:flex-1"
-      [value]="texto()"
-      (input)="escribir($event)"
-    />
-    <div class="flex gap-2">
-      <select appEntrada aria-label="Ordenar" class="flex-1 sm:w-48" (change)="ordenar($event)">
-        @for (orden of ordenes; track orden.valor) {
-          <option [value]="orden.valor" [selected]="filtros().orden === orden.valor">
-            {{ orden.nombre }}
-          </option>
-        }
-      </select>
-      @if (hayPanel()) {
-        <button appBoton variante="secundario" type="button" (click)="panel.abrir()">
-          Filtros{{ cantidadDeFiltros() > 0 ? ' (' + cantidadDeFiltros() + ')' : '' }}
-        </button>
-      }
-    </div>
-  </div>
-
-  @if (hayFiltros()) {
-    <button appBoton variante="texto" type="button" class="self-start" (click)="limpiar()">
-      Limpiar filtros
-    </button>
-  }
-
-  <app-panel-filtros
-    #panel
-    [talles]="disponibles().talles"
-    [colores]="disponibles().colores"
-    [talleIds]="filtros().talleIds"
-    [colorIds]="filtros().colorIds"
-    (aplicar)="cambiar($event)"
-  />
-
-  @switch (estado()) {
-    @case ('cargando') {
-      <!-- Tarjetas grises con la forma de las de verdad: la grilla no salta al cargar (CA-27) -->
-      <ul class="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 lg:grid-cols-4" aria-hidden="true">
-        @for (i of esqueletos; track i) {
-          <li class="flex animate-pulse flex-col gap-2">
-            <div class="aspect-[3/4] w-full rounded-lg bg-marca-suave"></div>
-            <div class="h-4 w-3/4 rounded bg-borde"></div>
-            <div class="h-4 w-1/3 rounded bg-borde"></div>
-          </li>
-        }
-      </ul>
-      <p class="sr-only" role="status">Cargando prendas…</p>
+          <button
+            appPestana
+            [enColumna]="true"
+            type="button"
+            [seleccionada]="filtros().categoriaId === null"
+            (click)="elegirCategoria(null)"
+          >
+            Todo
+          </button>
+          @for (categoria of disponibles().categorias; track categoria.id) {
+            <button
+              appPestana
+              [enColumna]="true"
+              type="button"
+              [seleccionada]="filtros().categoriaId === categoria.id"
+              (click)="elegirCategoria(categoria.id)"
+            >
+              {{ categoria.nombre }}
+            </button>
+          }
+        </div>
+      </div>
     }
-    @case ('error') {
-      <div
-        role="alert"
-        class="flex flex-col gap-3 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
-      >
-        <p>No pudimos cargar las prendas. Revisá la conexión y probá de nuevo.</p>
-        <button appBoton variante="peligro" type="button" (click)="reintentar()" class="self-start">
-          Reintentar
+
+    @if (hayPanel()) {
+      <!-- Se aplican al instante (CA-30). En el celular están en la hoja de "Filtrar" -->
+      <app-opciones-filtro
+        class="max-lg:hidden"
+        [enColumna]="true"
+        [talles]="disponibles().talles"
+        [colores]="disponibles().colores"
+        [talleIds]="filtros().talleIds"
+        [colorIds]="filtros().colorIds"
+        (tocado)="cambiar(alternar(filtros(), $event))"
+      />
+    }
+    @if (hayFiltros()) {
+      <div class="hidden lg:block">
+        <button appBoton variante="secundario" type="button" class="w-full" (click)="limpiar()">
+          Limpiar filtros
         </button>
       </div>
     }
-    @case ('listo') {
-      @if (tarjetas().length === 0) {
-        @if (hayFiltros()) {
-          <!-- Nunca una pantalla vacía: el mensaje y la salida (CA-11) -->
-          <div class="flex flex-col items-center gap-3 py-8 text-center">
-            <p class="text-tinta-suave">No encontramos prendas con estos filtros.</p>
-            <button appBoton variante="secundario" type="button" (click)="limpiar()">
-              Limpiar filtros
-            </button>
-          </div>
-        } @else {
-          <p class="py-6 text-center text-tinta-suave">Todavía no hay prendas para mostrar.</p>
-        }
-      }
+  </div>
 
-      <!-- 2 columnas desde el celular (excepción de la constitution §7), más en pantallas grandes -->
-      <ul class="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 lg:grid-cols-4">
-        @for (prenda of tarjetas(); track prenda.id) {
-          <li><app-tarjeta [prenda]="prenda" /></li>
-        }
-      </ul>
-
-      @if (!ultima()) {
-        <button
-          appBoton
-          variante="secundario"
-          ancho="completo"
-          type="button"
-          (click)="verMas()"
-          [disabled]="cargandoMas()"
+  <div
+    class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 pt-4.5 pb-4 lg:col-span-2 lg:row-start-1 lg:px-10 lg:pt-5 lg:pb-7"
+  >
+    <h1
+      class="font-serif text-[clamp(1.75rem,20vw-2.75rem,2.125rem)] leading-11 font-medium italic lg:text-[3.5rem] lg:leading-16"
+    >
+      Catálogo
+    </h1>
+    <div class="flex gap-1.5 lg:items-center lg:gap-6">
+      <!-- En el celular solo lo lee el lector de pantalla -->
+      <p role="status" class="sr-only text-tinta-suave lg:not-sr-only">{{ cuantas() }}</p>
+      <!-- El select nativo, invisible, ocupa todo el botón: al tocarlo se abre la lista del celular -->
+      <label
+        class="relative flex h-11 items-center gap-1.5 rounded-full border border-borde-fuerte px-2.5 text-[0.9375rem] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-marca lg:gap-2.5 lg:border-0 lg:px-0 lg:text-base lg:has-focus-visible:outline-0"
+      >
+        Ordenar
+        <app-icono nombre="abajo" [tamanio]="16" class="lg:hidden" />
+        <select
+          class="absolute inset-0 w-full cursor-pointer opacity-0 lg:static lg:h-11 lg:w-auto lg:rounded-full lg:border lg:border-borde-fuerte lg:bg-fondo lg:px-3.5 lg:opacity-100"
+          (change)="ordenar($event)"
         >
-          {{ cargandoMas() ? 'Cargando…' : 'Ver más' }}
+          @for (orden of ordenes; track orden.valor) {
+            <option [value]="orden.valor" [selected]="filtros().orden === orden.valor">
+              {{ orden.nombre }}
+            </option>
+          }
+        </select>
+      </label>
+      @if (hayPanel()) {
+        <button
+          type="button"
+          class="flex h-11 items-center gap-1.5 rounded-full border border-borde-fuerte px-2.5 text-[0.9375rem] active:bg-borde/50 lg:hidden"
+          (click)="panel.abrir()"
+        >
+          Filtrar{{ cantidadDeFiltros() > 0 ? ' (' + cantidadDeFiltros() + ')' : '' }}
+          <app-icono nombre="filtros" [tamanio]="18" />
         </button>
       }
-      @if (errorMas()) {
-        <p role="alert" class="text-sm text-error">
-          No pudimos cargar más prendas. Probá de nuevo.
-        </p>
+    </div>
+    @if (hayFiltros() && !sinResultados()) {
+      <div class="-mb-3 w-full lg:hidden">
+        <button appBoton variante="texto" type="button" class="-ml-3" (click)="limpiar()">
+          Limpiar filtros
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="lg:col-start-2 lg:row-start-2">
+    <app-panel-filtros
+      #panel
+      [talles]="disponibles().talles"
+      [colores]="disponibles().colores"
+      [talleIds]="filtros().talleIds"
+      [colorIds]="filtros().colorIds"
+      (aplicar)="cambiar($event)"
+    />
+
+    @switch (estado()) {
+      @case ('cargando') {
+        <!-- Tarjetas grises con la forma de las de verdad: la grilla no salta al cargar (CA-27 de la 003) -->
+        <ul
+          class="grid grid-cols-2 gap-x-1.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4"
+          aria-hidden="true"
+        >
+          @for (i of esqueletos; track i) {
+            <li class="animate-pulse">
+              <div class="aspect-3/4 w-full bg-borde/60"></div>
+              <div class="flex flex-col gap-2 px-3 pt-3 pb-7.5">
+                <div class="h-4 w-3/4 rounded bg-borde"></div>
+                <div class="h-4 w-1/3 rounded bg-borde"></div>
+              </div>
+            </li>
+          }
+        </ul>
+        <p class="sr-only" role="status">Cargando prendas…</p>
+      }
+      @case ('error') {
+        <div role="alert" class="flex flex-col items-center gap-4 px-4 py-12 text-center">
+          <p class="text-lg text-tinta-suave">
+            No pudimos cargar las prendas. Revisá la conexión y probá de nuevo.
+          </p>
+          <button appBoton variante="secundario" type="button" (click)="reintentar()">
+            Reintentar
+          </button>
+        </div>
+      }
+      @case ('listo') {
+        @if (sinResultados()) {
+          @if (hayFiltros()) {
+            <!-- Nunca una pantalla vacía: el mensaje y la salida (CA-11 de la 003) -->
+            <div class="flex flex-col items-center gap-4 px-4 py-12 text-center">
+              <p class="text-lg text-tinta-suave">No encontramos prendas con estos filtros.</p>
+              <button appBoton variante="secundario" type="button" (click)="limpiar()">
+                Limpiar filtros
+              </button>
+            </div>
+          } @else {
+            <p class="px-4 py-12 text-center text-lg text-tinta-suave">
+              Todavía no hay prendas para mostrar.
+            </p>
+          }
+        }
+
+        <!-- 2 columnas desde el celular (excepción de la constitution §7), más en pantallas grandes (CA-31) -->
+        <ul
+          class="grid grid-cols-2 gap-x-1.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4"
+        >
+          @for (prenda of tarjetas(); track prenda.id) {
+            <li><app-tarjeta [prenda]="prenda" /></li>
+          }
+        </ul>
+
+        @if (errorMas()) {
+          <p role="alert" class="px-3 pb-3 text-center text-error">
+            No pudimos cargar más prendas. Probá de nuevo.
+          </p>
+        }
+        @if (!ultima()) {
+          <div class="px-3 pt-1 pb-3 lg:flex lg:justify-center">
+            <button
+              appBoton
+              variante="secundario"
+              ancho="completo"
+              type="button"
+              class="lg:w-auto lg:px-10"
+              (click)="verMas()"
+              [disabled]="cargandoMas()"
+            >
+              {{ cargandoMas() ? 'Cargando…' : 'Ver más prendas' }}
+            </button>
+          </div>
+        }
       }
     }
-  }
+  </div>
 </section>

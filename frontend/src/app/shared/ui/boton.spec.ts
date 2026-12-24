@@ -59,21 +59,23 @@ describe('Boton', () => {
 
     host.variante.set('secundario');
     fixture.detectChanges();
-    expect(boton.classList).toContain('border-borde-fuerte');
+    expect(boton.classList).toContain('border-marca');
 
     host.variante.set('icono');
     fixture.detectChanges();
     expect(boton.classList).toContain('min-w-11');
-    expect(boton.classList).not.toContain('px-5');
+    expect(boton.classList).not.toContain('px-4');
   });
 
-  it('el ancho completo ocupa toda la fila', () => {
+  it('el ancho completo ocupa toda la fila y es más alto', () => {
     const { fixture, boton, host } = montar();
     expect(boton.classList).not.toContain('w-full');
 
     host.ancho.set('completo');
     fixture.detectChanges();
     expect(boton.classList).toContain('w-full');
+    expect(boton.classList).toContain('min-h-13');
+    expect(boton.classList).not.toContain('min-h-11');
   });
 
   it('deshabilitado no responde al toque', () => {

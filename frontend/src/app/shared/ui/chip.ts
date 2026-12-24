@@ -1,12 +1,13 @@
 import { Directive, computed, input } from '@angular/core';
 
-// Las clases van escritas enteras para que Tailwind las encuentre (frontend/CLAUDE.md)
+// Las clases van escritas enteras para que Tailwind las encuentre (frontend/AGENTS.md)
+// shrink-0: en una fila que se desliza, el chip no se achica por debajo de su texto
 const BASE =
-  'inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors';
+  'inline-flex min-h-11 min-w-12 shrink-0 items-center justify-center rounded-full border px-3.5 text-base whitespace-nowrap transition-colors';
 const ELEGIDO = 'border-marca bg-marca text-blanco';
-const SIN_ELEGIR = 'border-borde-fuerte bg-superficie text-tinta active:bg-marca-suave';
-// Sin stock (003): tachado, apagado y deshabilitado. El borde sigue visible para que se lea como opción.
-const TACHADO = 'cursor-not-allowed border-borde bg-fondo text-tinta-tenue line-through';
+const SIN_ELEGIR = 'border-borde-fuerte text-tinta active:bg-borde/50';
+// Sin stock (003): cruzado por una línea, apagado y deshabilitado. El borde sigue visible para que se lea como opción.
+const TACHADO = 'tachado cursor-not-allowed border-borde text-tinta-tenue';
 
 /**
  * Un chip: un botón píldora que se elige o no (filtros del listado; en la 003, talles y colores).

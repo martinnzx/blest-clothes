@@ -3,7 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { TimeoutError } from 'rxjs';
 
-import { ESPERA_MAXIMA, PedidoVenta, VentasApi } from './ventas-api';
+import { ESPERA_MAXIMA } from '../../../core/api/espera';
+import { PedidoVenta, VentasApi } from './ventas-api';
 
 describe('VentasApi', () => {
   let api: VentasApi;

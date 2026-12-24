@@ -1,91 +1,71 @@
-<section class="flex flex-col gap-5 pt-2">
-  <a appBoton variante="texto" routerLink="/admin/ventas" class="self-start">← Volver a Ventas</a>
+@if (estado() !== 'listo') {
+  <h1 class="sr-only">Venta</h1>
+}
 
-  @switch (estado()) {
-    @case ('cargando') {
-      <p class="py-6 text-center text-tinta-suave" role="status">Cargando…</p>
-    }
-    @case ('no-existe') {
-      <p class="py-6 text-center text-tinta-suave">No encontramos esta venta.</p>
-    }
-    @case ('error') {
-      <div
-        role="alert"
-        class="flex flex-col gap-3 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
-      >
-        <p>
-          {{
-            errorAnulacion() ?? 'No pudimos cargar la venta. Revisá la conexión y probá de nuevo.'
-          }}
-        </p>
-        <button appBoton variante="peligro" type="button" (click)="cargar()" class="self-start">
-          Reintentar
-        </button>
-      </div>
-    }
-    @case ('listo') {
-      @if (venta(); as v) {
-        <div class="flex flex-wrap items-center gap-3">
-          <h2 class="font-serif text-3xl font-medium text-tinta">
-            Venta del {{ formatearFecha(v.fecha) }}
-          </h2>
-          @if (v.anuladaEn !== null) {
-            <span class="rounded-full bg-error-suave px-3 py-1 text-sm font-medium text-error">
-              Anulada
-            </span>
-          }
-        </div>
-
-        <ul class="flex flex-col gap-2">
-          @for (linea of v.lineas; track $index) {
-            <li
-              class="flex items-start justify-between gap-3 rounded-lg border border-borde bg-superficie p-3"
-            >
-              <div class="min-w-0">
-                <p class="font-medium text-tinta">{{ linea.prenda }}</p>
-                <p class="text-sm text-tinta-suave">
-                  {{ linea.talle }} · {{ linea.color }} · {{ linea.cantidad }} ×
-                  {{ formatearPrecio(linea.precioUnitario) }}
-                </p>
-              </div>
-              <p class="shrink-0 font-medium text-tinta">
-                {{ formatearPrecio(linea.precioUnitario * linea.cantidad) }}
-              </p>
-            </li>
-          }
-        </ul>
-
-        <div class="flex flex-col gap-2 rounded-lg border border-borde bg-superficie p-4">
-          @if (v.total !== v.subtotal) {
-            <div class="flex items-center justify-between text-sm text-tinta-suave">
-              <span>Subtotal</span>
-              <span>{{ formatearPrecio(v.subtotal) }}</span>
-            </div>
-          }
-          <div class="flex items-center justify-between text-base font-medium">
-            <span class="text-tinta">Total cobrado</span>
-            <span
-              [class.line-through]="v.anuladaEn !== null"
-              [class.text-tinta-tenue]="v.anuladaEn !== null"
-              [class.text-tinta]="v.anuladaEn === null"
-            >
-              {{ formatearPrecio(v.total) }}
-            </span>
-          </div>
-          <div
-            class="flex items-center justify-between border-t border-borde pt-2 text-sm text-tinta-suave"
-          >
-            <span>Medio de pago</span>
-            <span class="text-tinta">{{ textoMedioPago() }}</span>
-          </div>
-        </div>
-
-        @if (errorAnulacion(); as error) {
-          <div role="alert" class="rounded-lg bg-error-suave px-4 py-3 text-sm text-error">
-            {{ error }}
-          </div>
+@switch (estado()) {
+  @case ('cargando') {
+    <p class="px-3 py-10 text-center text-[1.0625rem] text-tinta-suave" role="status">Cargando…</p>
+  }
+  @case ('no-existe') {
+    <div class="flex flex-col items-center gap-4 px-4 py-10 text-center">
+      <p class="text-[1.0625rem] text-tinta-suave">No encontramos esta venta.</p>
+      <a appBoton variante="secundario" appVolverA="/admin/ventas">Volver a Ventas</a>
+    </div>
+  }
+  @case ('error') {
+    <app-fallo (reintentar)="cargar()">
+      {{ errorAnulacion() ?? 'No pudimos cargar la venta. Revisá la conexión y probá de nuevo.' }}
+    </app-fallo>
+  }
+  @case ('listo') {
+    @if (venta(); as v) {
+      <div class="px-3 pt-1.5 pb-4 leading-6 text-tinta-suave">
+        <h1
+          class="text-[2.125rem] leading-10 font-semibold tabular-nums"
+          [class.line-through]="v.anuladaEn !== null"
+          [class.text-tinta-tenue]="v.anuladaEn !== null"
+          [class.text-tinta]="v.anuladaEn === null"
+        >
+          {{ formatearPrecio(v.total) }}
+        </h1>
+        <p class="pt-1">{{ fechaCompleta(v.fecha) }}</p>
+        <p>{{ textoMedioPago() }}</p>
+        @if (v.total !== v.subtotal) {
+          <p>Las prendas sumaban {{ formatearPrecio(v.subtotal) }}</p>
         }
+        @if (v.anuladaEn !== null) {
+          <p role="status" class="pt-1 text-[1.0625rem] font-medium text-error">
+            Anulada. El stock volvió a las prendas.
+          </p>
+        }
+      </div>
 
+      <ul class="flex flex-col gap-1.5">
+        @for (linea of v.lineas; track $index) {
+          <li class="flex items-center gap-3.5 pr-3">
+            <app-miniatura [url]="linea.portadaUrl" tamanio="grande" />
+            <div class="min-w-0 flex-1 text-[0.9375rem] leading-5.5 text-tinta-suave">
+              <p class="text-[1.0625rem] wrap-break-word text-tinta">{{ linea.prenda }}</p>
+              <p class="pt-0.5">{{ linea.talle }}, {{ linea.color.toLowerCase() }}</p>
+              <p>
+                @if (linea.cantidad === 1) {
+                  1 unidad
+                } @else {
+                  {{ linea.cantidad }} unidades de {{ formatearPrecio(linea.precioUnitario) }}
+                }
+              </p>
+            </div>
+            <p class="shrink-0 text-[1.0625rem] font-semibold tabular-nums">
+              {{ formatearPrecio(linea.precioUnitario * linea.cantidad) }}
+            </p>
+          </li>
+        }
+      </ul>
+
+      <div class="flex flex-col gap-3 px-3 pt-6 pb-10">
+        @if (errorAnulacion(); as error) {
+          <p role="alert" class="text-error">{{ error }}</p>
+        }
         @if (v.anuladaEn === null) {
           <button
             appBoton
@@ -98,7 +78,7 @@
             {{ anulando() ? 'Anulando…' : 'Anular venta' }}
           </button>
         }
-      }
+      </div>
     }
   }
-</section>
+}

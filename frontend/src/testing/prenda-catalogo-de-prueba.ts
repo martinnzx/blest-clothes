@@ -10,6 +10,7 @@ export function prendaCatalogo(cambios: Partial<PrendaCatalogo> = {}): PrendaCat
     id: 7,
     nombre: 'Top morley',
     descripcion: 'De algodón con lycra.',
+    categoriaId: 3,
     categoria: 'Tops',
     precio: 18000,
     fotos: [

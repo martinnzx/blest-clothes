@@ -1,8 +1,21 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { mensajeDeError } from '../../../../../core/api/errores';
 import { Boton } from '../../../../../shared/ui/boton';
 import { Avisos } from '../../../../../shared/ui/aviso';
+import { Confirmacion } from '../../../../../shared/ui/confirmacion';
+import { Icono } from '../../../../../shared/ui/icono';
 import { Foto, PrendaDetalle, PrendasApi } from '../../prendas-api';
 import { AchicarImagen, NO_SE_PUDO_LEER } from './achicar-imagen';
 
@@ -15,18 +28,21 @@ export const MAX_FOTOS = 8;
  */
 @Component({
   selector: 'app-fotos',
-  imports: [Boton],
+  imports: [Boton, Icono],
   templateUrl: './fotos.html',
 })
 export class Fotos {
   private readonly api = inject(PrendasApi);
   private readonly achicador = inject(AchicarImagen);
   private readonly avisos = inject(Avisos);
+  private readonly confirmacion = inject(Confirmacion);
+  private readonly inyector = inject(Injector);
   protected readonly MAX_FOTOS = MAX_FOTOS;
 
   readonly prenda = input.required<PrendaDetalle>();
   readonly cambio = output<PrendaDetalle>();
 
+  private readonly fila = viewChild<ElementRef<HTMLElement>>('fila');
   protected readonly puedeAgregar = computed(() => this.prenda().fotos.length < MAX_FOTOS);
   protected readonly subiendo = signal(false);
   protected readonly ocupado = signal(false);
@@ -53,6 +69,14 @@ export class Fotos {
       next: (foto) => {
         this.subiendo.set(false);
         this.avisar([...this.prenda().fotos, foto], 'Foto subida');
+        // Queda última, fuera de la vista: se corre la fila hasta ella
+        afterNextRender(
+          () => {
+            const fila = this.fila()?.nativeElement;
+            if (fila) fila.scrollLeft = fila.scrollWidth;
+          },
+          { injector: this.inyector },
+        );
       },
       error: (e: unknown) => {
         this.subiendo.set(false);
@@ -89,8 +113,13 @@ export class Fotos {
   }
 
   /** Borra después de confirmar (CA-21). La última foto de una prenda activa no se borra (CA-25). */
-  protected borrar(foto: Foto, numero: number): void {
-    if (!window.confirm(`¿Borrar la foto ${numero}?`)) return;
+  protected async borrar(foto: Foto, numero: number): Promise<void> {
+    const si = await this.confirmacion.preguntar({
+      titulo: `¿Borrar la foto ${numero}?`,
+      accion: 'Borrar',
+      peligro: true,
+    });
+    if (!si) return;
 
     this.error.set(null);
     this.ocupado.set(true);

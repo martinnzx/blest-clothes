@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { Confirmacion } from '../../../../shared/ui/confirmacion';
 import { ListaEditable } from './lista-editable';
 import { TipoLista } from './config';
 
@@ -33,7 +34,13 @@ describe('ListaEditable', () => {
   const filas = () => [...pantalla().querySelectorAll('li')];
   const boton = (dentro: Element, etiqueta: string) =>
     [...dentro.querySelectorAll('button')].find((b) => b.textContent?.trim() === etiqueta)!;
+  const botonDe = (etiqueta: string) =>
+    pantalla().querySelector<HTMLButtonElement>(`[aria-label="${etiqueta}"]`)!;
   const estable = () => harness.fixture.whenStable();
+  async function responder(respuesta: boolean) {
+    TestBed.inject(Confirmacion).responder(respuesta);
+    await estable();
+  }
 
   function escribir(input: HTMLInputElement, valor: string) {
     input.value = valor;
@@ -102,7 +109,7 @@ describe('ListaEditable', () => {
   it('renombra una categoría (CA-3)', async () => {
     await abrir('categorias', categorias);
 
-    boton(filas()[1], 'Editar').click();
+    botonDe('Editar Tops').click();
     await estable();
     escribir(filas()[1].querySelector<HTMLInputElement>('input')!, 'Remeras');
     filas()[1].querySelector('form')!.dispatchEvent(new Event('submit'));
@@ -115,40 +122,63 @@ describe('ListaEditable', () => {
     expect(texto()).not.toContain('Tops');
   });
 
-  it('pide confirmación antes de borrar, y si está en uso muestra el porqué en la fila (CA-4)', async () => {
+  it('en uso: dice cuántas prendas lo usan, sin preguntar ni mandar nada (CA-54 del rediseño)', async () => {
     await abrir('categorias', categorias);
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
 
-    boton(filas()[0], 'Borrar').click();
-    expect(confirmar).toHaveBeenCalledWith('¿Borrar categoría "Jeans"?');
-    backend.expectNone('/api/admin/categorias/1'); // dijo que no: no se borra
-
-    confirmar.mockReturnValue(true);
-    boton(filas()[0], 'Borrar').click();
-    backend
-      .expectOne({ method: 'DELETE', url: '/api/admin/categorias/1' })
-      .flush(
-        { detail: 'No se puede borrar: tiene 3 prendas' },
-        { status: 409, statusText: 'Conflict' },
-      );
+    botonDe('Borrar Jeans').click();
     await estable();
 
-    expect(filas()[0].textContent).toContain('No se puede borrar: tiene 3 prendas');
-    confirmar.mockRestore();
+    expect(filas()[0].textContent).toContain('No se puede borrar: la usan 3 prendas.');
+    expect(TestBed.inject(Confirmacion).pregunta()).toBeNull();
+    backend.expectNone('/api/admin/categorias/1');
   });
 
-  it('borra una categoría sin prendas', async () => {
+  it('sin usar: pide confirmación antes de borrar (CA-4)', async () => {
     await abrir('categorias', categorias);
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
 
-    boton(filas()[1], 'Borrar').click();
+    botonDe('Borrar Tops').click();
+    expect(TestBed.inject(Confirmacion).pregunta()).toMatchObject({
+      titulo: '¿Borrar categoría "Tops"?',
+      detalle: 'No está en uso.',
+    });
+    await responder(false);
+    backend.expectNone('/api/admin/categorias/2'); // dijo que no: no se borra
+
+    botonDe('Borrar Tops').click();
+    await responder(true);
     backend
       .expectOne({ method: 'DELETE', url: '/api/admin/categorias/2' })
       .flush(null, { status: 204, statusText: 'No Content' });
     await estable();
 
     expect(filas()).toHaveLength(1);
-    confirmar.mockRestore();
+  });
+
+  it('si empezó a usarse mientras tanto, muestra el porqué del backend en la fila (CA-4)', async () => {
+    await abrir('categorias', categorias);
+
+    botonDe('Borrar Tops').click();
+    await responder(true);
+    backend
+      .expectOne({ method: 'DELETE', url: '/api/admin/categorias/2' })
+      .flush(
+        { detail: 'No se puede borrar: tiene 1 prenda' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    await estable();
+
+    expect(filas()[1].textContent).toContain('No se puede borrar: tiene 1 prenda');
+  });
+
+  it('las tres listas son pestañas, con la actual marcada (CA-53 del rediseño)', async () => {
+    await abrir('talles', []);
+
+    const pestanas = [...pantalla().querySelectorAll('nav a')];
+    expect(pestanas.map((a) => [a.getAttribute('href'), a.getAttribute('aria-current')])).toEqual([
+      ['/admin/listas/categorias', null],
+      ['/admin/listas/talles', 'page'],
+      ['/admin/listas/colores', null],
+    ]);
   });
 
   it('talles: se muestran en su orden y la flecha manda el orden nuevo (CA-5, CA-6)', async () => {

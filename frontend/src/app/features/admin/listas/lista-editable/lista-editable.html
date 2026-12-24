@@ -1,126 +1,119 @@
-<section class="flex flex-col gap-5 pt-2">
-  <div>
-    <a routerLink="/admin/listas" class="inline-flex min-h-11 items-center text-sm text-tinta-suave"
-      >← Listas</a
-    >
-    <h2 class="font-serif text-3xl font-medium text-tinta">{{ config.titulo }}</h2>
-  </div>
+<h1 appTitulo class="px-3 pt-1.5 pb-1.5">Listas</h1>
 
-  <!-- Agregar: arriba, de ancho completo -->
-  <form (submit)="agregar($event)" novalidate class="flex flex-col gap-2">
-    <label for="nuevo-nombre" class="text-sm font-medium text-tinta">{{ config.nuevo }}</label>
-    <div class="flex gap-2">
-      @if (config.conMuestra) {
-        <input
-          type="color"
-          aria-label="Muestra del color nuevo"
-          [value]="nuevoHex()"
-          (input)="nuevoHex.set(leerValor($event))"
-          class="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-borde-fuerte bg-superficie p-1"
-        />
-      }
-      <input
-        id="nuevo-nombre"
-        type="text"
-        autocomplete="off"
-        [value]="nuevoNombre()"
-        (input)="nuevoNombre.set(leerValor($event))"
-        [attr.aria-invalid]="!!erroresNuevo()['nombre']"
-        appEntrada
-        class="min-w-0 flex-1"
-      />
-    </div>
-    @for (
-      error of [erroresNuevo()['nombre'], erroresNuevo()['hex'], erroresNuevo()['_']];
-      track $index
-    ) {
-      @if (error) {
-        <p role="alert" class="text-sm text-error">{{ error }}</p>
-      }
-    }
-    <button type="submit" [disabled]="ocupado()" appBoton ancho="completo">Agregar</button>
-  </form>
-
-  @if (aviso()) {
-    <p role="alert" class="rounded-lg bg-error-suave px-4 py-3 text-sm text-error">{{ aviso() }}</p>
+<!-- Cada pestaña es una ruta: recargar o volver atrás la conserva (CA-53 del rediseño visual) -->
+<nav aria-label="Listas" [appFilaDePestanas]="tipo">
+  @for (lista of listas; track lista.tipo) {
+    <a appPestana [routerLink]="'/admin/listas/' + lista.tipo" [seleccionada]="lista.tipo === tipo">
+      {{ lista.nombre }}
+    </a>
   }
+</nav>
 
-  @switch (estado()) {
-    @case ('cargando') {
-      <p class="text-tinta-suave" role="status">Cargando…</p>
+<form (submit)="agregar($event)" novalidate class="flex flex-col gap-1.5 px-3 pt-5 pb-2">
+  <label for="nuevo-nombre" class="font-medium">{{ config.nuevo }}</label>
+  <div class="flex gap-2">
+    @if (config.conMuestra) {
+      <input
+        appMuestra
+        type="color"
+        aria-label="Muestra del color nuevo"
+        [value]="nuevoHex()"
+        (input)="nuevoHex.set(leerValor($event))"
+      />
     }
-    @case ('error') {
-      <div
-        role="alert"
-        class="flex flex-col gap-3 rounded-lg bg-error-suave px-4 py-3 text-sm text-error"
-      >
-        <p>No pudimos cargar la lista. Revisá la conexión y probá de nuevo.</p>
-        <button type="button" (click)="cargar()" appBoton variante="peligro" class="self-start">
-          Reintentar
-        </button>
-      </div>
+    <input
+      id="nuevo-nombre"
+      type="text"
+      autocomplete="off"
+      [value]="nuevoNombre()"
+      (input)="nuevoNombre.set(leerValor($event))"
+      [attr.aria-invalid]="!!erroresNuevo()['nombre']"
+      appEntrada
+      class="flex-1"
+    />
+    <button type="submit" [disabled]="ocupado()" appBoton class="shrink-0">Agregar</button>
+  </div>
+  @for (
+    error of [erroresNuevo()['nombre'], erroresNuevo()['hex'], erroresNuevo()['_']];
+    track $index
+  ) {
+    @if (error) {
+      <p role="alert" class="text-error">{{ error }}</p>
     }
-    @case ('listo') {
-      @if (elementos().length === 0) {
-        <p class="text-tinta-suave">Todavía no hay ninguno. Agregá el primero arriba.</p>
-      }
-      <ul class="flex flex-col gap-3">
-        @for (
-          elemento of elementos();
-          track elemento.id;
-          let i = $index, primero = $first, ultimo = $last
-        ) {
-          <li class="rounded-lg border border-borde bg-superficie p-3">
-            @if (editandoId() === elemento.id) {
-              <!-- Modo edición de la fila -->
-              <form
-                (submit)="guardarEdicion($event, elemento)"
-                novalidate
-                class="flex flex-col gap-2"
-              >
-                <div class="flex gap-2">
-                  @if (config.conMuestra) {
-                    <input
-                      type="color"
-                      aria-label="Muestra"
-                      [value]="editHex()"
-                      (input)="editHex.set(leerValor($event))"
-                      class="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-borde-fuerte bg-superficie p-1"
-                    />
-                  }
-                  <input
-                    type="text"
-                    aria-label="Nombre"
-                    autocomplete="off"
-                    [value]="editNombre()"
-                    (input)="editNombre.set(leerValor($event))"
-                    appEntrada
-                    class="min-w-0 flex-1"
-                  />
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" (click)="cancelarEdicion()" appBoton variante="secundario">
-                    Cancelar
-                  </button>
-                  <button type="submit" [disabled]="ocupado()" appBoton>Guardar</button>
-                </div>
-              </form>
-            } @else {
-              <div class="flex items-center gap-3">
+  }
+</form>
+
+@if (aviso()) {
+  <p role="alert" class="px-3 pt-2 text-error">{{ aviso() }}</p>
+}
+
+@switch (estado()) {
+  @case ('cargando') {
+    <p class="px-3 py-8 text-center text-[1.0625rem] text-tinta-suave" role="status">Cargando…</p>
+  }
+  @case ('error') {
+    <app-fallo (reintentar)="cargar()">
+      No pudimos cargar la lista. Revisá la conexión y probá de nuevo.
+    </app-fallo>
+  }
+  @case ('listo') {
+    <ul class="px-3 pt-2 pb-8">
+      @for (
+        elemento of elementos();
+        track elemento.id;
+        let i = $index, primero = $first, ultimo = $last
+      ) {
+        <li class="border-b border-borde py-2">
+          @if (editandoId() === elemento.id) {
+            <form
+              (submit)="guardarEdicion($event, elemento)"
+              novalidate
+              class="flex flex-col gap-2.5 py-1.5"
+            >
+              <div class="flex gap-2">
                 @if (config.conMuestra) {
-                  <!-- El círculo con el color (CA-7). El borde hace que el blanco se vea -->
-                  <span
-                    class="size-8 shrink-0 rounded-full border border-borde-fuerte"
-                    [style.background-color]="elemento.hex"
-                    aria-hidden="true"
-                  ></span>
+                  <input
+                    appMuestra
+                    type="color"
+                    aria-label="Muestra"
+                    [value]="editHex()"
+                    (input)="editHex.set(leerValor($event))"
+                  />
                 }
-                <div class="min-w-0 flex-1">
-                  <p class="truncate font-medium text-tinta">{{ elemento.nombre }}</p>
-                  <p class="text-sm text-tinta-suave">{{ config.usos(elemento.usos) }}</p>
-                </div>
+                <input
+                  type="text"
+                  aria-label="Nombre"
+                  autocomplete="off"
+                  [value]="editNombre()"
+                  (input)="editNombre.set(leerValor($event))"
+                  appEntrada
+                  class="flex-1"
+                />
               </div>
-              <div class="mt-3 flex flex-wrap gap-2">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" (click)="cancelarEdicion()" appBoton variante="secundario">
+                  Cancelar
+                </button>
+                <button type="submit" [disabled]="ocupado()" appBoton>Guardar</button>
+              </div>
+            </form>
+          } @else {
+            <div class="flex items-center gap-3">
+              @if (config.conMuestra) {
+                <!-- El círculo con el color (CA-7 de la 002). El borde hace que el blanco se vea -->
+                <span
+                  class="size-7 shrink-0 rounded-full border border-tinta/25"
+                  [style.background-color]="elemento.hex"
+                  aria-hidden="true"
+                ></span>
+              }
+              <div class="min-w-0 flex-1 py-1">
+                <p class="text-lg leading-6 wrap-break-word">{{ elemento.nombre }}</p>
+                <p class="text-[0.9375rem] leading-5 text-tinta-suave">
+                  {{ config.usos(elemento.usos) }}
+                </p>
+              </div>
+              <div class="-mr-2.5 flex shrink-0">
                 @if (config.conOrden) {
                   <button
                     type="button"
@@ -130,7 +123,7 @@
                     appBoton
                     variante="icono"
                   >
-                    ↑
+                    <app-icono nombre="arriba" [tamanio]="20" />
                   </button>
                   <button
                     type="button"
@@ -140,36 +133,40 @@
                     appBoton
                     variante="icono"
                   >
-                    ↓
+                    <app-icono nombre="abajo" [tamanio]="20" />
                   </button>
                 }
                 <button
                   type="button"
                   (click)="empezarEdicion(elemento)"
+                  [attr.aria-label]="'Editar ' + elemento.nombre"
                   appBoton
-                  variante="secundario"
-                  class="flex-1"
+                  variante="icono"
                 >
-                  Editar
+                  <app-icono nombre="editar" [tamanio]="20" />
                 </button>
                 <button
                   type="button"
                   [disabled]="ocupado()"
                   (click)="borrar(elemento)"
+                  [attr.aria-label]="'Borrar ' + elemento.nombre"
                   appBoton
-                  variante="peligro"
-                  class="flex-1"
+                  variante="icono-peligro"
                 >
-                  Borrar
+                  <app-icono nombre="borrar" [tamanio]="20" />
                 </button>
               </div>
-            }
-            @if (erroresFila()[elemento.id]; as error) {
-              <p role="alert" class="mt-2 text-sm text-error">{{ error }}</p>
-            }
-          </li>
-        }
-      </ul>
-    }
+            </div>
+          }
+          @if (erroresFila()[elemento.id]; as error) {
+            <p role="alert" class="pt-0.5 pb-1.5 leading-5.75 text-error">{{ error }}</p>
+          }
+        </li>
+      } @empty {
+        <li class="py-8 text-center text-[1.0625rem] text-tinta-suave">
+          Todavía no hay ninguno. Agregá el primero arriba.
+        </li>
+      }
+    </ul>
   }
-</section>
+}

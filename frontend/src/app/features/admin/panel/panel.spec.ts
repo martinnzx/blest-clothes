@@ -29,7 +29,7 @@ describe('Panel de inicio', () => {
       texto: a.textContent?.trim(),
       href: a.getAttribute('href'),
     }));
-    expect(links).toContainEqual({ texto: 'Registrar una venta', href: '/admin/ventas/nueva' });
+    expect(links).toContainEqual({ texto: 'Nueva venta', href: '/admin/ventas/nueva' });
     expect(links).toContainEqual({ texto: 'Cargar una prenda', href: '/admin/prendas/nueva' });
     expect(texto()).not.toContain('Ver mis prendas');
   };
@@ -43,6 +43,7 @@ describe('Panel de inicio', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.useRealTimers();
     backend.verify();
   });
 
@@ -54,7 +55,8 @@ describe('Panel de inicio', () => {
   it('muestra "Cargando…" al entrar con un solo pedido y los botones ya disponibles', async () => {
     await crear();
 
-    expect(texto()).toContain('Inicio');
+    expect(pantalla().querySelector('h1')!.textContent).toBe('Hoy');
+    expect(texto()).not.toContain('$ 0'); // el dato todavía no llegó (CA-39)
     expect(texto()).toContain('Cargando…');
     tieneBotonesPrincipales();
 
@@ -133,6 +135,26 @@ describe('Panel de inicio', () => {
     await estable();
     expect(texto()).toContain('$ 65.000');
     expect(texto()).toContain('3 ventas');
+  });
+
+  it('la fecha es la de los datos: cambia recién cuando llegan los del día nuevo (CA-37)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-23T02:30:00Z') }); // 23:30 en Argentina
+    await crear();
+    backend.expectOne('/api/admin/dashboard').flush(dashboard());
+    await estable();
+    expect(texto()).toContain('martes 22 de diciembre');
+
+    vi.setSystemTime(new Date('2026-12-23T12:00:00Z'));
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    backend.expectOne('/api/admin/dashboard').flush(null, { status: 500, statusText: 'Error' });
+    await estable();
+    expect(texto()).toContain('martes 22 de diciembre'); // siguen siendo los datos de ayer
+
+    pantalla().querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
+    backend.expectOne('/api/admin/dashboard').flush(dashboard());
+    await estable();
+    expect(texto()).toContain('miércoles 23 de diciembre');
   });
 
   it('si falla una recarga conserva los datos con aviso y "Reintentar" actualiza', async () => {
@@ -219,7 +241,7 @@ describe('Panel de inicio', () => {
     };
     backend.expectOne('/api/admin/dashboard').flush(dashboard({ alertas: [alerta] }));
     await estable();
-    expect(texto()).toContain('S · Negro: queda 1');
+    expect(texto()).toContain('S negro: queda 1');
 
     guardado.flush({});
     await estable();
@@ -278,7 +300,7 @@ describe('Panel de inicio', () => {
     expect(items[1].textContent).toContain('Inactiva');
   });
 
-  it('sin ventas este mes muestra el mensaje en más vendidas y respeta el orden de las secciones (CA-1)', async () => {
+  it('sin ventas este mes muestra el mensaje en más vendidas y respeta el orden de las secciones (CA-37)', async () => {
     await crear();
     backend.expectOne('/api/admin/dashboard').flush(dashboard({ masVendidas: [] }));
     await estable();
@@ -287,9 +309,10 @@ describe('Panel de inicio', () => {
     expect(contenido).toContain('Todavía no hay ventas este mes.');
 
     const posiciones = [
-      contenido.indexOf('Registrar una venta'),
-      contenido.indexOf('Stock bajo'),
-      contenido.indexOf('Ventas'),
+      contenido.indexOf('Hoy'),
+      contenido.indexOf('Nueva venta'),
+      contenido.indexOf('Para reponer'),
+      contenido.indexOf('Este mes'),
       contenido.indexOf('Más vendidas del mes'),
       contenido.indexOf('Cargar una prenda'),
     ];

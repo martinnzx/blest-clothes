@@ -1,5 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterRenderEffect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -7,15 +15,22 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { erroresPorCampo, mensajeDeError } from '../../../../core/api/errores';
+import { formatearPrecio } from '../../../../shared/precio';
 import { Avisos } from '../../../../shared/ui/aviso';
+import { VolverA, VolverALista } from '../../layout/volver-a-lista';
 import { Categoria, ListasApi } from '../../listas/listas-api';
 import { DatosPrenda, PrendaDetalle, PrendasApi } from '../prendas-api';
+import { AccionFija } from '../../../../shared/ui/accion-fija';
 import { Boton } from '../../../../shared/ui/boton';
 import { Campo } from '../../../../shared/ui/campo';
+import { Confirmacion } from '../../../../shared/ui/confirmacion';
 import { Entrada } from '../../../../shared/ui/entrada';
+import { Fallo } from '../../../../shared/ui/fallo';
+import { Pesos } from '../../../../shared/ui/pesos';
+import { Titulo } from '../../../../shared/ui/titulo';
 import { Fotos } from './fotos/fotos';
 import { Variantes } from './variantes/variantes';
 
@@ -45,14 +60,29 @@ function precioValido(control: AbstractControl<string>): ValidationErrors | null
  */
 @Component({
   selector: 'app-editar-prenda',
-  imports: [ReactiveFormsModule, RouterLink, Variantes, Fotos, Boton, Campo, Entrada],
+  imports: [
+    ReactiveFormsModule,
+    Variantes,
+    Fotos,
+    AccionFija,
+    Boton,
+    Campo,
+    Entrada,
+    Fallo,
+    Pesos,
+    Titulo,
+    VolverA,
+  ],
   templateUrl: './editar.html',
 })
 export class Editar {
   private readonly api = inject(PrendasApi);
   private readonly listasApi = inject(ListasApi);
   private readonly router = inject(Router);
+  private readonly volverALista = inject(VolverALista);
   private readonly avisos = inject(Avisos);
+  private readonly confirmacion = inject(Confirmacion);
+  private destruida = false;
 
   /** El id de la ruta, o null en /admin/prendas/nueva. */
   protected readonly id: number | null = (() => {
@@ -82,9 +112,18 @@ export class Editar {
   /** Error general del formulario (por ejemplo, la categoría ya no existe). */
   protected readonly error = signal<string | null>(null);
 
+  private readonly pantalla = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly stock = viewChild(Variantes);
+  private readonly errorGeneral = viewChild<ElementRef<HTMLElement>>('errorGeneral');
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => (this.destruida = true));
     this.cargarCategorias();
     this.cargar();
+    // Con el botón fijo abajo, el error puede quedar fuera de la vista
+    afterRenderEffect(() => {
+      this.errorGeneral()?.nativeElement.scrollIntoView?.({ block: 'center' });
+    });
   }
 
   protected cargarCategorias(): void {
@@ -115,9 +154,13 @@ export class Editar {
     });
   }
 
-  /** Las secciones de abajo (variantes y fotos) avisan cuando cambian la prenda. */
-  protected actualizar(prenda: PrendaDetalle): void {
-    this.prenda.set(prenda);
+  protected precio(prenda: PrendaDetalle): string {
+    return formatearPrecio(prenda.precio);
+  }
+
+  /** El stock y las fotos avisan cuando cambian. Cada uno solo su parte: así no pisa lo que cambió el otro. */
+  protected actualizar(cambio: Partial<Pick<PrendaDetalle, 'variantes' | 'fotos'>>): void {
+    this.prenda.update((prenda) => prenda && { ...prenda, ...cambio });
     this.errorActiva.set(null); // quizás ya tiene lo que le faltaba para activarla
   }
 
@@ -157,20 +200,24 @@ export class Editar {
   }
 
   /** Borra para siempre, después de confirmar, y vuelve al listado (CA-27). Solo se ofrece si está inactiva. */
-  protected borrar(): void {
+  protected async borrar(): Promise<void> {
+    const si = await this.confirmacion.preguntar({
+      titulo: `¿Borrar "${this.prenda()?.nombre}"?`,
+      detalle: 'Se borra para siempre, con su stock y sus fotos.',
+      accion: 'Borrar',
+      peligro: true,
+    });
     const prenda = this.prenda();
-    if (!prenda) return;
-    if (
-      !window.confirm(
-        `¿Borrar "${prenda.nombre}" para siempre? También se borran sus variantes y sus fotos.`,
-      )
-    ) {
-      return;
-    }
+    if (!si || !prenda || prenda.activa) return;
     this.errorBorrar.set(null);
     this.borrando.set(true);
+    this.stock()?.esperar(); // que no salga un guardado de stock de una prenda que se está borrando
     this.api.borrar(prenda.id).subscribe({
-      next: () => this.router.navigate(['/admin/prendas'], { replaceUrl: true }),
+      next: () => {
+        this.stock()?.olvidar();
+        if (this.seEstaYendo()) this.avisos.mostrar('Prenda borrada');
+        else this.volverALista.ir('/admin/prendas', { replaceUrl: true });
+      },
       error: (e: unknown) => {
         this.borrando.set(false);
         this.errorBorrar.set(mensajeDeError(e));
@@ -202,10 +249,14 @@ export class Editar {
   }
 
   protected guardar(): void {
+    if (this.guardando()) return; // el Enter también envía el formulario
     this.intentoEnviar.set(true);
     this.error.set(null);
     if (this.form.invalid) {
-      return; // CA-10: el formulario marca los campos y no se manda nada
+      // CA-10: el formulario marca los campos y no se manda nada. El foco va al primero que hay que corregir, que
+      // con el botón fijo abajo puede estar fuera de la vista.
+      this.pantalla.querySelector<HTMLElement>('[formControlName].ng-invalid')?.focus();
+      return;
     }
 
     const valores = this.form.getRawValue();
@@ -220,10 +271,15 @@ export class Editar {
     pedido.subscribe({
       next: (prenda) => {
         this.guardando.set(false);
-        if (this.id === null) {
+        if (this.id === null && this.seEstaYendo()) {
+          this.avisos.mostrar('Prenda creada');
+        } else if (this.id === null) {
           // CA-9: a la pantalla de edición, para cargarle variantes y fotos. replaceUrl: el "atrás"
           // del celular no vuelve al formulario vacío de "nueva".
-          this.router.navigate(['/admin/prendas', prenda.id], { replaceUrl: true });
+          this.router.navigate(['/admin/prendas', prenda.id], {
+            replaceUrl: true,
+            state: this.volverALista.estado(),
+          });
         } else {
           this.mostrarDatos(prenda); // CA-11
           this.avisos.mostrar('Datos guardados');
@@ -240,6 +296,14 @@ export class Editar {
         }
       },
     });
+  }
+
+  /**
+   * true si ya salió de la pantalla o está saliendo (la otra puede tardar en descargarse). Lo que termina después no
+   * la mueve de donde está: puede estar cargando una venta, y la perdería.
+   */
+  private seEstaYendo(): boolean {
+    return this.destruida || this.router.currentNavigation() !== null;
   }
 
   private mostrar(prenda: PrendaDetalle): void {

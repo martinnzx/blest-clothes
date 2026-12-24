@@ -1,101 +1,113 @@
-<section aria-labelledby="titulo-fotos" class="flex flex-col gap-4">
-  <div class="flex items-start justify-between gap-3">
-    <div>
-      <h3 id="titulo-fotos" class="text-lg font-semibold text-tinta">Fotos</h3>
-      <p class="text-sm text-tinta-suave">Cada cambio se guarda al instante.</p>
-    </div>
-    <p class="text-sm text-tinta-suave">{{ prenda().fotos.length }} de {{ MAX_FOTOS }}</p>
-  </div>
-
-  @if (prenda().fotos.length === 0) {
-    <p class="text-sm text-tinta-suave">
-      Todavía no tiene fotos. La primera que subas va a ser la portada.
-    </p>
+<section aria-label="Fotos">
+  @if (prenda().fotos.length > 0) {
+    <!-- Mientras sube una foto no se mueve ni se borra otra: el orden que se mandaría no tendría la nueva -->
+    <ul #fila class="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+      @for (
+        foto of prenda().fotos;
+        track foto.id;
+        let i = $index, primera = $first, ultima = $last
+      ) {
+        <li class="w-46.5 shrink-0">
+          <div class="relative">
+            <img
+              [src]="foto.urlMiniatura"
+              [alt]="'Foto ' + (i + 1)"
+              width="186"
+              height="240"
+              loading="lazy"
+              class="h-60 w-full bg-superficie object-cover"
+            />
+            @if (primera) {
+              <span
+                class="absolute bottom-2 left-2 rounded-full bg-superficie px-2.5 py-0.5 text-sm font-medium text-tinta"
+              >
+                Portada
+              </span>
+            }
+          </div>
+          <div class="flex justify-between">
+            <button
+              type="button"
+              [disabled]="primera || ocupado() || subiendo()"
+              (click)="mover(i, -1)"
+              [attr.aria-label]="'Mover la foto ' + (i + 1) + ' antes'"
+              appBoton
+              variante="icono"
+            >
+              <app-icono nombre="izquierda" [tamanio]="20" />
+            </button>
+            <button
+              type="button"
+              [disabled]="ultima || ocupado() || subiendo()"
+              (click)="mover(i, 1)"
+              [attr.aria-label]="'Mover la foto ' + (i + 1) + ' después'"
+              appBoton
+              variante="icono"
+            >
+              <app-icono nombre="derecha" [tamanio]="20" />
+            </button>
+            <button
+              type="button"
+              [disabled]="ocupado() || subiendo()"
+              (click)="borrar(foto, i + 1)"
+              [attr.aria-label]="'Borrar la foto ' + (i + 1)"
+              appBoton
+              variante="icono-peligro"
+            >
+              <app-icono nombre="borrar" [tamanio]="20" />
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
   }
 
-  <!-- Dos columnas también en el celular: son miniaturas cuadradas -->
-  <!-- Mientras sube una foto no se mueve ni se borra otra: el orden que se mandaría no tendría la nueva -->
-  <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-    @for (foto of prenda().fotos; track foto.id; let i = $index, primera = $first, ultima = $last) {
-      <li class="flex flex-col gap-2">
-        <div class="relative">
-          <img
-            [src]="foto.urlMiniatura"
-            [alt]="'Foto ' + (i + 1)"
-            width="400"
-            height="400"
-            loading="lazy"
-            class="aspect-square w-full rounded-lg bg-superficie object-cover"
-          />
-          @if (primera) {
-            <span
-              class="absolute top-2 left-2 rounded-full bg-marca px-2 py-0.5 text-xs font-semibold text-blanco"
-            >
-              Portada
-            </span>
-          }
-        </div>
-        <div class="grid grid-cols-3 gap-1">
-          <button
-            type="button"
-            [disabled]="primera || ocupado() || subiendo()"
-            (click)="mover(i, -1)"
-            [attr.aria-label]="'Mover la foto ' + (i + 1) + ' antes'"
-            appBoton
-            variante="icono"
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            [disabled]="ultima || ocupado() || subiendo()"
-            (click)="mover(i, 1)"
-            [attr.aria-label]="'Mover la foto ' + (i + 1) + ' después'"
-            appBoton
-            variante="icono"
-          >
-            →
-          </button>
-          <button
-            type="button"
-            [disabled]="ocupado() || subiendo()"
-            (click)="borrar(foto, i + 1)"
-            [attr.aria-label]="'Borrar la foto ' + (i + 1)"
-            appBoton
-            variante="icono-peligro"
-          >
-            ✕
-          </button>
-        </div>
-      </li>
+  <!--
+    El <label> hace de botón y abre el <input type="file"> escondido.
+    accept="image/*" (sin "capture"): el celular ofrece sacar una foto con la cámara o elegirla de la galería (CA-17).
+  -->
+  @if (prenda().fotos.length === 0) {
+    @if (subiendo()) {
+      <p
+        role="status"
+        class="flex h-60 w-46.5 items-center justify-center border border-borde-fuerte bg-superficie text-tinta-suave"
+      >
+        Subiendo…
+      </p>
+    } @else {
+      <label
+        class="flex h-60 w-46.5 cursor-pointer flex-col items-center justify-center gap-1.5 border border-borde-fuerte bg-superficie px-3 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-marca active:bg-borde/50"
+      >
+        <app-icono nombre="camara" [tamanio]="28" class="text-marca" />
+        <span class="text-[1.0625rem] font-medium text-marca">Agregar foto</span>
+        <span class="text-[0.9375rem] leading-5 text-tinta-suave">La primera es la portada</span>
+        <input type="file" accept="image/*" (change)="elegirArchivo($event)" class="sr-only" />
+      </label>
     }
-  </ul>
+  } @else {
+    <div class="flex min-h-11 items-center justify-between gap-3 px-3 pt-1">
+      @if (puedeAgregar()) {
+        <p class="text-tinta-suave">{{ prenda().fotos.length }} de {{ MAX_FOTOS }} fotos</p>
+        @if (subiendo()) {
+          <p role="status" class="text-tinta-suave">Subiendo…</p>
+        } @else {
+          <label
+            class="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-marca px-4 font-medium text-marca focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-marca active:bg-borde/50"
+          >
+            <app-icono nombre="camara" [tamanio]="20" />
+            Agregar foto
+            <input type="file" accept="image/*" (change)="elegirArchivo($event)" class="sr-only" />
+          </label>
+        }
+      } @else {
+        <p class="text-tinta-suave">
+          Llegaste al máximo de {{ MAX_FOTOS }} fotos. Borrá una para agregar otra.
+        </p>
+      }
+    </div>
+  }
 
   @if (error()) {
-    <p role="alert" class="rounded-lg bg-error-suave px-4 py-3 text-sm text-error">{{ error() }}</p>
-  }
-
-  @if (subiendo()) {
-    <p
-      role="status"
-      class="flex min-h-11 items-center justify-center rounded-full border border-borde bg-superficie text-base text-tinta-suave"
-    >
-      Subiendo…
-    </p>
-  } @else if (puedeAgregar()) {
-    <!--
-      El <label> hace de botón y abre el <input type="file"> escondido.
-      accept="image/*" (sin "capture"): el celular ofrece sacar una foto con la cámara o elegirla de la galería (CA-17).
-    -->
-    <label
-      class="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full border border-borde-fuerte bg-superficie px-5 text-base font-medium text-tinta focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-marca active:bg-marca-suave"
-    >
-      Agregar foto
-      <input type="file" accept="image/*" (change)="elegirArchivo($event)" class="sr-only" />
-    </label>
-  } @else {
-    <p class="text-sm text-tinta-suave">
-      Llegaste al máximo de {{ MAX_FOTOS }} fotos. Borrá una para agregar otra.
-    </p>
+    <p role="alert" class="px-3 pt-3 text-error">{{ error() }}</p>
   }
 </section>

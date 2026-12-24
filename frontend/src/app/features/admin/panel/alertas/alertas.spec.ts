@@ -19,6 +19,8 @@ describe('Alertas de stock', () => {
   const texto = () => pantalla().textContent ?? '';
   const tarjetas = () => [...pantalla().querySelectorAll('a[href^="/admin/prendas/"]')];
 
+  const boton = () => pantalla().querySelector('button');
+
   async function renderizar(lista: AlertaStock[]) {
     fixture = TestBed.createComponent(Alertas);
     fixture.componentRef.setInput('alertas', lista);
@@ -43,46 +45,64 @@ describe('Alertas de stock', () => {
         ],
       }),
     ]);
+    boton()!.click(); // en la fila entran dos talles; desplegada se ven los tres
+    await fixture.whenStable();
 
-    expect(texto()).toContain('Stock bajo');
-    expect(texto()).toContain('1 prenda');
+    expect(texto()).toContain('Para reponer');
     expect(tarjetas()).toHaveLength(1);
     expect(tarjetas()[0].getAttribute('href')).toBe('/admin/prendas/7');
 
     const lineas = [...tarjetas()[0].querySelectorAll('ul li')];
     expect(lineas.map((li) => li.textContent?.trim())).toEqual([
-      'S · Negro: agotado',
-      'M · Blanco: queda 1',
-      'L · Rojo: quedan 2',
+      'S negro: agotado',
+      'M blanco: queda 1',
+      'L rojo: quedan 2',
     ]);
-    expect(lineas[0].classList.contains('text-error')).toBe(true);
-    expect(lineas[1].classList.contains('text-alerta')).toBe(true);
-    expect(lineas[2].classList.contains('text-alerta')).toBe(true);
+    // Lo que todavía se puede reponer a tiempo resalta; lo agotado, no
+    expect(lineas.map((li) => li.classList.contains('text-marca'))).toEqual([false, true, true]);
   });
 
-  it('con 5 alertas exactas muestra todas sin botón "Ver todas"', async () => {
+  it('en la fila muestra hasta dos talles y cuántos faltan (CA-40)', async () => {
+    const talles = ['S', 'M', 'L', 'XL'].map((talle) => ({ talle, color: 'Negro', stock: 0 }));
+    await renderizar([alerta(1, { variantes: talles }), alerta(2)]);
+    const lineas = () =>
+      [...tarjetas()[0].querySelectorAll('ul li')].map((li) => li.textContent?.trim());
+
+    expect(lineas()).toEqual(['S negro: agotado', 'M negro: agotado', 'y 2 más']);
+    // Las dos prendas entran, pero no todos los talles: el botón aparece igual (CA-41)
+    expect(boton()!.textContent?.trim()).toBe('Ver las 2');
+
+    boton()!.click();
+    await fixture.whenStable();
+    expect(lineas()).toEqual([
+      'S negro: agotado',
+      'M negro: agotado',
+      'L negro: agotado',
+      'XL negro: agotado',
+    ]);
+  });
+
+  it('si en la fila se ve todo, el botón no aparece (CA-41)', async () => {
     await renderizar([alerta(1), alerta(2), alerta(3), alerta(4), alerta(5)]);
 
-    expect(texto()).toContain('5 prendas');
     expect(tarjetas()).toHaveLength(5);
-    expect(pantalla().querySelector('button')).toBeNull();
+    expect(boton()).toBeNull();
   });
 
-  it('con 6 alertas muestra 5 con "Ver todas (6)", despliega todas y sigue abierta al cambiar datos', async () => {
+  it('con 6 alertas muestra 5 y "Ver las 6"; despliega todas y sigue abierta al cambiar los datos', async () => {
     const seis = [alerta(1), alerta(2), alerta(3), alerta(4), alerta(5), alerta(6)];
     await renderizar(seis);
 
-    expect(texto()).toContain('6 prendas');
     expect(tarjetas()).toHaveLength(5);
+    expect(boton()!.textContent?.trim()).toBe('Ver las 6');
+    expect(boton()!.getAttribute('aria-expanded')).toBe('false');
 
-    const boton = pantalla().querySelector('button')!;
-    expect(boton.textContent?.trim()).toBe('Ver todas (6)');
-
-    boton.click();
+    boton()!.click();
     await fixture.whenStable();
 
     expect(tarjetas()).toHaveLength(6);
-    expect(pantalla().querySelector('button')).toBeNull();
+    expect(boton()!.textContent?.trim()).toBe('Ver menos');
+    expect(boton()!.getAttribute('aria-expanded')).toBe('true');
 
     // Llegan datos nuevos con 7 alertas: la lista permanece desplegada y respeta el orden recibido
     fixture.componentRef.setInput('alertas', [...seis, alerta(7, { nombre: 'Alfa' })]);
@@ -98,6 +118,11 @@ describe('Alertas de stock', () => {
       '/admin/prendas/6',
       '/admin/prendas/7',
     ]);
+
+    boton()!.click();
+    await fixture.whenStable();
+    expect(tarjetas()).toHaveLength(5);
+    expect(boton()!.textContent?.trim()).toBe('Ver las 7');
   });
 
   it('sin alertas muestra el mensaje de que no hay nada para reponer', async () => {
@@ -105,6 +130,6 @@ describe('Alertas de stock', () => {
 
     expect(texto()).toContain('No hay nada para reponer.');
     expect(tarjetas()).toHaveLength(0);
-    expect(pantalla().querySelector('button')).toBeNull();
+    expect(boton()).toBeNull();
   });
 });

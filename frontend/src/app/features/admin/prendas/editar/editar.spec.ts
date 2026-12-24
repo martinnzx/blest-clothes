@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -6,7 +7,10 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { prendaDePrueba } from '../../../../../testing/prenda-de-prueba';
 import { PrendaDetalle } from '../prendas-api';
+import { AccionesFijas } from '../../../../shared/ui/accion-fija';
 import { Avisos } from '../../../../shared/ui/aviso';
+import { Confirmacion } from '../../../../shared/ui/confirmacion';
+import { DESDE_LA_LISTA } from '../../layout/volver-a-lista';
 import { Editar } from './editar';
 
 describe('Editar prenda: datos', () => {
@@ -22,6 +26,7 @@ describe('Editar prenda: datos', () => {
           { path: 'admin/prendas', children: [] },
           { path: 'admin/prendas/nueva', component: Editar },
           { path: 'admin/prendas/:id', component: Editar },
+          { path: 'admin/ventas/nueva', children: [] },
         ]),
       ],
     });
@@ -68,13 +73,15 @@ describe('Editar prenda: datos', () => {
   }
 
   async function guardar() {
-    pantalla().querySelector('form')!.dispatchEvent(new Event('submit'));
+    // El de los datos: el stock tiene otro formulario, más arriba
+    pantalla().querySelector('#nombre')!.closest('form')!.dispatchEvent(new Event('submit'));
     await estable();
   }
 
   it('en /nueva crea la prenda y pasa a su pantalla de edición (CA-9)', async () => {
     await abrir('/admin/prendas/nueva');
-    expect(texto()).toContain('Nueva prenda');
+    expect(pantalla().querySelector('form')).toBeTruthy();
+    expect(pantalla().querySelector('h1')).toBeNull(); // el título "Nueva prenda" lo pone el encabezado del panel
     expect(pantalla().querySelector('#precio')!.getAttribute('inputmode')).toBe('numeric');
 
     escribir('nombre', ' Top morley ');
@@ -108,6 +115,32 @@ describe('Editar prenda: datos', () => {
     expect(texto()).toContain('Elegí una categoría');
     expect(texto()).toContain('El precio tiene que ser un número entero mayor que 0');
     backend.expectNone('/api/admin/prendas');
+    // El botón está fijo abajo: el foco lleva al primer campo que hay que corregir
+    expect(document.activeElement).toBe(pantalla().querySelector('#nombre'));
+  });
+
+  it('en /nueva, "Crear prenda" reemplaza a la barra, y no se manda dos veces (CA-35 y CA-56 del rediseño)', async () => {
+    await abrir('/admin/prendas/nueva');
+    expect(pantalla().querySelector('app-accion-fija button')!.textContent).toContain(
+      'Crear prenda',
+    );
+    expect(TestBed.inject(AccionesFijas).hay()).toBe(true);
+
+    escribir('nombre', 'Top');
+    elegirCategoria(1);
+    escribir('precio', '18000');
+    await guardar();
+    await guardar(); // el Enter del teclado, con el pedido viajando
+    backend.expectOne({ method: 'POST', url: '/api/admin/prendas' }).flush(null, {
+      status: 500,
+      statusText: 'Error',
+    });
+    await estable();
+
+    expect(texto()).toContain('No pudimos conectarnos');
+    const boton = pantalla().querySelector<HTMLButtonElement>('app-accion-fija button')!;
+    expect(boton.disabled).toBe(false); // se puede reintentar con lo que ya estaba escrito
+    expect(pantalla().querySelector<HTMLInputElement>('#nombre')!.value).toBe('Top');
   });
 
   it('el nombre de más de 100 caracteres también se marca (CA-10)', async () => {
@@ -207,7 +240,8 @@ describe('Editar prenda: datos', () => {
     await estable();
 
     expect(interruptor().getAttribute('aria-checked')).toBe('true');
-    expect(texto()).toContain('Se muestra en el catálogo.');
+    expect(texto()).toContain('Se ve en el catálogo');
+    expect(texto()).not.toContain('No se ve en el catálogo');
     expect(TestBed.inject(Avisos).mensaje()).toBe('Prenda activada');
   });
 
@@ -259,27 +293,102 @@ describe('Editar prenda: datos', () => {
 
   it('una prenda inactiva se borra después de confirmar y vuelve al listado (CA-27)', async () => {
     await abrir('/admin/prendas/7', prendaDePrueba());
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     botonBorrar()!.click();
-    expect(confirmar).toHaveBeenCalledWith(
-      '¿Borrar "Top morley" para siempre? También se borran sus variantes y sus fotos.',
-    );
+    expect(TestBed.inject(Confirmacion).pregunta()).toMatchObject({
+      titulo: '¿Borrar "Top morley"?',
+      detalle: 'Se borra para siempre, con su stock y sus fotos.',
+    });
+    TestBed.inject(Confirmacion).responder(true);
+    await estable();
     backend.expectOne({ method: 'DELETE', url: '/api/admin/prendas/7' }).flush(null);
     await estable();
 
     expect(TestBed.inject(Router).url).toBe('/admin/prendas');
-    confirmar.mockRestore();
+  });
+
+  it('si el borrado termina cuando ya está en otra pantalla, no la saca de ahí', async () => {
+    await abrir('/admin/prendas/7', prendaDePrueba());
+    botonBorrar()!.click();
+    TestBed.inject(Confirmacion).responder(true);
+    await estable();
+    // Se entró desde la lista de ventas: el Atrás existe, y la sacaría de la venta que está cargando
+    await TestBed.inject(Router).navigateByUrl('/admin/ventas/nueva', { state: DESDE_LA_LISTA });
+    const atras = vi.spyOn(TestBed.inject(Location), 'back');
+
+    backend.expectOne({ method: 'DELETE', url: '/api/admin/prendas/7' }).flush(null);
+    await estable();
+
+    expect(atras).not.toHaveBeenCalled();
+    expect(TestBed.inject(Router).url).toBe('/admin/ventas/nueva');
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Prenda borrada');
+  });
+
+  it('si la prenda se termina de crear cuando ya está en otra pantalla, tampoco', async () => {
+    await abrir('/admin/prendas/nueva');
+    escribir('nombre', 'Top morley');
+    elegirCategoria(1);
+    escribir('precio', '18000');
+    await guardar();
+    await harness.navigateByUrl('/admin/ventas/nueva');
+
+    backend.expectOne({ method: 'POST', url: '/api/admin/prendas' }).flush(prendaDePrueba());
+    await estable();
+
+    expect(TestBed.inject(Router).url).toBe('/admin/ventas/nueva');
+    expect(TestBed.inject(Avisos).mensaje()).toBe('Prenda creada');
   });
 
   it('si dice que no en la confirmación, no se borra nada', async () => {
     await abrir('/admin/prendas/7', prendaDePrueba());
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
 
     botonBorrar()!.click();
+    TestBed.inject(Confirmacion).responder(false);
+    await estable();
 
     backend.expectNone('/api/admin/prendas/7');
-    confirmar.mockRestore();
+  });
+
+  it('al borrarla no se manda el stock que quedó sin guardar', async () => {
+    await abrir('/admin/prendas/7', prendaDePrueba({ variantes: [variante] }));
+    pantalla().querySelector<HTMLButtonElement>('[aria-label="Sumar uno, S negro"]')!.click();
+
+    botonBorrar()!.click();
+    TestBed.inject(Confirmacion).responder(true);
+    await estable();
+    backend.expectOne({ method: 'DELETE', url: '/api/admin/prendas/7' }).flush(null);
+    await estable();
+
+    expect(TestBed.inject(Router).url).toBe('/admin/prendas');
+    backend.expectNone('/api/admin/prendas/7/variantes/10');
+  });
+
+  it('al salir de la pantalla se guarda el stock que estaba esperando (CA-46 del rediseño)', async () => {
+    await abrir('/admin/prendas/7', prendaDePrueba({ variantes: [variante] }));
+    pantalla().querySelector<HTMLButtonElement>('[aria-label="Sumar uno, S negro"]')!.click();
+
+    await harness.navigateByUrl('/admin/prendas');
+
+    const pedido = backend.expectOne('/api/admin/prendas/7/variantes/10');
+    expect(pedido.request.body).toEqual({ stock: 4, stockAnterior: 3 });
+    expect(pedido.request.keepalive).toBe(true);
+    pedido.flush(null, { status: 500, statusText: 'Error' });
+    // Ya no está la pantalla para mostrarlo: lo dice el aviso general
+    expect(TestBed.inject(Avisos).errores()[0]).toContain(
+      'No se guardó el stock de S negro de "Top morley"',
+    );
+  });
+
+  it('las fotos van primero y los datos, después del stock (CA-44 del rediseño)', async () => {
+    await abrir('/admin/prendas/7', prendaDePrueba({ fotos: [foto], variantes: [variante] }));
+
+    const orden = [
+      ...pantalla().querySelectorAll('app-fotos, h1, [role=switch], app-variantes, form'),
+    ]
+      .filter((e) => !e.closest('app-variantes') || e.matches('app-variantes'))
+      .map((e) => e.getAttribute('role') ?? e.tagName.toLowerCase());
+    expect(orden).toEqual(['app-fotos', 'h1', 'switch', 'app-variantes', 'form']);
+    expect(pantalla().querySelector('h1')!.textContent).toContain('Top morley');
   });
 
   // ---- Hallazgos del code review ----
@@ -320,14 +429,14 @@ describe('Editar prenda: datos', () => {
       stock: 3,
     };
     const editar = harness.routeDebugElement!.componentInstance as Editar;
-    editar['actualizar'](prendaDePrueba({ variantes: [variante] })); // ...y mientras tanto se agrega una variante
+    editar['actualizar']({ variantes: [variante] }); // ...y mientras tanto se agrega una variante
     // La respuesta del PUT es de antes de la variante
     backend
       .expectOne({ method: 'PUT', url: '/api/admin/prendas/7' })
       .flush(prendaDePrueba({ nombre: 'Top nuevo' }));
     await estable();
 
-    expect(texto()).toContain('S · Negro');
+    expect(texto()).toContain('Negro');
     expect(texto()).toContain('Top nuevo');
   });
 

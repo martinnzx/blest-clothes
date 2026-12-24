@@ -93,6 +93,7 @@ class RegistrarVentaIntegrationTest {
     @Test
     void registraUnaVentaDevuelve201YDescuentaStock() throws Exception {
         Long prendaId = crearPrenda("Top Morley", 18000);
+        jdbc.update("INSERT INTO foto_prenda (prenda_id, clave, orden) VALUES (?, 'top', 1)", prendaId);
         Long varianteId = crearVariante(prendaId, "M", "Negro", 5);
         UUID clave = UUID.randomUUID();
         LocalDate hoy = hoy();
@@ -121,7 +122,8 @@ class RegistrarVentaIntegrationTest {
                 .andExpect(jsonPath("$.lineas[0].talle").value("M"))
                 .andExpect(jsonPath("$.lineas[0].color").value("Negro"))
                 .andExpect(jsonPath("$.lineas[0].precioUnitario").value(18000))
-                .andExpect(jsonPath("$.lineas[0].cantidad").value(2));
+                .andExpect(jsonPath("$.lineas[0].cantidad").value(2))
+                .andExpect(jsonPath("$.lineas[0].portadaUrl").value("/api/public/fotos/top-min.jpg"));
 
         assertThat(stockDe(varianteId)).isEqualTo(3);
     }

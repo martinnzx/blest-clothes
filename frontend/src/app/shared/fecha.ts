@@ -30,3 +30,36 @@ export function formatearFecha(iso: string): string {
   }
   return `${dia}/${mes}/${anio}`;
 }
+
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+/**
+ * Convierte "2026-12-22" en "martes 22 de diciembre", sin el año.
+ * La fecha se arma en UTC solo para saber qué día de la semana es: ahí no hay horario que la corra de día.
+ */
+export function fechaEnPalabras(iso: string): string {
+  const [anio, mes, dia] = iso.split('-').map(Number);
+  const semana = new Date(Date.UTC(anio, mes - 1, dia)).getUTCDay();
+  return `${DIAS[semana]} ${dia} de ${MESES[mes - 1]}`;
+}
+
+/** "Sábado 19 de diciembre", para un título. Con el año si no es el actual: "Viernes 19 de diciembre de 2025". */
+export function fechaCompleta(iso: string, hoy = hoyEnArgentina()): string {
+  const palabras = fechaEnPalabras(iso);
+  const anio = iso.slice(0, 4);
+  return `${palabras[0].toUpperCase()}${palabras.slice(1)}${anio === hoy.slice(0, 4) ? '' : ` de ${anio}`}`;
+}

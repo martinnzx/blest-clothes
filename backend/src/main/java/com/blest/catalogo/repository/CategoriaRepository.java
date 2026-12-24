@@ -49,6 +49,47 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
     List<Categoria> listarConPrendasActivas();
 
     /**
+     * Las categorías con prendas activas, de más a menos prendas, cada una con la foto que la representa en el
+     * inicio del catálogo (RN-2 y RN-3 del rediseño visual): la primera foto de su prenda activa más nueva, con
+     * prioridad para las que tienen stock.
+     *
+     * Es SQL de Postgres (nativeQuery) por el DISTINCT ON, que en JPQL no existe: ordena las filas y se queda con
+     * la PRIMERA de cada categoría. El ORDER BY de adentro decide cuál gana, y tiene que empezar por la misma
+     * columna del DISTINCT ON. Postgres ordena false antes que true, por eso "tiene stock" va con DESC.
+     */
+    @Query(value = """
+            SELECT c.id AS id, c.nombre AS nombre, elegida.clave AS clave
+            FROM categoria c
+            JOIN (
+                SELECT categoria_id, count(*) AS cantidad
+                FROM prenda
+                WHERE activa
+                GROUP BY categoria_id
+            ) activas ON activas.categoria_id = c.id
+            JOIN (
+                SELECT DISTINCT ON (p.categoria_id) p.categoria_id, f.clave
+                FROM prenda p
+                LEFT JOIN foto_prenda f ON f.prenda_id = p.id
+                WHERE p.activa
+                ORDER BY p.categoria_id,
+                    EXISTS (SELECT 1 FROM variante v WHERE v.prenda_id = p.id AND v.stock > 0) DESC,
+                    p.creado_en DESC, p.id DESC,
+                    f.orden, f.id
+            ) elegida ON elegida.categoria_id = c.id
+            ORDER BY activas.cantidad DESC, lower(c.nombre), c.id
+            """, nativeQuery = true)
+    List<CategoriaConClave> listarConFoto();
+
+    /** La clave de la foto, o null si la prenda elegida no tiene ninguna (no debería pasar con una activa). */
+    interface CategoriaConClave {
+        Long getId();
+
+        String getNombre();
+
+        String getClave();
+    }
+
+    /**
      * Proyección: Spring Data arma un objeto con estos getters a partir de cada fila de la consulta.
      * Solo trae las columnas que se piden, no la entidad completa.
      */

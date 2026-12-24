@@ -1,34 +1,60 @@
-<section aria-labelledby="titulo-alertas" class="flex flex-col gap-3">
-  <div class="flex items-baseline justify-between gap-2">
-    <h3 id="titulo-alertas" class="text-lg font-semibold text-tinta">Stock bajo</h3>
-    @if (alertas().length > 0) {
-      <span class="text-sm text-tinta-suave">{{ cantidadTexto() }}</span>
+<section aria-labelledby="titulo-alertas" class="pt-5">
+  <div class="flex min-h-11 items-center justify-between gap-3 px-3 pb-2.5">
+    <h2 appTitulo="seccion" id="titulo-alertas">Para reponer</h2>
+    @if (noEntranTodas()) {
+      <!-- El mismo botón abre y cierra: así el foco no se pierde -->
+      <button
+        appBoton
+        variante="texto"
+        type="button"
+        class="-mr-3 shrink-0"
+        [attr.aria-expanded]="desplegada()"
+        aria-controls="prendas-para-reponer"
+        (click)="alternar()"
+      >
+        {{ textoDelBoton() }}
+      </button>
     }
   </div>
 
   @if (alertas().length === 0) {
-    <p class="rounded-lg border border-borde bg-superficie px-4 py-4 text-sm text-tinta-suave">
-      No hay nada para reponer.
-    </p>
+    <p class="px-3 text-[1.0625rem] text-tinta-suave">No hay nada para reponer.</p>
   } @else {
-    <ul class="flex flex-col gap-3">
+    <ul
+      id="prendas-para-reponer"
+      aria-label="Prendas con poco stock"
+      [class]="
+        desplegada()
+          ? 'grid grid-cols-2 gap-x-1.5 gap-y-5 sm:grid-cols-3'
+          : 'flex snap-x snap-proximity scroll-pl-3 gap-1.5 overflow-x-auto px-3 [scrollbar-width:none]'
+      "
+    >
       @for (alerta of visibles(); track alerta.prendaId) {
-        <li>
+        <li [class]="desplegada() ? 'min-w-0' : 'w-37.5 shrink-0 snap-start'">
           <a
             [routerLink]="['/admin/prendas', alerta.prendaId]"
-            class="flex gap-3 rounded-lg border border-borde bg-superficie p-3 active:bg-marca-suave"
+            class="block active:opacity-80"
+            [class]="desplegada() ? '' : 'focus-visible:-outline-offset-2'"
           >
-            <app-miniatura [url]="alerta.portadaUrl" />
-            <div class="flex min-w-0 flex-1 flex-col gap-1">
-              <p class="truncate font-medium text-tinta">{{ alerta.nombre }}</p>
-              <ul class="flex flex-col gap-0.5 text-sm">
+            <app-miniatura [url]="alerta.portadaUrl" tamanio="completa" />
+            <div
+              class="pt-2 text-[0.9375rem] leading-5.25"
+              [class]="desplegada() ? 'px-3' : 'px-1'"
+            >
+              <h3 class="text-base leading-5.5" [class.truncate]="!desplegada()">
+                {{ alerta.nombre }}
+              </h3>
+              <ul>
                 @for (variante of alerta.variantes; track variante.talle + '-' + variante.color) {
                   <li
-                    [class.text-error]="variante.stock === 0"
-                    [class.text-alerta]="variante.stock > 0"
+                    [class]="variante.stock === 0 ? 'text-tinta-suave' : 'font-medium text-marca'"
                   >
-                    {{ descripcionVariante(variante) }}
+                    {{ variante.talle }} {{ variante.color.toLowerCase() }}:
+                    <span class="whitespace-nowrap">{{ estadoDe(variante) }}</span>
                   </li>
+                }
+                @if (alerta.ocultos > 0) {
+                  <li class="text-tinta-suave">y {{ alerta.ocultos }} más</li>
                 }
               </ul>
             </div>
@@ -36,11 +62,5 @@
         </li>
       }
     </ul>
-
-    @if (hayMas()) {
-      <button appBoton variante="secundario" ancho="completo" type="button" (click)="verTodas()">
-        Ver todas ({{ alertas().length }})
-      </button>
-    }
   }
 </section>

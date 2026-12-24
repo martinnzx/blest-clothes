@@ -1,7 +1,20 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 /**
- * Foto cuadrada de 80×80 px de una prenda, o un recuadro "Sin foto" si no tiene portada.
+ * chica: 72×90 (listas cortas, como las más vendidas). grande: 104×130 (la lista de prendas, una venta).
+ * completa: todo el ancho del lugar donde está, en 3:4, como en el catálogo ("Para reponer").
+ */
+export type TamanioMiniatura = 'chica' | 'grande' | 'completa';
+
+// Las clases van escritas enteras para que Tailwind las encuentre (frontend/AGENTS.md)
+const MEDIDAS: Record<TamanioMiniatura, { ancho: number; alto: number; clases: string }> = {
+  chica: { ancho: 72, alto: 90, clases: 'h-22.5 w-18' },
+  grande: { ancho: 104, alto: 130, clases: 'h-32.5 w-26' },
+  completa: { ancho: 300, alto: 400, clases: 'aspect-3/4 w-full' },
+};
+
+/**
+ * La foto vertical de una prenda en el panel, o un lugar neutro del mismo tamaño si no tiene (CA-4).
  * Con width y height fijos para que la página no salte mientras descarga (constitution §7).
  */
 @Component({
@@ -12,14 +25,16 @@ import { Component, input } from '@angular/core';
       <img
         [src]="src"
         alt=""
-        width="80"
-        height="80"
+        [attr.width]="medida().ancho"
+        [attr.height]="medida().alto"
         loading="lazy"
-        class="size-20 rounded-md bg-fondo object-cover"
+        class="bg-borde/50 object-cover"
+        [class]="medida().clases"
       />
     } @else {
       <div
-        class="flex size-20 items-center justify-center rounded-md bg-fondo text-xs text-tinta-tenue"
+        class="flex items-center justify-center bg-borde/50 text-sm text-tinta-tenue"
+        [class]="medida().clases"
       >
         Sin foto
       </div>
@@ -28,4 +43,7 @@ import { Component, input } from '@angular/core';
 })
 export class Miniatura {
   readonly url = input.required<string | null>();
+  readonly tamanio = input<TamanioMiniatura>('chica');
+
+  protected readonly medida = computed(() => MEDIDAS[this.tamanio()]);
 }

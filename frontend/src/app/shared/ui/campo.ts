@@ -13,18 +13,18 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'app-campo',
   template: `
-    <label [for]="para()" class="block text-sm font-medium text-tinta">
+    <label [for]="para()" class="block font-medium text-tinta">
       {{ etiqueta() }}
       @if (opcional()) {
         <span class="font-normal text-tinta-tenue">(opcional)</span>
       }
     </label>
-    <div class="mt-1"><ng-content /></div>
+    <div class="mt-1.5"><ng-content /></div>
     @if (ayuda(); as ayuda) {
-      <p [id]="para() + '-ayuda'" class="mt-1 text-sm text-tinta-suave">{{ ayuda }}</p>
+      <p [id]="para() + '-ayuda'" class="mt-1.5 text-tinta-suave">{{ ayuda }}</p>
     }
     @if (error(); as error) {
-      <p [id]="para() + '-error'" class="mt-1 text-sm text-error">{{ error }}</p>
+      <p [id]="para() + '-error'" class="mt-1.5 text-error">{{ error }}</p>
     }
   `,
   host: { class: 'block min-w-0' },

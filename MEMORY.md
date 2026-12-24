@@ -4,9 +4,154 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 ---
 
+## 2026-12-22: Implementación del rediseño visual
+
+- **En esta feature no se explican los conceptos antes de cada tarea.** Claude Code implementa directo, y al terminar cada una da un resumen breve y hace el commit. Es una excepción: la regla de `AGENTS.md` sigue para las demás features.
+  *Motivo:* lo pidió el usuario al empezar la T01.
+- **La sombra de la portada es más oscura que la del lienzo** (T01).
+  *Motivo:* el título blanco sobre una foto muy clara daba 1,65:1, y la spec pide 3:1 (CA-3). Ahora da 3,6:1 aunque la foto sea blanca.
+- **Las sombras para el texto sobre fotos incluyen su padding de arriba** (`sombra-portada` y `sombra-categoria`, en `styles.css`).
+  *Motivo:* así el texto siempre arranca donde la sombra ya alcanza, aunque el título ocupe más renglones.
+- **Los botones de ancho completo miden 52 px de alto.**
+  *Motivo:* el lienzo usa 48, 52 y 54 según la pantalla; una sola medida evita sumar variantes que casi no se distinguen.
+
+- **La página reserva siempre el lugar de la barra de scroll** (`scrollbar-gutter: stable`, T02).
+  *Motivo:* al abrir una hoja se bloquea el scroll de atrás, y en la computadora la barra desaparecía y corría todo. En el celular no cambia nada.
+- **Si se cambia de pantalla o entra otra pregunta con una confirmación abierta, la respuesta es "no"** (T02).
+  *Motivo:* nunca se borra ni se anula algo sin que la dueña lo haya tocado.
+
+- **El título de cada pantalla es su `h1`, y el logo pasó a ser un link al inicio** (T03, 2026-12-23).
+  *Motivo:* antes el `h1` era el logo, igual en toda la app: un lector de pantalla no podía saber en qué pantalla estaba.
+
+- **Las fotos que ya estaban en la carpeta local se copiaron a mano como medianas** (T04, 2026-12-23). El comando está en `tasks.md`.
+  *Motivo:* todavía no hay deploy, así que no hacía falta un proceso de migración. Las fotos nuevas ya se guardan en los tres tamaños.
+- **La foto de una línea de venta es la que la prenda tiene hoy, no la del día de la venta** (T06).
+  *Motivo:* la foto solo ayuda a reconocer la prenda. El nombre, el talle, el color y el precio sí quedan como estaban al vender.
+
+- **La portada provisoria es `public/portada.svg`, una imagen lisa bordó** (T07). Los textos, la imagen y la categoría están en `features/catalogo/portada.ts`.
+  *Motivo:* la foto definitiva la tiene que confirmar la dueña. Para cambiarla alcanza con ese archivo.
+- **"Volver", en una prenda, se decide por lo que la tarjeta anotó en el historial** (`DESDE_UNA_TARJETA`, T09).
+  *Motivo:* es un dato de cada entrada del historial, así que sigue siendo cierto al recargar o al ir y volver con los botones del navegador. La memoria anterior podía sacar a la clienta del sitio.
+- **Al filtrar, el catálogo no vuelve arriba** (T10). En la computadora los filtros se aplican en el momento, desde una columna a la izquierda.
+  *Motivo:* si la página saltara con cada toque, se perderían de vista los colores que se están eligiendo.
+
+Etapa 7, el cierre (2026-12-23):
+
+- **"Salir" y la flecha para volver se quedan, y la sesión sigue durando 8 horas.** Lo decidió el usuario.
+  *Motivo:* "Salir" sirve en un celular ajeno o prestado, y la flecha, en el iPhone, que no tiene botón Atrás. Se evaluó una sesión de 30 días, para no pedir la contraseña casi todos los días, y se descartó.
+- **Antes del PR, el código lo revisan Antigravity y Claude Code, por turnos** (`specs/rediseno-visual/revision.md`). El que revisa anota y no corrige.
+  *Motivo:* esta feature la escribió y la revisó el mismo agente. Lo pidió el usuario.
+- **De los 13 hallazgos de esa revisión se corrigen 8 y se descartan 5.** Lo aprobó el usuario; el detalle está en `revision.md`.
+  *Motivo:* de los descartados, uno no puede pasar, otro no se pudo reproducir y los demás piden un recorrido muy puntual o un arreglo peor que la falla.
+- **Lo que termina cuando la dueña ya está en otra pantalla avisa, pero no la mueve de ahí** (borrar o crear una prenda; "Nueva venta" ya lo hacía).
+  *Motivo:* con mala señal, el borrado podía sacarla de una venta a medio cargar, y se perdía.
+- **La foto definitiva de la portada se carga después** y deja de ser condición para terminar el rediseño.
+  *Motivo:* decisión del usuario. Tiene que estar antes del deploy.
+- **"Buscar" enfoca un campo provisorio, que no se ve, mientras abre el catálogo** (`catalogo/buscador.ts`).
+  *Motivo:* iOS solo abre el teclado si algo recibe el foco en el mismo toque, y el buscador todavía no existe. Después el foco pasa al de verdad.
+- **Con una hoja abierta, el Atrás del celular cierra solo la hoja** (guard `atrasCierraHoja`). El router usa `canceledNavigationResolution: 'computed'`, para que al frenar el Atrás el historial quede como estaba.
+  *Motivo:* en el iPhone del usuario, el gesto cerraba la hoja y además volvía a la pantalla anterior. Se descartó sumar un paso al historial por cada hoja: había que sacarlo al cerrarla con un botón, y eso se cruzaba con el cambio de pantalla de la acción confirmada.
+- **Los cambios de Ventas que pidió el usuario van en otra rama, después del rediseño** (009 en el roadmap): número de venta, motivo de anulación, y devoluciones y cambios.
+  *Motivo:* tocan la base y el backend, y las devoluciones necesitan su propia spec.
+- **La portada del inicio lleva solo el título, sin "Ver vestidos"** (cambia CA-8 y RN-1). La foto entera sigue siendo un link a la categoría.
+  *Motivo:* lo pidió el usuario en la prueba manual.
+- **En el panel, volver a una lista es el Atrás del navegador si se entró desde ella** (`DESDE_LA_LISTA` y `appVolverA`). Si se entró por otro lado, va a la lista sin filtros. Es el mismo criterio que `DESDE_UNA_TARJETA` en el catálogo.
+  *Motivo:* la flecha perdía la categoría elegida, y el Atrás no (prueba manual del usuario).
+- **Con el teclado abierto, la barra y el botón fijo de abajo se esconden** (`Teclado`). Se mide el alto que se ve y no el foco.
+  *Motivo:* al deslizar quedaban flotando, con un espacio blanco hasta el teclado. En Android se puede cerrar el teclado con el campo todavía enfocado, y la barra no volvería.
+- **Un stock sin guardar siempre viaja con el número que la dueña vio al cambiarlo**, aunque la pantalla ya haya traído uno más nuevo de los otros talles (code review de la T17).
+  *Motivo:* ese número es el que le permite al backend darse cuenta de que hubo una venta en el medio. Con el nuevo, lo escrito antes de la venta la pisaba.
+- **Lo que se escribe en un buscador espera si se está yendo a otra pantalla** (`shared/esperar-navegacion.ts`), y cambiar solo los filtros de la URL ya no cierra una confirmación abierta.
+  *Motivo:* con una conexión lenta, la búsqueda cancelaba el cambio de pantalla y el toque se perdía.
+- **La página reserva el alto del encabezado y de la barra al enfocar algo** (`scroll-padding`, en `styles.css`).
+  *Motivo:* al recorrer con Tab, lo enfocado quedaba escondido detrás de la barra de abajo. Ni los tests ni Lighthouse lo detectan.
+
+Etapa 6, el panel (2026-12-23):
+
+- **El marco del panel no pone márgenes: los pone cada pantalla** (T11).
+  *Motivo:* en el diseño nuevo las fotos llegan hasta el borde.
+- **La fecha de "Hoy" es la de los datos que se ven, no la del reloj** (T11).
+  *Motivo:* si a la mañana no se pudo actualizar, las ventas de ayer no pueden aparecer como de hoy.
+- **Los filtros de la lista de prendas viven en la URL** (T12), como los del catálogo y el período de las ventas.
+  *Motivo:* recargar o volver de una prenda los perdía (CA-57).
+- **La lista de prendas ya no dice la categoría de cada una** (T12, cambia CA-28 de la 002).
+  *Motivo:* el lienzo la reemplaza por las pestañas de categorías.
+- **El stock se guarda solo, y de cada talle viaja un pedido por vez** (T13). Lo que se toca mientras tanto sale después, con el stock recién guardado como "anterior". El pedido va con `keepalive`, para que llegue aunque se cierre la página.
+  *Motivo:* con dos pedidos a la vez, el backend rechazaría el segundo como si una venta hubiera cambiado el stock.
+- **Una venta anulada sigue mostrando el medio de pago** (T14). El lienzo lo saca.
+  *Motivo:* sirve para saber cómo devolver la plata.
+- **El buscador de "Nueva venta" arranca con todas las prendas** (T15), y se cierra con el historial.
+  *Motivo:* se puede elegir sin escribir, y el Atrás del celular hace lo mismo que la flecha.
+- **Una pantalla puede cambiar el encabezado del panel con `EncabezadoPropio`** (T15).
+  *Motivo:* el buscador vive en la misma ruta que la venta, y los datos de la ruta no alcanzan para decir "Agregar prenda".
+- **Para borrar algo en uso de las listas no se consulta al backend** (T16): el aviso sale de la cantidad que ya se ve en la fila.
+  *Motivo:* mandar el pedido sin preguntar podría borrarlo, si justo dejó de usarse.
+
+## 2026-12-22: Se rehace la estética de Blest
+
+- **Con el MVP completo, lo próximo es un rediseño visual de la app.** El orden queda: rediseño → deploy → 007 (ganancia), que el usuario dejó para más adelante.
+  *Motivo:* al usuario la app le resulta muy genérica y no quiere que parezca hecha por IA. El deploy va al final, porque quiere tomarse el tiempo de aprenderlo.
+- **La paleta de colores no cambia.** Lo demás de "Bordó satinado" (2026-12-17) queda abierto: tipografías, formas, composición y componentes.
+  *Motivo:* el usuario está conforme con los colores.
+- **Las tres primeras direcciones se descartaron:** "A. Afiche", "B. Etiqueta" y "C. Encaje" (lienzo: https://claude.ai/artifact/VJ6kKZuUYkaQqB2QNxYw4y).
+  *Motivo:* ninguna terminó de convencer al usuario.
+- **La base del rediseño es el catálogo de Enbabia, con rasgos de Cataleia.** El usuario trajo cuatro referencias (Lioness, Oh Polly, Enbabia y Cataleia) y eligió esas dos. Enbabia es la que más le gustó.
+  *Motivo:* son tiendas donde la foto hace el diseño y el resto es neutro, lo contrario de la primera ronda.
+- **El inicio y el catálogo van en pantallas separadas.** El inicio tiene la portada, las categorías con foto y las recién llegadas; el catálogo, el buscador, los filtros y la grilla. Reemplaza la idea anterior de poner la portada arriba de la grilla.
+  *Motivo:* lo propuso el usuario al ver el diseño. Con la barra de abajo, cada pantalla tiene su lugar y se llega al catálogo con un toque.
+- **La dirección elegida es la "versión F"** (https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-f). Parte de la E, con las correcciones del usuario: encabezado claro con el logo oscuro, Jost en los nombres y precios, y fotos de la prenda que se deslizan, sin miniaturas. De la E quedan la portada con su letra (Bodoni Moda cursiva) y la barra fija de abajo.
+  *Motivo:* le gustaron la D y la E, más la E, y eligió qué tomar de cada una.
+- **La barra fija y la cinta de avisos van en `tinta` (casi negro), con letra blanca.** Se descartaron la barra bordó, la clara y la chocolate.
+  *Motivo:* al usuario no le cerraba el bordó, y eligió la negra después de comparar las tres opciones en pantalla.
+- **En la prenda, "Consultar por WhatsApp" reemplaza a la barra.** Es una propuesta de Claude Code que el usuario vio y no objetó: se confirma en la spec.
+  *Motivo:* con dos botones de WhatsApp a la vista, la clienta podría usar el general y mandar el mensaje sin la prenda, el talle ni el color.
+- **El catálogo no lleva pie de página ni fondos rosas.** El "Escribinos por WhatsApp" del pie (004) pasa a la barra de abajo. La cinta "Envíos a todo el país. Comprás por WhatsApp" se queda arriba del inicio.
+  *Motivo:* al usuario no le gustaron el contenido del pie ni esos colores; el mensaje de la cinta sí le sirve.
+- **El diseño del panel en el celular está aprobado** (https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-panel): es el catálogo visto desde adentro, con las mismas fotos, letras y barra negra, y sin cajas con borde. El usuario aceptó estos cambios sobre lo que ya había:
+  - **"Salir" pasa de la barra al encabezado**, y la barra queda con Inicio, Prendas, Ventas y Listas (cambia CA-2 y CA-3 de la 006). *Motivo:* no tocarlo sin querer y tener la misma barra de cuatro que el catálogo.
+  - **En "Nueva venta", "Confirmar venta por $ …" reemplaza a la barra.** *Motivo:* es la única acción de esa pantalla, y se ve el total antes de confirmar.
+  - **En "Para reponer", cada prenda muestra hasta dos talles y "y N más"**; "Ver las N" abre todas con el detalle completo (cambia CA-4 y CA-6 de la 006). *Motivo:* son fotos que se deslizan, y una prenda agotada en todos sus talles estiraría la fila.
+  - **En una prenda, el orden es fotos, visibilidad, stock y datos**, con el stock agrupado por color y botones − y +. *Motivo:* el stock es lo que más se toca, y a esa pantalla se llega desde las alertas.
+- **El catálogo en computadora está aprobado** (https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-compu). La barra de abajo no se muestra y sus cuatro destinos pasan al encabezado; los filtros quedan a la vista, a la izquierda; la portada va al lado de las categorías, y en la prenda el encabezado no lleva WhatsApp.
+  *Motivo:* las fotos de Blest son verticales y a todo el ancho cortarían la prenda. En la prenda queda un solo WhatsApp, el que lleva la prenda, el talle y el color.
+- **Se dibujan todas las pantallas del panel antes de la spec**, también Listas, "Nueva prenda", el detalle de una venta y el login.
+  *Motivo:* Antigravity implementa desde los archivos, y lo que no está dibujado lo tendría que improvisar.
+- **Listas, "Nueva prenda", la prenda recién creada, el detalle de una venta y el login también están aprobados**, con estos cambios:
+  - **Categorías, Talles y Colores son pestañas de una sola pantalla**, sin el menú intermedio. *Motivo:* un toque menos.
+  - **Las confirmaciones (borrar, anular) usan una hoja que sube desde abajo**, en lugar del cartel del navegador (`window.confirm`). *Motivo:* tener el estilo de Blest y quedar al alcance del pulgar.
+  - **El detalle de una venta muestra la foto de cada prenda.** Suma un cambio chico en el backend, porque hoy la API no la manda.
+- **El inicio del panel empieza por "Hoy"** (opción 3 de https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-inicio): el título, la fecha chica y gris al lado, el total del día, la cantidad de ventas y un botón "Nueva venta". En la sección "Ventas" queda solo "Este mes". El encabezado tiene fondo blanco y una línea abajo, y queda fijo al deslizar.
+  *Motivo:* al usuario no le gustaban la fecha suelta ni el botón "Registrar una venta" a todo el ancho, y sin división el logo parecía parte del contenido. Se descartaron una fila única con la fecha y la acción, y un "+" en el centro de la barra.
+- **"Salir" es un ícono (puerta con flecha) en el encabezado, y pregunta antes de salir** con la hoja que sube desde abajo. Va en las pantallas principales del panel: Inicio, Prendas, Ventas y Listas.
+  *Motivo:* el usuario lo eligió entre tres opciones (https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-salir). Se descartaron un menú "Tu cuenta" y un "Salir del panel" al final del inicio.
+- **Todo el panel lleva el encabezado blanco con la línea abajo**, fijo al deslizar, salvo el login, que no tiene encabezado.
+  *Motivo:* es el que el usuario eligió para el inicio, y así todas las pantallas son iguales.
+- **En el detalle de una venta, el total es el título.** La fecha (Jost, 16 px, gris) va debajo, junto con el medio de pago.
+  *Motivo:* al usuario no le gustaba la fecha como título en cursiva, y en una venta lo que más importa es el total.
+- **La spec del rediseño está aprobada** (`specs/rediseno-visual/spec.md`), con sus seis propuestas: el inicio en `/` y el catálogo en `/prendas`; "Catálogo" y "Buscar" en la barra; el WhatsApp de la prenda reemplaza a la barra; solo se marcan las inactivas y las ventas van por día; versión de computadora desde 1024 px; y el encabezado del catálogo sin línea.
+- **El plan del rediseño está aprobado** (`specs/rediseno-visual/plan.md`). Lo principal:
+  - **Un solo pedido para el inicio** (`GET /api/public/inicio`), sin migraciones. *Motivo:* un solo estado de carga y de error, como el dashboard.
+  - **Una foto mediana de 800 px** para el catálogo; la miniatura de 400 px queda para el panel. A las fotos locales se les genera a mano, una sola vez. *Motivo:* con 400 px se verían borrosas, y todavía no hay producción.
+  - **Las hojas usan el `<dialog>` nativo**, y un servicio `Confirmacion` reemplaza a `window.confirm`. *Motivo:* sin librerías, y con el foco y Escape resueltos.
+  - **El stock con − y + se guarda solo a los 1,5 segundos del último toque**, y también al salir. *Motivo:* en iPhone los botones no reciben el foco, así que guardar al salir de la fila no funcionaría.
+  - **Dependencia nueva: `@fontsource/gloock`**, solo para el logo. *Motivo:* es la letra del diseño aprobado, y se sirve desde el propio sitio.
+- **Esta feature la implementa Claude Code**, no Antigravity. Es una excepción pedida por el usuario: los roles de `AGENTS.md` no cambian para las demás.
+- **La portada del catálogo es fija por ahora:** la foto, el título, el texto del link y la categoría van juntos en un solo archivo del frontend. Que la dueña la cambie desde el panel pasa a la **008**, la próxima feature.
+  *Motivo:* es una función nueva (pantalla, tabla y subida de foto) y mezclarla con el cambio visual haría todo más largo de revisar.
+- **Las fotos de las categorías del inicio son automáticas:** la foto principal de la prenda activa más nueva de cada una, con prioridad para las que tienen stock. Se muestran las cuatro categorías con más prendas activas.
+  *Motivo:* la dueña no carga nada extra y se renuevan solas. Se descartó subir una foto por categoría desde Listas.
+- **Los diseños se muestran con fotos reales de Blest.** El usuario autorizó bajar doce de su Instagram para el lienzo privado (https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb). No van al repo.
+  *Motivo:* con prendas dibujadas, cualquier diseño parece hecho por IA y no se puede juzgar.
+- **Va como mini feature sin número**, en `feature/rediseno-visual` y `specs/rediseno-visual/`, igual que la identidad visual. No se toca código hasta elegir una dirección y aprobar spec y plan.
+- **Se suman dos skills de diseño a Claude Code**, además de `frontend-design`, que ya estaba. Son de usuario (`~/.claude/skills/`): no están en el repo ni son dependencias de la app, y Antigravity no las tiene.
+  - `impeccable` 4.13.20 (https://github.com/pbakaus/impeccable): comandos para criticar y pulir, y un detector de rasgos típicos de IA. Usa un ejecutable propio en `~/.impeccable/bin/`.
+  - `design-taste-frontend` 2.6.0 (https://github.com/Leonxlnx/taste-skill): dirección de arte a partir del brief y revisión en el navegador. Se instaló el paquete compacto.
+
+  *Motivo:* las pidió el usuario. Antes de instalarlas se revisaron: Windows Defender no encontró amenazas, no había instrucciones ocultas, el ejecutable coincide con el hash publicado y está firmado, y el paquete compacto es idéntico al que se arma desde su código. Se instalaron **sin sus hooks**, que corren solos en cada edición o al final de cada turno.
+
 ## 2026-12-22: Cierre de la 006 (dashboard)
 
-- **La 006 quedó terminada**, y con ella el MVP. Va a `develop` con el PR #17. T01 a T07 las hizo Antigravity; la T08 (code review, sus arreglos y el cierre), Claude Code.
+- **La 006 quedó terminada**, y con ella el MVP. Se mergeó en `develop` con el PR #17. T01 a T07 las hizo Antigravity; la T08 (code review, sus arreglos y el cierre), Claude Code.
 - **`PrendasApi` avisa cuando termina un cambio** (`cambios`), igual que `VentasApi`, y el inicio del panel se recarga (T08).
   *Motivo:* el stock se guarda al salir del campo, así que el pedido puede seguir viajando cuando la dueña ya está en el inicio. Sin el aviso, la alerta quedaba con el número viejo.
 - **Una pantalla que muestra datos que se cambian en otra tiene que recargarse cuando ese cambio termina, no solo al entrar.**

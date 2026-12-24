@@ -1,14 +1,7 @@
 import { convertToParamMap } from '@angular/router';
 
-import {
-  SIN_FILTROS,
-  aUrl,
-  cantidadDeFiltros,
-  clave,
-  desdeUrl,
-  hayFiltros,
-  idDeUrl,
-} from './filtros-url';
+import { idDeUrl } from '../../shared/id-de-url';
+import { SIN_FILTROS, aUrl, cantidadDeFiltros, clave, desdeUrl, hayFiltros } from './filtros-url';
 
 describe('Filtros en la URL', () => {
   it('lee todos los filtros de la URL', () => {

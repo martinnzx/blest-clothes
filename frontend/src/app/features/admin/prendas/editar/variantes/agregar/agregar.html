@@ -1,0 +1,84 @@
+<form (submit)="agregar($event)" novalidate class="flex flex-col gap-3.5">
+  <h3 class="text-[1.0625rem] font-semibold">Agregar talle y color</h3>
+  <div class="flex gap-2">
+    <select
+      #primero
+      appEntrada
+      aria-label="Talle"
+      (change)="elegir('talle', $event)"
+      class="flex-1"
+    >
+      <option value="" [selected]="talleElegido() === ''">Talle</option>
+      @for (talle of talles(); track talle.id) {
+        <option [value]="talle.id" [selected]="talleElegido() === talle.id.toString()">
+          {{ talle.nombre }}
+        </option>
+      }
+      <option [value]="NUEVO">Agregar uno nuevo</option>
+    </select>
+    <select appEntrada aria-label="Color" (change)="elegir('color', $event)" class="flex-[1.4]">
+      <option value="" [selected]="colorElegido() === ''">Color</option>
+      @for (color of colores(); track color.id) {
+        <option [value]="color.id" [selected]="colorElegido() === color.id.toString()">
+          {{ color.nombre }}
+        </option>
+      }
+      <option [value]="NUEVO">Agregar uno nuevo</option>
+    </select>
+  </div>
+
+  @if (creando(); as que) {
+    <!-- Crear un talle o un color sin salir de la prenda (CA-15 de la 002) -->
+    <div class="flex flex-col gap-3 border-y border-borde py-4">
+      <p class="font-medium">{{ que === 'talle' ? 'Nuevo talle' : 'Nuevo color' }}</p>
+      <div class="flex gap-2">
+        @if (que === 'color') {
+          <input
+            appMuestra
+            type="color"
+            aria-label="Muestra del color nuevo"
+            [value]="hexNuevo()"
+            (input)="escribirHexNuevo($event)"
+          />
+        }
+        <input
+          appEntrada
+          type="text"
+          autocomplete="off"
+          [attr.aria-label]="que === 'talle' ? 'Nombre del talle nuevo' : 'Nombre del color nuevo'"
+          [value]="nombreNuevo()"
+          (input)="escribirNombreNuevo($event)"
+          (keydown.enter)="crear($event)"
+          class="flex-1"
+        />
+      </div>
+      @if (errorCrear()) {
+        <p role="alert" class="text-error">{{ errorCrear() }}</p>
+      }
+      <div class="grid grid-cols-2 gap-2">
+        <button appBoton variante="secundario" type="button" (click)="creando.set(null)">
+          Cancelar
+        </button>
+        <button appBoton type="button" [disabled]="ocupado()" (click)="crear($event)">Crear</button>
+      </div>
+    </div>
+  }
+
+  <div class="flex flex-wrap items-center gap-2.5">
+    <span class="font-medium" aria-hidden="true">Stock</span>
+    <app-contador
+      de="stock"
+      campo="Stock del talle y color nuevo"
+      [valor]="stock()"
+      [sinMenos]="stock() === '0'"
+      (paso)="sumarStock($event)"
+      (escrito)="stock.set($event)"
+    />
+    <button appBoton type="submit" class="flex-1" [disabled]="ocupado()">
+      {{ agregando() ? 'Agregando…' : 'Agregar' }}
+    </button>
+  </div>
+  @if (error()) {
+    <p role="alert" class="text-error">{{ error() }}</p>
+  }
+</form>

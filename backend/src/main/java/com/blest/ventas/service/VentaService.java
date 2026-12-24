@@ -88,7 +88,7 @@ public class VentaService {
         // 2. Idempotencia: si esta clave ya se registró, devolver esa venta sin tocar el stock.
         Optional<Venta> existente = ventaRepository.findByClave(request.clave());
         if (existente.isPresent()) {
-            return new ResultadoRegistro(VentaDetalleResponse.de(existente.get()), false);
+            return new ResultadoRegistro(aDetalle(existente.get()), false);
         }
 
         // 3. Recién después del bloqueo, cargar las variantes con su stock actualizado.
@@ -130,7 +130,7 @@ public class VentaService {
         detalles.forEach(venta::agregarDetalle);
 
         Venta guardada = ventaRepository.save(venta);
-        return new ResultadoRegistro(VentaDetalleResponse.de(guardada), true);
+        return new ResultadoRegistro(aDetalle(guardada), true);
     }
 
     /**
@@ -170,7 +170,11 @@ public class VentaService {
         }
 
         venta.anular(ahora);
-        return VentaDetalleResponse.de(venta);
+        return aDetalle(venta);
+    }
+
+    private VentaDetalleResponse aDetalle(Venta venta) {
+        return VentaDetalleResponse.de(venta, prendaRepository.clavesDePortada(venta.idsDePrendas()));
     }
 
     private List<Long> extraerVariantesSinRepetir(List<LineaVentaRequest> lineas) {

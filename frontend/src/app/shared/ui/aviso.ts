@@ -40,7 +40,7 @@ export class Avisos {
 }
 
 /**
- * El cartelito del aviso: abajo, justo arriba de la barra de navegación, para que se vea aunque la
+ * El cartelito del aviso: abajo, justo arriba de la barra o de la acción fija, para que se vea aunque la
  * dueña haya bajado en la pantalla. role=status: los lectores de pantalla también lo anuncian.
  */
 @Component({
@@ -48,7 +48,7 @@ export class Avisos {
   imports: [Boton],
   template: `
     <div
-      class="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-center gap-2 px-4"
+      class="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-center gap-2 px-4"
     >
       @for (error of avisos.errores(); track $index) {
         <div

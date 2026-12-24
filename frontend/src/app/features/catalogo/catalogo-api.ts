@@ -1,7 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, timeout } from 'rxjs';
 
+import { ESPERA_MAXIMA } from '../../core/api/espera';
 import { Pagina } from '../../core/api/pagina';
 
 /** El aviso de stock bajo de una variante (CA-20). El número exacto nunca llega (RN-2). */
@@ -16,10 +17,25 @@ export interface TarjetaCatalogo {
   id: number;
   nombre: string;
   precio: number;
-  /** La miniatura de la portada. */
+  /** La foto mediana (800 px) de la portada. */
   portadaUrl: string | null;
   /** Ninguna variante tiene stock: lleva la etiqueta "Sin stock" (CA-4). */
   sinStock: boolean;
+}
+
+export interface CategoriaInicio {
+  id: number;
+  nombre: string;
+  /** La foto que la representa: la de su prenda más nueva con stock. */
+  fotoUrl: string | null;
+}
+
+/** La pantalla de inicio. Sin datos, las listas vienen vacías. */
+export interface InicioCatalogo {
+  /** Todas las que tienen prendas activas, de más a menos prendas. */
+  categorias: CategoriaInicio[];
+  /** Hasta 5, con las sin stock al final. */
+  recienLlegadas: TarjetaCatalogo[];
 }
 
 export interface FotoCatalogo {
@@ -47,6 +63,7 @@ export interface PrendaCatalogo {
   id: number;
   nombre: string;
   descripcion: string | null;
+  categoriaId: number;
   categoria: string;
   precio: number;
   /** En su orden: la primera es la portada. */
@@ -100,6 +117,11 @@ export class CatalogoApi {
     for (const id of filtros.colorIds) params = params.append('colorId', id);
     if (filtros.orden !== 'nuevas') params = params.set('orden', filtros.orden);
     return this.http.get<Pagina<TarjetaCatalogo>>(`${URL}/prendas`, { params });
+  }
+
+  /** Con un corte a los 30 segundos: sin él, con mala señal el inicio quedaría cargando para siempre. */
+  inicio(): Observable<InicioCatalogo> {
+    return this.http.get<InicioCatalogo>(`${URL}/inicio`).pipe(timeout(ESPERA_MAXIMA));
   }
 
   /** 404 si la prenda no existe o ya no está activa (CA-25). */

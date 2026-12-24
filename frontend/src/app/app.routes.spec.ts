@@ -59,4 +59,20 @@ describe('rutas del panel: cualquier /admin/**', () => {
 
     expect(TestBed.inject(Router).url).toBe('/admin');
   });
+
+  it('/admin/listas abre en Categorías, y en las tres "Listas" queda marcada en la barra (CA-53 del rediseño)', async () => {
+    localStorage.setItem(CLAVE_TOKEN, jwtDePrueba(3600));
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/admin/listas');
+    expect(TestBed.inject(Router).url).toBe('/admin/listas/categorias');
+
+    for (const lista of ['categorias', 'talles', 'colores']) {
+      await harness.navigateByUrl(`/admin/listas/${lista}`);
+      const actuales = [
+        ...harness.fixture.nativeElement.querySelectorAll('nav [aria-current=page]'),
+      ].map((a: HTMLAnchorElement) => a.getAttribute('href'));
+      expect(actuales).toEqual([`/admin/listas/${lista}`, '/admin/listas']); // la pestaña y la barra
+    }
+  });
 });

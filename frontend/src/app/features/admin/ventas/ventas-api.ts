@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject, signal } from '@angular/core';
 import { Observable, tap, timeout } from 'rxjs';
 
+import { ESPERA_MAXIMA } from '../../../core/api/espera';
 import { Pagina } from '../../../core/api/pagina';
 
 export type MedioPago = 'EFECTIVO' | 'TRANSFERENCIA';
@@ -28,6 +29,8 @@ export interface LineaVentaDetalle {
   color: string;
   precioUnitario: number;
   cantidad: number;
+  /** La miniatura de la portada actual de la prenda; null si no tiene fotos. */
+  portadaUrl: string | null;
 }
 
 export interface VentaDetalle {
@@ -55,8 +58,6 @@ export interface ResumenVentas {
 }
 
 const URL = '/api/admin/ventas';
-/** Cuánto se espera la respuesta, en milisegundos. Pasado ese tiempo no se sabe si el pedido llegó. */
-export const ESPERA_MAXIMA = 30_000;
 
 /** Todas las URLs del módulo de ventas (HU-005.1 a HU-005.5). */
 @Service()

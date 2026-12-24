@@ -3,49 +3,59 @@ import { RouterLink } from '@angular/router';
 
 import { Boton } from '../../../../shared/ui/boton';
 import { Miniatura } from '../../../../shared/ui/miniatura';
+import { Titulo } from '../../../../shared/ui/titulo';
 import { AlertaStock, VarianteEnAlerta } from '../dashboard-api';
 
-const LIMITE_INICIAL = 5;
+/** Lo que entra en la fila: 5 prendas, y 2 talles de cada una (CA-40 del rediseño visual). */
+const PRENDAS_EN_LA_FILA = 5;
+const TALLES_EN_LA_FILA = 2;
 
 /**
- * Lista de prendas activas con stock bajo (HU-006.2): respeta el orden del backend, muestra las
- * primeras 5 con un botón "Ver todas" cuando hay más y conserva la lista desplegada al refrescar.
+ * "Para reponer": las prendas activas con stock bajo, en el orden del backend (HU-006.2). Arranca como una fila de
+ * fotos que se desliza; "Ver las N" muestra todas con todos sus talles, y "Ver menos" vuelve a la fila (CA-41).
+ * Si al actualizarse los datos siguen sin entrar en la fila, queda como la dejó la dueña.
  */
 @Component({
   selector: 'app-alertas',
-  imports: [RouterLink, Boton, Miniatura],
+  imports: [RouterLink, Boton, Miniatura, Titulo],
   templateUrl: './alertas.html',
 })
 export class Alertas {
   readonly alertas = input.required<AlertaStock[]>();
 
-  protected readonly mostrandoTodas = signal(false);
+  private readonly pidioTodas = signal(false);
+
+  protected readonly noEntranTodas = computed(
+    () =>
+      this.alertas().length > PRENDAS_EN_LA_FILA ||
+      this.alertas().some((alerta) => alerta.variantes.length > TALLES_EN_LA_FILA),
+  );
+  protected readonly desplegada = computed(() => this.pidioTodas() && this.noEntranTodas());
 
   protected readonly visibles = computed(() => {
-    const todas = this.alertas();
-    return this.mostrandoTodas() ? todas : todas.slice(0, LIMITE_INICIAL);
+    if (this.desplegada()) return this.alertas().map((alerta) => ({ ...alerta, ocultos: 0 }));
+    return this.alertas()
+      .slice(0, PRENDAS_EN_LA_FILA)
+      .map((alerta) => ({
+        ...alerta,
+        variantes: alerta.variantes.slice(0, TALLES_EN_LA_FILA),
+        ocultos: Math.max(0, alerta.variantes.length - TALLES_EN_LA_FILA),
+      }));
   });
 
-  protected readonly hayMas = computed(
-    () => !this.mostrandoTodas() && this.alertas().length > LIMITE_INICIAL,
-  );
-
-  protected readonly cantidadTexto = computed(() => {
-    const total = this.alertas().length;
-    return total === 1 ? '1 prenda' : `${total} prendas`;
+  protected readonly textoDelBoton = computed(() => {
+    if (this.desplegada()) return 'Ver menos';
+    const cantidad = this.alertas().length;
+    // Con una sola prenda, lo que no entra son sus talles
+    return cantidad === 1 ? 'Ver todo' : `Ver las ${cantidad}`;
   });
 
-  protected verTodas(): void {
-    this.mostrandoTodas.set(true);
+  protected alternar(): void {
+    this.pidioTodas.set(!this.desplegada());
   }
 
-  protected descripcionVariante(variante: VarianteEnAlerta): string {
-    const estado =
-      variante.stock === 0
-        ? 'agotado'
-        : variante.stock === 1
-          ? 'queda 1'
-          : `quedan ${variante.stock}`;
-    return `${variante.talle} · ${variante.color}: ${estado}`;
+  protected estadoDe({ stock }: VarianteEnAlerta): string {
+    if (stock === 0) return 'agotado';
+    return stock === 1 ? 'queda 1' : `quedan ${stock}`;
   }
 }
