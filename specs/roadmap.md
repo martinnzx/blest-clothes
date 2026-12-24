@@ -76,7 +76,6 @@ Además:
 ### ⭐ Lo primero de la próxima sesión
 1. **La revisión del código del rediseño, por turnos**, con la guía `specs/rediseno-visual/revision.md`: qué revisa cada uno, dónde mirar con más cuidado, dónde anotar los hallazgos y qué pedirle a cada agente. Primero Antigravity (la feature completa) y después Claude Code, en una sesión nueva (los arreglos de la prueba manual). El usuario decide qué se corrige.
 2. **Cerrar la T17:** corregir lo decidido y abrir el PR a `develop`. Recomendación: no esperar la foto de la portada, porque `develop` no es producción.
-3. **Decidir con el usuario** (recomendación de Claude Code entre paréntesis): si "Salir" se queda (sí), si la sesión pasa de 8 horas a 30 días antes del deploy (sí) y si se queda la flecha para volver (sí).
 
 **Para preguntarle a la dueña:** qué fotos puede usar en la web, y cuál va en la portada (vertical). El usuario la va a cargar después: tiene que estar antes del deploy, y con ella hay que repetir el Lighthouse del inicio. Algunas de su Instagram parecen ser de proveedores o de otras marcas.
 

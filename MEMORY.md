@@ -37,6 +37,8 @@ Cada entrada lleva fecha, decisión y motivo. Las más nuevas van arriba. Una de
 
 Etapa 7, el cierre (2026-12-23):
 
+- **"Salir" y la flecha para volver se quedan, y la sesión sigue durando 8 horas.** Lo decidió el usuario.
+  *Motivo:* "Salir" sirve en un celular ajeno o prestado, y la flecha, en el iPhone, que no tiene botón Atrás. Se evaluó una sesión de 30 días, para no pedir la contraseña casi todos los días, y se descartó.
 - **Antes del PR, el código lo revisan Antigravity y Claude Code, por turnos** (`specs/rediseno-visual/revision.md`). El que revisa anota y no corrige.
   *Motivo:* esta feature la escribió y la revisó el mismo agente. Lo pidió el usuario.
 - **La foto definitiva de la portada se carga después** y deja de ser condición para terminar el rediseño.

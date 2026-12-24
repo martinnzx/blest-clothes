@@ -269,7 +269,7 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     1. **La flecha para volver perdía la categoría elegida en Prendas**, aunque el Atrás del navegador la conservaba. Ahora, si se entró desde la lista, la flecha es ese mismo Atrás (`appVolverA`, en `admin/layout/volver-a-lista.ts`). Vale también para "Volver a Prendas", al crear o borrar una prenda, y para el período de Ventas. Probado en Chrome, también recargando la prenda.
     2. **Con el teclado abierto, al deslizar, la barra negra flotaba con un espacio blanco abajo.** Ahora la barra y el botón fijo se esconden mientras el teclado está abierto (`shared/ui/teclado.ts`), en el panel y en el catálogo. Probado con un teclado simulado en Chrome y con el de verdad en el celular.
   - **La portada queda solo con "Noches de encaje"** (pedido del usuario): se sacó "Ver vestidos". Toda la foto se sigue pudiendo tocar y lleva a Vestidos, o al catálogo si esa categoría no está. Cambia CA-8 y RN-1.
-  - **Dudas del usuario, con mi recomendación y sin decidir:** dejar "Salir"; alargar la sesión de 8 horas a 30 días antes del deploy; y dejar la flecha para volver.
+  - **Dudas del usuario, ya decididas (2026-12-23):** "Salir" y la flecha para volver se quedan, y la sesión sigue durando 8 horas.
 - [x] **Bloque 2, prendas y stock** (2026-12-23, en el celular del usuario: todo bien, sin hallazgos)**:**
   - crear una prenda, con una foto sacada con el celular, y activarla;
   - tocar + tres veces: el número cambia en el acto y se guarda una sola vez;
