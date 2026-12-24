@@ -1,6 +1,6 @@
 import { Component, Service, afterRenderEffect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationStart, Router } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
 import { Boton } from './boton';
@@ -43,10 +43,22 @@ export class Confirmacion {
     router.events
       .pipe(
         filter((evento) => evento instanceof NavigationStart),
-        filter((evento) => !soloFiltros(evento.url)),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.responder(false));
+      .subscribe((evento) => {
+        // El Atrás del celular cierra solo la hoja (atrasCierraHoja): para eso la tiene que encontrar abierta
+        if (evento.navigationTrigger !== 'popstate' && !soloFiltros(evento.url))
+          this.responder(false);
+      });
+    // Si igual se cambió de pantalla, tampoco puede quedar abierta
+    router.events
+      .pipe(
+        filter((evento) => evento instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        if (router.currentNavigation()?.trigger === 'popstate') this.responder(false);
+      });
   }
 
   preguntar(pregunta: Pregunta): Promise<boolean> {

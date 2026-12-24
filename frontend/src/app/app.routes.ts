@@ -4,6 +4,7 @@ import { authGuard } from './core/auth/auth-guard';
 import type { EncabezadoPanel } from './features/admin/layout/layout';
 import type { MarcoCatalogo } from './features/catalogo/layout/layout';
 import { linkViejoGuard } from './features/catalogo/link-viejo-guard';
+import { atrasCierraHoja } from './shared/ui/atras-cierra-hoja';
 
 const listaEditable = () =>
   import('./features/admin/listas/lista-editable/lista-editable').then((m) => m.ListaEditable);
@@ -19,6 +20,7 @@ export const routes: Routes = [
   {
     path: 'admin/login', // pública: no se enlaza desde el catálogo. Va primero para que no la tape 'admin'.
     title: 'Ingresar · Blest Clothes',
+    canActivate: [atrasCierraHoja],
     loadComponent: () => import('./features/admin/login/login').then((m) => m.Login),
   },
   {
@@ -26,7 +28,7 @@ export const routes: Routes = [
     // El Layout (con el encabezado y la barra) se dibuja una vez y las hijas se muestran adentro de su <router-outlet>.
     path: 'admin',
     canActivate: [authGuard],
-    canActivateChild: [authGuard],
+    canActivateChild: [atrasCierraHoja, authGuard],
     loadComponent: () => import('./features/admin/layout/layout').then((m) => m.Layout),
     children: [
       {
@@ -37,6 +39,7 @@ export const routes: Routes = [
       {
         path: 'prendas',
         title: 'Prendas · Blest Clothes',
+        runGuardsAndResolvers: 'always', // el Atrás puede cambiar solo los filtros (atrasCierraHoja)
         loadComponent: () => import('./features/admin/prendas/lista/lista').then((m) => m.Lista),
       },
       // Crear y editar son la misma pantalla: con id edita, sin id crea.
@@ -56,12 +59,14 @@ export const routes: Routes = [
       {
         path: 'ventas',
         title: 'Ventas · Blest Clothes',
+        runGuardsAndResolvers: 'always', // el Atrás puede cambiar solo los filtros (atrasCierraHoja)
         loadComponent: () => import('./features/admin/ventas/lista/lista').then((m) => m.Lista),
       },
       // 'ventas/nueva' va antes que 'ventas/:id' para que "nueva" no se tome como un id.
       {
         path: 'ventas/nueva',
         title: 'Nueva venta · Blest Clothes',
+        runGuardsAndResolvers: 'always', // el Atrás puede cambiar solo los filtros (atrasCierraHoja)
         data: { volver: A_VENTAS, titulo: 'Nueva venta' } satisfies EncabezadoPanel,
         loadComponent: () => import('./features/admin/ventas/nueva/nueva').then((m) => m.Nueva),
       },
@@ -103,6 +108,7 @@ export const routes: Routes = [
   {
     // El catálogo público (feature 003): sin guard. Va después de 'admin' para no taparlo.
     path: '',
+    canActivateChild: [atrasCierraHoja],
     loadComponent: () => import('./features/catalogo/layout/layout').then((m) => m.Layout),
     children: [
       {
@@ -115,6 +121,7 @@ export const routes: Routes = [
       {
         path: 'prendas',
         title: 'Catálogo · Blest Clothes',
+        runGuardsAndResolvers: 'always', // el Atrás puede cambiar solo los filtros (atrasCierraHoja)
         loadComponent: () => import('./features/catalogo/grilla/grilla').then((m) => m.Grilla),
       },
       {

@@ -1,11 +1,14 @@
-import { Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, input, output, viewChild } from '@angular/core';
+
+import { HojaALaVista } from './atras-cierra-hoja';
 
 /**
  * Una hoja que sube desde abajo, al alcance del pulgar: los filtros y las confirmaciones.
  *
  * Es un <dialog> nativo abierto con showModal(): el navegador pone el fondo oscuro, deja el foco adentro,
  * la cierra con Escape y, al cerrarla, devuelve el foco al botón que la abrió. Sin librerías. Acá se suma
- * lo que falta: cerrarla tocando afuera, y que la pantalla de atrás no se deslice (styles.css).
+ * lo que falta: cerrarla tocando afuera o con el Atrás del celular (atras-cierra-hoja.ts), y que la pantalla de
+ * atrás no se deslice (styles.css).
  *
  *   <app-hoja #hoja titulo="titulo-filtros" (cerrada)="...">
  *     <h2 id="titulo-filtros">Filtros</h2> ...
@@ -35,14 +38,24 @@ export class Hoja {
   readonly titulo = input.required<string>();
   /** El id del texto que la explica, si tiene. */
   readonly detalle = input<string | null>(null);
-  /** Se cerró, de cualquier forma: con un botón, tocando afuera o con Escape. */
+  /** Se cerró, de cualquier forma: con un botón, tocando afuera, con Escape o con el Atrás. */
   readonly cerrada = output<void>();
 
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
+  private readonly aLaVista = inject(HojaALaVista);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.aLaVista.olvidar(this));
+  }
 
   abrir(): void {
     const dialogo = this.dialogo().nativeElement;
     if (!dialogo.open) dialogo.showModal();
+    this.aLaVista.anotar(this);
+  }
+
+  estaAbierta(): boolean {
+    return this.dialogo().nativeElement.open;
   }
 
   cerrar(): void {

@@ -229,9 +229,9 @@ describe('Grilla del catálogo', () => {
     const buscador = pantalla().querySelector<HTMLInputElement>('input[type="search"]')!;
     buscador.value = 'camperon';
     buscador.dispatchEvent(new Event('input'));
-    await esperar(350);
+    expect(url()).toBe('/prendas'); // todavía no: está escribiendo
+    await vi.waitFor(() => expect(url()).toBe('/prendas?q=camperon'));
     await estable();
-    expect(url()).toBe('/prendas?q=camperon');
     pedidoListado().flush(pagina([]));
 
     const orden = pantalla().querySelector<HTMLSelectElement>('select')!;
