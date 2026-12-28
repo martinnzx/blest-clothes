@@ -1,168 +1,37 @@
 # Roadmap
 
+Qué está hecho, qué sigue y qué falta. Las decisiones están en `MEMORY.md`, y el detalle de cada feature, en su carpeta.
+
 Estados: ⬜ pendiente · 📝 en spec · 🔨 en desarrollo · ✅ terminado
 
-## ▶️ Próxima sesión (actualizado 2026-12-23)
-### Dónde quedamos
-Ya están en `develop`, con el CI en verde:
-- **Fase 0 y 001, auth admin** (PR #1 y #4).
-- **002, gestión de catálogo** (PR #8 y #9). Desde el celular, la dueña carga categorías, talles, colores y prendas con precio, variantes (talle, color y stock) y hasta 8 fotos.
-- **Identidad visual "Bordó satinado"** (PR #10 y #11):
-  - bordó `#6B1530`, Bodoni Moda y Jost, con tokens por función en el `@theme`;
-  - los componentes base de `shared/ui/` (`appBoton`, `appEntrada`, `app-campo`, `appChip` y `app-logo`).
-- **003, catálogo público con filtros** (PR #12, mergeado el 2026-12-18):
-  - la grilla en `/`: filtros, búsqueda y orden en la URL, y "Ver más";
-  - el detalle en `/prendas/:id`: fotos deslizables, talles y colores tachados, y el aviso de "Última unidad" o "Últimas unidades";
-  - el backend en `/api/public/prendas`, `/prendas/{id}` y `/filtros`, sin el número de stock.
+## ▶️ Estado actual (2026-12-28)
+- **En curso:** 009, mejoras de ventas. Es lo que falta para dar por completo el MVP.
+- **Lo próximo:** crear `feature/009-mejoras-ventas` desde `develop` y escribir la spec, a partir de la sección "009" de abajo.
+- **En `develop`:** todo lo marcado ✅ en la tabla. `develop` todavía no se pasó a `main`.
+- **Tests:** 299 de backend y 401 de frontend, en verde.
+- **Base local:** 15 prendas y algunas ventas de prueba. El usuario prefirió no limpiarlas. Las fotos de prueba son rectángulos rosas: no sirven para juzgar un diseño.
 
-  El detalle está en `specs/003-catalogo-publico/`, y las decisiones en `MEMORY.md` (2026-12-18).
+## Features
+El número identifica a la feature, no marca el orden.
 
-**Flujo nuevo con dos agentes** (PR #14, mergeado el 2026-12-21):
-- Claude Code planifica (spec, plan y tasks) y revisa (code review y cierre de la documentación).
-- Antigravity implementa las tareas, de a una, y explica los conceptos nuevos antes de cada una.
-- El contexto común pasó a `AGENTS.md` (raíz, `backend/` y `frontend/`), y los `CLAUDE.md` solo lo importan.
-- Se trabaja en Orca, en el workspace principal, y las ramas se cambian con git.
-
-El detalle está en `AGENTS.md` ("Roles") y en `MEMORY.md` (2026-12-21).
-
-**004, botón de WhatsApp** (PR #15, mergeado el 2026-12-21):
-- en el detalle, "Consultar por WhatsApp" abre `wa.me` con un mensaje que lleva el nombre, el precio, el talle y el color elegidos y el link de la prenda; sin stock dice "Consultar si vuelve a entrar";
-- el pie del catálogo tiene "Escribinos por WhatsApp", con un mensaje general (no aparece en el admin);
-- el número (`5493885255830`) y los textos viven en `frontend/src/app/features/catalogo/whatsapp.ts`;
-- solo frontend, probado en un celular de verdad. El `/code-review` no tuvo hallazgos.
-
-El detalle está en `specs/004-whatsapp/`, y las decisiones en `MEMORY.md` (2026-12-21).
-
-**005, registro de ventas** ([PR #16](https://github.com/martinnzx/blest-clothes/pull/16), mergeado el 2026-12-21):
-- la dueña registra ventas desde el celular (varias prendas, total editable, medio de pago opcional, fecha de hoy o anterior) y el stock baja solo;
-- lista por período con el total cobrado, detalle y anulación, que devuelve el stock;
-- lo vendido no se puede borrar, y el stock a mano ya no pisa un cambio hecho mientras tanto (CA-28, cambia la API de la 002);
-- T01 a T09 las hizo Antigravity, y la T10, Claude Code: los 20 hallazgos de tres code reviews, todos corregidos.
-
-El detalle está en `specs/005-ventas/`, y las decisiones en `MEMORY.md` (2026-12-21).
-
-**006, dashboard y alertas de stock bajo** ([PR #17](https://github.com/martinnzx/blest-clothes/pull/17) mergeado el 2026-12-22):
-- el inicio del panel muestra las prendas activas con 2 unidades o menos, las ventas de hoy y del mes, y las 5 más vendidas del mes, con un solo pedido (`GET /api/admin/dashboard`);
-- se actualiza al entrar, al volver de otra app y al terminar una venta o un cambio de prenda. Si falla, conserva los datos con un aviso;
-- la barra suma "Inicio", y el período de la lista de ventas vive en la URL;
-- T01 a T07 las hizo Antigravity, y la T08, Claude Code: 4 hallazgos, todos corregidos.
-
-El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (2026-12-22).
-
-**Con la 006, el MVP está completo.** Lo que sigue es cambiar la estética de la app.
-
-**Rediseño visual** ([PR #18](https://github.com/martinnzx/blest-clothes/pull/18), mergeado el 2026-12-23, con el CI en verde): 17 de 17 tareas. Lo implementó Claude Code, por pedido del usuario.
-- **Piezas comunes y marcos:** logo en Gloock, íconos, pestañas, hojas y confirmaciones propias, barra negra de cuatro y el login (T01 a T03).
-- **Backend:** foto mediana de 800 px, `GET /api/public/inicio` y la foto en cada línea de una venta (T04 a T06).
-- **Clientas:** inicio nuevo, catálogo y prenda, en el celular y desde 1024 px (T07 a T10).
-- **Panel:** inicio, prendas, stock que se guarda solo, ventas por día, "Nueva venta" y listas en pestañas (T11 a T16).
-- **Cierre (T17):** pruebas en Chrome, Lighthouse, `/code-review`, prueba manual en un iPhone 13 y en la compu, y la revisión del código por los dos agentes: 13 hallazgos, 8 corregidos y 5 descartados.
-- **Quedó pendiente:** volver a probar "Buscar" en el iPhone (se mergeó antes de esa prueba) y la foto definitiva de la portada.
-
-El detalle está en `specs/rediseno-visual/`, y las decisiones en `MEMORY.md` (2026-12-22). Del diseño:
-- **Por qué:** al usuario la app le resulta muy genérica, con aspecto de hecha por IA. **La paleta de colores se mantiene.**
-- **Dónde verlo:** en un solo lienzo, que se puede usar como prototipo y es la fuente del diseño (los archivos con los que se generó no están en el repo):
-  - [catálogo en celular](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-f) ("Versión F");
-  - [catálogo en computadora](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-compu);
-  - [panel en el celular](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-panel), con todas sus pantallas.
-- **Referencias del usuario:** [Enbabia](https://www.enbabiabsas.com.ar/) (la que más le gustó, sobre todo el catálogo), [Cataleia](https://cataleia.com.ar/), [Lioness](https://lionessfashion.com/) y [Oh Polly](https://www.ohpolly.com/es). En las cuatro, la foto hace el diseño y el resto es neutro.
-- **Cómo es el catálogo, a 390 px** (los cambios del panel y de computadora están en `MEMORY.md`, 2026-12-22):
-  - **Inicio:** cinta casi negra ("Envíos a todo el país. Comprás por WhatsApp"), logo, foto de portada con título, cuatro categorías con foto, "Recién llegadas" (se desliza) y "Ver todo el catálogo".
-  - **Catálogo:** buscador, categorías como pestañas, Ordenar, Filtrar (se abre como una hoja desde abajo) y grilla de 2 columnas.
-  - **Prenda:** fotos que se deslizan, con el borde de la siguiente a la vista y puntitos; nombre, precio, color, talle, aviso de última unidad, descripción y envíos.
-  - **Barra fija abajo**, casi negra con íconos blancos: Inicio, Catálogo, Buscar y WhatsApp. En la prenda la reemplaza "Consultar por WhatsApp".
-  - **Sin** pie de página, fondos rosas ni miniaturas.
-- **Letras:** Gloock en el logo, Bodoni Moda cursiva en la portada y los títulos, y Jost en todo lo demás, incluidos los nombres y los precios.
-- **Colores:** `tinta` en la barra y la cinta, `marca` en los botones y lo seleccionado, `fondo` de base.
-- **Lo que se descartó:** las direcciones A, B y C (primera ronda), D y E (segunda), y la barra bordó, clara o chocolate. Los motivos están en `MEMORY.md` (2026-12-22).
-
-Además:
-- **Tests:** 299 de backend (al cerrar la T06 del rediseño) y 401 de frontend (al cerrar la T17), en verde.
-- **Git:** `develop` está al día con el PR #18, con el CI en verde. La rama `feature/rediseno-visual` ya está mergeada: no se usa más. `develop` todavía no se pasó a `main`.
-- **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005, la 006 y el rediseño (varias, anuladas), entre ellas "Prueba cel". El usuario prefirió no limpiarlas. Las fotos de prueba son rectángulos rosas: para juzgar un diseño hacen falta fotos parecidas a las reales.
-
-### ⭐ Lo primero de la próxima sesión
-1. **Probar "Buscar" desde el inicio en el iPhone** (el usuario lo dejó para otro día): tiene que abrir el teclado, y lo que se escriba enseguida tiene que quedar en el buscador. Es lo único de los arreglos de la revisión que depende de un iPhone de verdad. El código ya está en `develop`: si falla, se corrige en una rama nueva. Cómo abrir la app desde el celular está en `specs/rediseno-visual/tasks.md` ("Guía de la prueba manual").
-2. **Empezar la 008, portada editable desde el panel**, en una rama nueva desde `develop`: primero la spec.
-
-**Para preguntarle a la dueña:** qué fotos puede usar en la web, y cuál va en la portada (vertical). El usuario la va a cargar después: tiene que estar antes del deploy, y con ella hay que repetir el Lighthouse del inicio. Algunas de su Instagram parecen ser de proveedores o de otras marcas.
-
-### Después
-1. **008, portada editable desde el panel:** la dueña sube la foto, escribe el título y elige a qué categoría lleva. Es la feature que sigue al rediseño.
-2. **Deploy (Fase 6): el último paso.** Con tiempo, porque el usuario quiere aprender a desplegar. Antes va el límite de intentos de login.
-3. **009, mejoras de ventas:** número, motivo de anulación, y devoluciones y cambios. Lo que hay que definir está en su sección, más abajo. Falta decidir si va antes o después de la 008 y del deploy.
-4. **007, ganancia:** postergada por el usuario, sin fecha. Va después de la 009.
-5. Los pendientes chicos de abajo, por ejemplo Prettier.
-
-### Notas técnicas de la 002 (algunas siguen vigentes para la 005)
-Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
-- **Variantes y ventas:** cuando las ventas (005) apunten a las variantes, borrar una variante va a chocar con la clave foránea. En la 002 la variante se borra del todo; → **resuelto en la 005:** una variante vendida no se puede quitar, queda con stock 0.
-- **Paginación:**
-  - bajar `max-page-size` (por defecto es 2000);
-  - aceptar `sort` solo con una lista blanca de campos;
-  - no devolver `Page` crudo: usar `PagedModel`, `via-dto` o un record propio.
-- **Fotos:**
-  - ~~WebP o JPEG~~ → **resuelto:** JPEG con `ImageIO`, y WebP o AVIF desde la nube en el deploy (ver `MEMORY.md`).
-  - ~~Nombre de la interfaz~~ → **resuelto:** `FotoStorage`.
-  - El tope de subida de Spring es 1 MB por archivo, menos que una foto de celular: configurarlo.
-  - La barra de progreso necesita `withXhr()`, porque Angular usa `fetch` por defecto.
-- **Formularios:** Signal Forms ya es estable en Angular 22. La recomendación es seguir con formularios reactivos, como el login.
-- **Errores:**
-  - ~~`DataIntegrityViolationException` no tiene handler y termina en 500: mapearla a 409.~~ → **resuelto en la T02:** 409 genérico, sin el mensaje de la base.
-  - El login no lee `errores` del 400: si el backend rechaza la validación, muestra un mensaje genérico. Hoy no pasa porque el frontend valida antes.
-  - El `toString` de `LoginRequest` (un record) incluye la contraseña. No se loguea, pero conviene taparla.
-
-### Pendientes chicos
-- [x] Panel admin: mover la llamada a `/api/admin/me` a un servicio de la feature y manejar el error. Hecho en la T13 (`AdminApi` y el error con "Reintentar", CA-32).
-- [x] GitHub: borrar a mano las ramas remotas mergeadas antes de activar el borrado automático (`feature/000-setup`, `docs/cierre-fase-0`, `feature/001-auth-admin`). El borrado automático ya está activo (2026-12-14), pero solo actúa en los merges nuevos. Borradas el 2026-12-14.
-- [ ] `backend/AGENTS.md`: avisar que si se cambia `DB_PASSWORD` en el `.env`, Spring sigue usando el default `blest` de `application-dev.yml` y no conecta.
-- [ ] `frontend/AGENTS.md`: aclarar que la regla "no usar `@apply`" es para componentes; en los estilos base de `styles.css` (`body`) está permitido.
-- [ ] Prettier está en el proyecto (`.prettierrc`) pero nadie lo corre: `npx prettier --check "src/**/*.{ts,html}"` marca archivos viejos (`login.html`, `main.ts`, `index.html`). Los archivos de la 002 sí están formateados. Decidir si se suma al CI o un script `npm run format`.
-- [x] (Hecha el 2026-12-23, en la T17 del rediseño.) **Identidad visual: terminar la prueba manual a 360 px** (la T09 quedó parcial). Revisar con DevTools a 360 px que ninguna pantalla del panel tenga scroll horizontal, que el foco se vea al recorrer con Tab, y que con "Slow 4G" el texto aparezca con la fuente de respaldo mientras cargan las fuentes. Postergada el 2026-12-18. Conviene hacerla con la prueba manual del rediseño visual, que va a cambiar estas pantallas.
-- [x] (Hecho el 2026-12-23, en la T17 del rediseño: 96 o más.) **Lighthouse de la 003 con el build de producción** (`npm run build` y servir `dist/`): con `npm start` dio Performance 60 (sin minificar). La meta es ≥ 90 (constitution §7).
-- [ ] Reemplazar `public/favicon.ico` (es el de Angular; hoy es solo el respaldo del `favicon.svg`) cuando haya un logo definitivo.
-- [ ] Los tests del backend escriben fotos en `backend/data/fotos`, la carpeta de desarrollo, y dejan 3 sueltas por corrida: usar una carpeta temporal en los tests.
-- [x] (Hecho el 2026-12-23: solo marca rasgos del diseño aprobado.) **Pasar `impeccable detect` por las pantallas del rediseño** del catálogo (T01 a T10). El usuario pidió que las skills de diseño se usen de verdad. En el panel (T11 a T16) ya se corrió: marca el fondo crema, que es la paleta de Blest, y la primera foto pegada al borde en una prenda, que es así en el lienzo. A más tardar, en la T17.
-- [ ] Tres tests del panel esperan 350 ms a una búsqueda que tarda 300, y pueden fallar si la compu o el CI están cargados: `prendas/lista/lista.spec.ts` y dos en `ventas/nueva/nueva.spec.ts`. Usar `vi.waitFor`, como ya se hizo en `grilla.spec.ts` (2026-12-23).
-- [ ] Foto definitiva de la portada, antes del deploy (la carga el usuario): con ella, repetir el Lighthouse del inicio y mirar el diseño con fotos reales.
-- [ ] Probar en un Android de verdad, antes del deploy: que la barra de abajo vuelva al cerrar el teclado y al girar el celular (`Teclado`), y el Atrás con una hoja abierta. Todo se probó en un iPhone 13 (2026-12-23).
-- Apuntes pendientes, para cuando se usen: signals en detalle, `@if`/`@for` y rutas lazy con guards.
-
-### Para arrancar el entorno
-- Abrir Docker Desktop y correr `docker compose up -d` (Postgres en el puerto 5433).
-- Backend: `cd backend && ./mvnw spring-boot:run`. Admin de desarrollo: `admin@blest.local` / `admin-dev-123`.
-- Frontend: `cd frontend && npm start` → http://localhost:4200/admin/login.
-
-## Fase 0: Fundaciones ✅
-| Tarea | Estado |
-|-------|--------|
-| Documentos base (`AGENTS.md`, `CLAUDE.md`, `MEMORY.md`, constitution, roadmap) | ✅ |
-| Instalar Docker Desktop (WSL2) | ✅ |
-| `git init` + `.gitignore` + ramas `main`/`develop` + repo en GitHub | ✅ |
-| Proyecto Spring Boot vacío que compila (`backend/`) | ✅ |
-| Proyecto Angular vacío que compila (`frontend/`) | ✅ |
-| `docker-compose.yml` con PostgreSQL | ✅ |
-| CI básico en GitHub Actions | ✅ |
-| PR #1 `feature/000-setup` → `develop` | ✅ |
-
-## MVP
-| # | Feature | Carpeta | Estado |
+| # | Feature | Carpeta en `specs/` | Estado |
 |---|---------|---------|--------|
-| 001 | Auth admin | `specs/001-auth-admin/` | ✅ |
-| 002 | Gestión de catálogo (categorías, prendas, variantes, fotos) | `specs/002-gestion-catalogo/` | ✅ (PR #8, 2026-12-18) |
-| — | **Identidad visual** (antes de la 003): paleta de Blest (la elegimos nosotros; la dueña pide ajustes después), tipografía y logo en el `@theme` de `styles.css`, y componentes base en `shared/ui/` (botón, input, tarjeta) | `specs/identidad-visual/` | ✅ (PR #10, 2026-12-18) |
-| 003 | Catálogo público con filtros | `specs/003-catalogo-publico/` | ✅ (PR #12, 2026-12-18) |
-| 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ✅ (PR #15, 2026-12-21) |
-| 005 | Registro de ventas | `specs/005-ventas/` | ✅ (PR #16, 2026-12-21) |
-| 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ✅ (PR #17, 2026-12-22) |
-| — | **Rediseño visual** (después del MVP): otra estética para el catálogo y el panel, con la misma paleta | `specs/rediseno-visual/` | ✅ (PR #18, 2026-12-23) |
-| 008 | **Portada editable** (después del rediseño): foto, título y categoría de la portada, desde el panel | se crea con la spec | ⬜ |
-| 009 | **Mejoras de ventas** (pedidas por el usuario el 2026-12-23): número de venta, motivo de anulación, y devoluciones y cambios. Ver "009" más abajo | se crea con la spec | ⬜ |
-
-**Hito:** al terminar la 003 y la 004, la app ya se puede usar con clientas reales.
+| 000 | Fundaciones: repo, Docker, proyectos base y CI | — | ✅ PR #1 |
+| 001 | Auth admin | `001-auth-admin/` | ✅ PR #4 |
+| 002 | Gestión de catálogo: categorías, prendas, variantes y fotos | `002-gestion-catalogo/` | ✅ PR #8 |
+| — | Identidad visual | `identidad-visual/` | ✅ PR #10 |
+| 003 | Catálogo público con filtros | `003-catalogo-publico/` | ✅ PR #12 |
+| 004 | Botón de WhatsApp con mensaje prearmado | `004-whatsapp/` | ✅ PR #15 |
+| 005 | Registro de ventas | `005-ventas/` | ✅ PR #16 |
+| 006 | Dashboard y alertas de stock bajo | `006-dashboard/` | ✅ PR #17 |
+| — | Rediseño visual del catálogo y del panel | `rediseno-visual/` | ✅ PR #18 |
+| **009** | **Mejoras de ventas: número, motivo de anulación, devoluciones y cambios** | se crea con la spec | ⬜ **sigue esta** |
+| 008 | Portada editable desde el panel | se crea con la spec | ⬜ más adelante |
+| 007 | Ganancia | se crea con la spec | ⬜ más adelante |
+| — | Deploy | — | ⬜ último paso |
 
 ## 009: mejoras de ventas (para su spec)
-Pedidas por el usuario el 2026-12-23. Va en su propia rama, con su spec. Lo que sigue son las ideas y la recomendación de Claude Code, **sin decidir**.
+Pedidas por el usuario el 2026-12-23. Lo que sigue son las ideas y la recomendación de Claude Code, **sin decidir**. Cuando exista la spec, esta sección se borra.
 
 1. **Número de venta**, en la lista ("Venta 20, 2 prendas, anulada") y en el detalle.
    - Nunca se reutiliza: si se anula la 100, la próxima es la 101.
@@ -179,21 +48,41 @@ Pedidas por el usuario el 2026-12-23. Va en su propia rama, con su spec. Lo que 
      - ¿Qué hace si hay diferencia de precio? ¿Y si la venta tenía un descuento?
      - ¿La prenda puede volver fallada? En ese caso no vuelve al stock.
      - ¿Se descuenta del mes de la venta o del mes de la devolución?
-   - Cambia el total cobrado, "Más vendidas" y el inicio del panel (005 y 006). Va antes de la 007 (ganancia), que depende de esto.
+   - Cambia el total cobrado, "Más vendidas" y el inicio del panel (005 y 006). Va antes de la 007, que depende de esto.
 
-## Fase 6: Deploy
-Es el último paso, después del rediseño visual. Se hace con tiempo y explicando cada concepto, porque el usuario no tiene experiencia en despliegue y quiere aprender.
+## Más adelante
+**008, portada editable:** la dueña sube la foto, escribe el título y elige a qué categoría lleva. Hoy son fijos (`frontend/src/app/features/catalogo/portada.ts`).
+
+**007, ganancia:** precio de costo de cada prenda y ganancia por venta y por mes. Cada venta tiene que guardar el costo del momento, como ya hace con el precio. Las ventas anteriores no van a tener ese dato: decidir en su spec si se estiman o quedan afuera.
+
+**Deploy:** es el último paso. Se hace con tiempo y explicando cada concepto, porque el usuario no tiene experiencia en despliegue y quiere aprender.
+- Antes, resolver los pendientes de "Antes del deploy".
 - Elegir el hosting (gratuito o VPS) y anotarlo en `MEMORY.md`.
-- Pasar las imágenes a almacenamiento en la nube.
+- Producción: `SPRING_PROFILES_ACTIVE=prod`, un `application-prod.yml` sin valores de reserva y los secretos por variables de entorno.
+- Pasar las fotos a almacenamiento en la nube, que entregue WebP o AVIF.
 - Dominio y HTTPS.
 - README de portfolio con capturas y demo.
 
-## Backlog (después del MVP)
+**Backlog, sin orden:**
 - Archivar prendas en vez de borrarlas (soft delete)
 - Etiquetas "Nuevo ingreso" y "Oferta", precio promocional
 - Exportar el stock y las ventas a CSV
-- Preview linda al compartir el link de una prenda (Open Graph)
+- Preview linda al compartir el link de una prenda (Open Graph), y URLs con el nombre de la prenda (slug)
 - PWA (instalar la app en el celular)
 - Varios usuarios admin
-- **007, ganancia** (pedida por el usuario el 2026-12-21; el 2026-12-22 la dejó para más adelante): precio de costo de cada prenda y ganancia por venta y por mes. Cada venta tiene que guardar el costo del momento, como ya hace con el precio. Las ventas anteriores a la 007 no van a tener ese dato: decidir en su spec si se estiman o quedan afuera.
-- Límite de intentos de login (bloqueo temporal tras varios fallos). **Hacerlo antes del deploy (Fase 6).**
+
+## Pendientes
+**Antes del deploy**
+- [ ] Límite de intentos de login (bloqueo temporal tras varios fallos).
+- [ ] Foto definitiva de la portada, vertical. La carga el usuario. Con ella, repetir el Lighthouse del inicio y mirar el diseño con fotos reales. **Para preguntarle a la dueña:** cuál va, y qué fotos puede usar en la web, porque algunas de su Instagram parecen ser de proveedores o de otras marcas.
+- [ ] Probar en un Android de verdad: que la barra de abajo vuelva al cerrar el teclado y al girar el celular (`Teclado`), y el Atrás con una hoja abierta.
+
+**Cuando se pueda**
+- [ ] Probar en el iPhone "Buscar" desde el inicio: tiene que abrir el teclado, y lo que se escriba enseguida tiene que quedar en el buscador. El código cambió después de la prueba manual. Cómo abrir la app desde el celular: `specs/rediseno-visual/tasks.md`, "Guía de la prueba manual".
+- [ ] Prettier está en el proyecto (`.prettierrc`) pero nadie lo corre, y marca archivos viejos. Decidir si se suma al CI o un script `npm run format`.
+- [ ] Reemplazar `public/favicon.ico`, que es el de Angular (hoy es solo el respaldo del `favicon.svg`), cuando haya un logo definitivo.
+- [ ] Los tests del backend escriben fotos en `backend/data/fotos`, la carpeta de desarrollo, y dejan 3 sueltas por corrida: usar una carpeta temporal.
+- [ ] Tres tests del panel esperan 350 ms a una búsqueda que tarda 300, y pueden fallar con la compu o el CI cargados: `prendas/lista/lista.spec.ts` y dos en `ventas/nueva/nueva.spec.ts`. Usar `vi.waitFor`.
+- [ ] El `toString` de `LoginRequest` (un record) incluye la contraseña. No se loguea, pero conviene taparla.
+- [ ] El login no lee `errores` del 400: si el backend rechaza la validación, muestra un mensaje genérico. Hoy no pasa, porque el frontend valida antes.
+- [ ] Apuntes, para cuando se usen: signals en detalle, `@if`/`@for` y rutas lazy con guards.

@@ -57,7 +57,7 @@ src/app/
 - Texto sobre una foto: `sombra-portada` o `sombra-categoria`, que aseguran el contraste aunque la foto sea blanca.
 - Primero se escriben las clases sin prefijo (celular) y después las mejoras con `sm:`, `md:`, `lg:`.
 - Nunca armar nombres de clase concatenando strings: Tailwind no los detecta.
-- Si un bloque de clases se repite, se extrae un componente en `shared/ui/` (no usar `@apply`).
+- Si un bloque de clases se repite, se extrae un componente en `shared/ui/` (no usar `@apply`, que está permitido solo en los estilos base de `styles.css`, como `body`).
 - **Componentes base de `shared/ui/`:** van como atributos sobre los elementos nativos, para que sigan siendo botones, inputs y enlaces de verdad:
   - `<button appBoton>` y `<a appBoton>`, con `variante` (`principal`, `secundario`, `peligro`, `peligro-lleno`, `texto`, `icono` o `icono-peligro`) y `ancho`;
   - `<input appEntrada>`, que también sirve para `select` y `textarea`;
