@@ -51,7 +51,15 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 
 **Con la 006, el MVP está completo.** Lo que sigue es cambiar la estética de la app.
 
-**Rediseño visual: en desarrollo, 16 de 17 tareas** (rama `feature/rediseno-visual`, [PR #18](https://github.com/martinnzx/blest-clothes/pull/18) abierto). El diseño, la spec y el plan están aprobados. La **etapa 1** (piezas comunes) está terminada: logo en Gloock, íconos, pestañas y estilos base (T01), y las hojas y confirmaciones (T02). La **etapa 2** (marcos) también: encabezados, barra negra de cuatro, "Salir" con confirmación y el login con su estilo final (T03). La **etapa 3** (backend) también: foto mediana de 800 px (T04), `GET /api/public/inicio` (T05) y la foto en cada línea de una venta (T06). La **etapa 4** (clientas en el celular) también: el inicio nuevo y los links viejos (T07), el catálogo (T08) y la prenda (T09). La **etapa 5** (catálogo desde 1024 px) también (T10). La **etapa 6** (panel) también: el inicio (T11), la lista de prendas y "Nueva prenda" (T12), la prenda con el stock que se guarda solo (T13), las ventas por día y su detalle (T14), "Nueva venta" con el buscador a pantalla completa (T15) y las listas en pestañas (T16). **La T17, el cierre, está en curso**: pruebas en Chrome, Lighthouse, un `/code-review` la prueba manual y la revisión del código por los dos agentes, hechos y con los hallazgos corregidos. Faltan volver a probar "Buscar" en el iPhone y mergear el PR. La foto de la portada se carga después:
+**Rediseño visual** ([PR #18](https://github.com/martinnzx/blest-clothes/pull/18), mergeado el 2026-12-23, con el CI en verde): 17 de 17 tareas. Lo implementó Claude Code, por pedido del usuario.
+- **Piezas comunes y marcos:** logo en Gloock, íconos, pestañas, hojas y confirmaciones propias, barra negra de cuatro y el login (T01 a T03).
+- **Backend:** foto mediana de 800 px, `GET /api/public/inicio` y la foto en cada línea de una venta (T04 a T06).
+- **Clientas:** inicio nuevo, catálogo y prenda, en el celular y desde 1024 px (T07 a T10).
+- **Panel:** inicio, prendas, stock que se guarda solo, ventas por día, "Nueva venta" y listas en pestañas (T11 a T16).
+- **Cierre (T17):** pruebas en Chrome, Lighthouse, `/code-review`, prueba manual en un iPhone 13 y en la compu, y la revisión del código por los dos agentes: 13 hallazgos, 8 corregidos y 5 descartados.
+- **Quedó pendiente:** volver a probar "Buscar" en el iPhone (se mergeó antes de esa prueba) y la foto definitiva de la portada.
+
+El detalle está en `specs/rediseno-visual/`, y las decisiones en `MEMORY.md` (2026-12-22). Del diseño:
 - **Por qué:** al usuario la app le resulta muy genérica, con aspecto de hecha por IA. **La paleta de colores se mantiene.**
 - **Dónde verlo:** en un solo lienzo, que se puede usar como prototipo y es la fuente del diseño (los archivos con los que se generó no están en el repo):
   - [catálogo en celular](https://claude.ai/artifact/KVkpYX5gnYh9u3CSvd6BFb#page-f) ("Versión F");
@@ -69,14 +77,13 @@ El detalle está en `specs/006-dashboard/`, y las decisiones en `MEMORY.md` (202
 - **Lo que se descartó:** las direcciones A, B y C (primera ronda), D y E (segunda), y la barra bordó, clara o chocolate. Los motivos están en `MEMORY.md` (2026-12-22).
 
 Además:
-- **Tests:** 299 de backend (al cerrar la T06 del rediseño) y 401 de frontend (durante la T17), en verde.
-- **Git:** `develop` está al día con el PR #17. `feature/rediseno-visual` sale de ahí y tiene la documentación, las tareas terminadas y los arreglos de la T17. Está subida a GitHub, con el [PR #18](https://github.com/martinnzx/blest-clothes/pull/18) a `develop` abierto. `develop` todavía no se pasó a `main`.
+- **Tests:** 299 de backend (al cerrar la T06 del rediseño) y 401 de frontend (al cerrar la T17), en verde.
+- **Git:** `develop` está al día con el PR #18, con el CI en verde. La rama `feature/rediseno-visual` ya está mergeada: no se usa más. `develop` todavía no se pasó a `main`.
 - **Base local:** hay 15 prendas de prueba y algunas ventas cargadas durante las pruebas manuales de la 005, la 006 y el rediseño (varias, anuladas), entre ellas "Prueba cel". El usuario prefirió no limpiarlas. Las fotos de prueba son rectángulos rosas: para juzgar un diseño hacen falta fotos parecidas a las reales.
 
 ### ⭐ Lo primero de la próxima sesión
-1. **Probar "Buscar" desde el inicio en el iPhone:** tiene que abrir el teclado, y lo que se escriba enseguida tiene que quedar en el buscador. Es lo único de los arreglos de la revisión que depende de un iPhone de verdad.
-2. **Mergear el [PR #18](https://github.com/martinnzx/blest-clothes/pull/18)**, con el CI en verde, y cerrar la T17. La revisión del código por los dos agentes está terminada (`specs/rediseno-visual/revision.md`). La foto de la portada no lo frena, porque `develop` no es producción.
-3. **Empezar la 008, portada editable desde el panel**, en una rama nueva desde `develop`: primero la spec.
+1. **Probar "Buscar" desde el inicio en el iPhone** (el usuario lo dejó para otro día): tiene que abrir el teclado, y lo que se escriba enseguida tiene que quedar en el buscador. Es lo único de los arreglos de la revisión que depende de un iPhone de verdad. El código ya está en `develop`: si falla, se corrige en una rama nueva. Cómo abrir la app desde el celular está en `specs/rediseno-visual/tasks.md` ("Guía de la prueba manual").
+2. **Empezar la 008, portada editable desde el panel**, en una rama nueva desde `develop`: primero la spec.
 
 **Para preguntarle a la dueña:** qué fotos puede usar en la web, y cuál va en la portada (vertical). El usuario la va a cargar después: tiene que estar antes del deploy, y con ella hay que repetir el Lighthouse del inicio. Algunas de su Instagram parecen ser de proveedores o de otras marcas.
 
@@ -117,6 +124,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 - [ ] Los tests del backend escriben fotos en `backend/data/fotos`, la carpeta de desarrollo, y dejan 3 sueltas por corrida: usar una carpeta temporal en los tests.
 - [x] (Hecho el 2026-12-23: solo marca rasgos del diseño aprobado.) **Pasar `impeccable detect` por las pantallas del rediseño** del catálogo (T01 a T10). El usuario pidió que las skills de diseño se usen de verdad. En el panel (T11 a T16) ya se corrió: marca el fondo crema, que es la paleta de Blest, y la primera foto pegada al borde en una prenda, que es así en el lienzo. A más tardar, en la T17.
 - [ ] Tres tests del panel esperan 350 ms a una búsqueda que tarda 300, y pueden fallar si la compu o el CI están cargados: `prendas/lista/lista.spec.ts` y dos en `ventas/nueva/nueva.spec.ts`. Usar `vi.waitFor`, como ya se hizo en `grilla.spec.ts` (2026-12-23).
+- [ ] Foto definitiva de la portada, antes del deploy (la carga el usuario): con ella, repetir el Lighthouse del inicio y mirar el diseño con fotos reales.
 - [ ] Probar en un Android de verdad, antes del deploy: que la barra de abajo vuelva al cerrar el teclado y al girar el celular (`Teclado`), y el Atrás con una hoja abierta. Todo se probó en un iPhone 13 (2026-12-23).
 - Apuntes pendientes, para cuando se usen: signals en detalle, `@if`/`@for` y rutas lazy con guards.
 
@@ -147,7 +155,7 @@ Salió de los apuntes 14 a 20 y está verificado en el código y en los docs:
 | 004 | Botón WhatsApp con mensaje prearmado | `specs/004-whatsapp/` | ✅ (PR #15, 2026-12-21) |
 | 005 | Registro de ventas | `specs/005-ventas/` | ✅ (PR #16, 2026-12-21) |
 | 006 | Dashboard y alertas de stock bajo | `specs/006-dashboard/` | ✅ (PR #17, 2026-12-22) |
-| — | **Rediseño visual** (después del MVP): otra estética para el catálogo y el panel, con la misma paleta | `specs/rediseno-visual/` | 🔨 16 de 17 tareas, PR #18 abierto |
+| — | **Rediseño visual** (después del MVP): otra estética para el catálogo y el panel, con la misma paleta | `specs/rediseno-visual/` | ✅ (PR #18, 2026-12-23) |
 | 008 | **Portada editable** (después del rediseño): foto, título y categoría de la portada, desde el panel | se crea con la spec | ⬜ |
 | 009 | **Mejoras de ventas** (pedidas por el usuario el 2026-12-23): número de venta, motivo de anulación, y devoluciones y cambios. Ver "009" más abajo | se crea con la spec | ⬜ |
 

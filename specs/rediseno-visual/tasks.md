@@ -1,6 +1,6 @@
 # Tareas: Rediseño visual
 
-**Estado:** 🔨 en desarrollo, 16 de 17, con la T17 en curso (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
+**Estado:** ✅ terminada, 17 de 17, [PR #18](https://github.com/martinnzx/blest-clothes/pull/18) mergeado (2026-12-23) · **Spec:** [`spec.md`](spec.md) · **Plan:** [`plan.md`](plan.md) · **Rama:** `feature/rediseno-visual` · **Implementa:** Claude Code
 
 ## Cómo se trabaja
 - Una tarea por vez, y se espera la revisión del usuario antes de la siguiente.
@@ -229,7 +229,7 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
 
 ## Etapa 7: Cierre
 
-- [ ] **T17: Prueba completa, revisión y documentación**
+- [x] **T17: Prueba completa, revisión y documentación**
   - **Qué hacer:**
     1. Poner la **foto definitiva de la portada**, confirmada por la dueña. **Postergada por el usuario el 2026-12-23: se carga después.**
     2. Recorrer los 58 criterios de la spec, a 320, 360, 390, 1024 y 1440 px, y anotar el resultado.
@@ -240,7 +240,7 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     7. Actualizar `frontend/AGENTS.md` (piezas nuevas, Gloock y marcos), con permiso del usuario; `specs/constitution.md` si cambió una regla; `MEMORY.md`, `specs/roadmap.md`, esta lista y la memoria de Claude Code.
   - **Cómo se prueba:** `./mvnw verify`, `npm test` y `npm run build`.
   - **Terminada cuando:** todo está en verde, documentado y listo para el PR a `develop`.
-  - **Avance (2026-12-23), sin cerrar.** 299 tests de backend y 401 de frontend, y el build, en verde.
+  - **Resultado (2026-12-23).** 299 tests de backend y 401 de frontend, y el build, en verde.
     - [x] **Pantallas** (paso 2): todas a 320, 360, 390, 1024 y 1440 px, sin scroll horizontal, textos cortados ni objetivos de menos de 44 px.
     - [x] **Comportamiento** (paso 2): unos 40 casos en Chrome, con el build de producción: links viejos, volver con su scroll, hojas, errores y reintentos, stock y "Nueva venta". Los criterios que dependen de la vista (CA-1 a CA-5) se terminan de mirar con fotos reales.
     - [x] **Lighthouse** (paso 4): inicio 100, catálogo 96 y prenda 98 en Performance; 100 en Accessibility en las tres. Hay que repetir el del inicio con la foto definitiva de la portada, que va a pesar más.
@@ -253,9 +253,9 @@ Los archivos van desde `frontend/src/app/` o `backend/src/main/java/com/blest/`,
     - [x] **`frontend/AGENTS.md`** (paso 7), con permiso del usuario: piezas nuevas, letras y marcos.
     - [x] **La prueba manual del usuario** (paso 3), en un iPhone 13 y en la compu: los 6 bloques de abajo, con sus fallas corregidas y vueltas a probar. No se probó en un Android de verdad.
     - [x] **La revisión del código, por Antigravity y por Claude Code** (la pidió el usuario), en `revision.md`: 13 hallazgos, ninguno grave. El usuario aprobó corregir 8 y descartar 5. Los 8 están corregidos, con 13 tests nuevos.
-    - [ ] Volver a probar "Buscar" desde el inicio en el iPhone: cambió el código del campo provisorio.
-    - [x] Abrir el PR: [PR #18](https://github.com/martinnzx/blest-clothes/pull/18) a `develop` (2026-12-23). Se mergea con el CI en verde y "Buscar" probado en el iPhone.
-    - [ ] La foto de la portada (paso 1), y repetir con ella el Lighthouse del inicio.
+    - [ ] **Pendiente:** volver a probar "Buscar" desde el inicio en el iPhone, porque cambió el código del campo provisorio. El PR se mergeó antes, y el usuario lo prueba otro día. Probado en Chrome y con tests. Es lo primero de la próxima sesión (roadmap).
+    - [x] Abrir el PR: [PR #18](https://github.com/martinnzx/blest-clothes/pull/18) a `develop`, abierto el 2026-12-23 y mergeado por el usuario ese mismo día. El CI quedó en verde en el PR y en `develop`.
+    - [ ] **Pendiente, antes del deploy:** la foto de la portada (paso 1), y repetir con ella el Lighthouse del inicio. La carga el usuario; está en los pendientes del roadmap.
 
 ### Guía de la prueba manual (T17, paso 3)
 **Cómo se hace:** Claude Code guía al usuario por el chat, **un bloque por vez**: le dice qué tocar y qué tiene que ver, espera su respuesta, anota el resultado acá y recién entonces pasa al siguiente. Lo que no le guste del diseño también se anota. Los arreglos se hacen al final de cada bloque.
